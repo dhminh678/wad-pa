@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test:mock-modes": "node tests/mock-mode-regression.mjs"
+    "test:mock-modes": "node tests/mock-mode-regression.mjs",
+    "test:responsive-supplement": "node tests/responsive-supplement.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
