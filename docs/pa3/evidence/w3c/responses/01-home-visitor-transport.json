@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "https://validator.w3.org/nu/?out=json",
+    "contentType": "text/html; charset=utf-8",
+    "route": "/",
+    "role": "Visitor",
+    "htmlSnapshot": "./html/01-home-visitor.html"
+  },
+  "response": {
+    "status": 403,
+    "contentType": "text/html; charset=UTF-8",
+    "error": null
+  }
+}

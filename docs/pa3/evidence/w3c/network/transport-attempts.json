@@ -1,0 +1,12 @@
+{
+  "endpoint": "https://validator.w3.org/nu/?out=json",
+  "attempts": [
+    {
+      "route": "/",
+      "role": "Visitor",
+      "status": 403,
+      "contentType": "text/html; charset=UTF-8"
+    }
+  ],
+  "officialUiResult": "BLOCKED: official UI displays an access security challenge; no upload was attempted."
+}

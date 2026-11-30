@@ -1,0 +1,160 @@
+{
+  "mode": "normal",
+  "before": {
+    "id": "GS-1024",
+    "status": "Đã đặt lịch",
+    "paymentStatus": "Đã cọc 30%",
+    "remaining": 1260000,
+    "cancelled": false,
+    "finalFileLink": "",
+    "selectedPhotoIds": [],
+    "previewPhotoIds": [
+      "photo-1"
+    ],
+    "reminderCount": 1
+  },
+  "afterFailure": {
+    "id": "GS-1024",
+    "status": "Đã đặt lịch",
+    "paymentStatus": "Đã cọc 30%",
+    "remaining": 1260000,
+    "cancelled": false,
+    "finalFileLink": "",
+    "selectedPhotoIds": [
+      "photo-1"
+    ],
+    "previewPhotoIds": [
+      "photo-1"
+    ],
+    "reminderCount": 1
+  },
+  "retryAllowed": true,
+  "receiveBlockedStatus": 409,
+  "calls": [
+    {
+      "method": "GET",
+      "route": "/api/bookings/GS-1024",
+      "status": 200,
+      "body": {
+        "id": "GS-1024",
+        "conversationId": "conv-linh",
+        "customerId": "u-linh",
+        "customerName": "Nguyễn Thùy Linh",
+        "packageName": "Gói Tốt nghiệp Premium",
+        "packageId": "pkg-premium",
+        "date": "2026-10-24",
+        "makeup": "13:00–14:00",
+        "shoot": "14:00–16:00",
+        "room": "Phòng B",
+        "status": "Đã đặt lịch",
+        "paymentStatus": "Đã cọc 30%",
+        "total": 1800000,
+        "deposit": 540000,
+        "remaining": 1260000,
+        "maxEditedPhotos": 30,
+        "previewPhotos": [
+          {
+            "id": "photo-1",
+            "bookingId": "GS-1024",
+            "title": "Ảnh tốt nghiệp mẫu 01",
+            "url": "/assets/images/TotNghiep.jpg"
+          }
+        ],
+        "selectedPhotoIds": [],
+        "finalFileLink": "",
+        "reminders": [
+          {
+            "id": "rem-test",
+            "title": "Test reminder"
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "route": "/api/bookings/GS-1024",
+      "status": 200,
+      "body": {
+        "id": "GS-1024",
+        "conversationId": "conv-linh",
+        "customerId": "u-linh",
+        "customerName": "Nguyễn Thùy Linh",
+        "packageName": "Gói Tốt nghiệp Premium",
+        "packageId": "pkg-premium",
+        "date": "2026-10-24",
+        "makeup": "13:00–14:00",
+        "shoot": "14:00–16:00",
+        "room": "Phòng B",
+        "status": "Đã đặt lịch",
+        "paymentStatus": "Đã cọc 30%",
+        "total": 1800000,
+        "deposit": 540000,
+        "remaining": 1260000,
+        "maxEditedPhotos": 30,
+        "previewPhotos": [
+          {
+            "id": "photo-1",
+            "bookingId": "GS-1024",
+            "title": "Ảnh tốt nghiệp mẫu 01",
+            "url": "/assets/images/TotNghiep.jpg"
+          }
+        ],
+        "selectedPhotoIds": [
+          "photo-1"
+        ],
+        "finalFileLink": "",
+        "reminders": [
+          {
+            "id": "rem-test",
+            "title": "Test reminder"
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "route": "/api/bookings/GS-1024/receive",
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "CONFLICT",
+          "message": "Chưa đủ điều kiện nhận ảnh: cần thanh toán đủ 100% và có link file hoàn thiện từ studio."
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "route": "/api/bookings/GS-1024/payments/remaining",
+      "status": 200,
+      "body": {
+        "scenario": "failure",
+        "selectedPhotoIds": [
+          "photo-1"
+        ],
+        "result": "gateway session created"
+      }
+    },
+    {
+      "method": "POST",
+      "route": "/api/bookings/GS-1024/payments/confirm",
+      "status": 200,
+      "body": {
+        "paymentId": "pay-rest-1024-fail",
+        "kind": "remaining",
+        "result": "failure",
+        "bookingStatus": "Đã đặt lịch",
+        "paymentStatus": "Đã cọc 30%",
+        "remaining": 1260000
+      }
+    },
+    {
+      "method": "POST",
+      "route": "/api/bookings/GS-1024/payments/remaining (retry)",
+      "status": 200,
+      "body": {
+        "scenario": "success",
+        "result": "gateway session created; not confirmed"
+      }
+    }
+  ]
+}

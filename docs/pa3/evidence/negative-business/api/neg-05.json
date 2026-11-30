@@ -1,0 +1,113 @@
+{
+  "mode": "normal",
+  "before": {
+    "id": "GS-1024",
+    "status": "Chờ cọc 30%",
+    "paymentStatus": "Chờ cọc",
+    "remaining": 1260000,
+    "cancelled": false,
+    "finalFileLink": "",
+    "selectedPhotoIds": [],
+    "previewPhotoIds": [
+      "photo-1"
+    ],
+    "reminderCount": 0
+  },
+  "after": {
+    "id": "GS-1024",
+    "status": "Chờ cọc 30%",
+    "paymentStatus": "Chờ cọc",
+    "remaining": 1260000,
+    "cancelled": false,
+    "finalFileLink": "",
+    "selectedPhotoIds": [],
+    "previewPhotoIds": [
+      "photo-1"
+    ],
+    "reminderCount": 0
+  },
+  "calls": [
+    {
+      "method": "GET",
+      "route": "/api/bookings/GS-1024",
+      "status": 200,
+      "body": {
+        "id": "GS-1024",
+        "conversationId": "conv-linh",
+        "customerId": "u-linh",
+        "customerName": "Nguyễn Thùy Linh",
+        "packageName": "Gói Tốt nghiệp Premium",
+        "packageId": "pkg-premium",
+        "date": "2026-10-24",
+        "makeup": "13:00–14:00",
+        "shoot": "14:00–16:00",
+        "room": "Phòng B",
+        "status": "Chờ cọc 30%",
+        "paymentStatus": "Chờ cọc",
+        "total": 1800000,
+        "deposit": 540000,
+        "remaining": 1260000,
+        "maxEditedPhotos": 30,
+        "previewPhotos": [
+          {
+            "id": "photo-1",
+            "bookingId": "GS-1024",
+            "title": "Ảnh tốt nghiệp mẫu 01",
+            "url": "/assets/images/TotNghiep.jpg"
+          }
+        ],
+        "selectedPhotoIds": [],
+        "finalFileLink": "",
+        "reminders": []
+      }
+    },
+    {
+      "method": "PATCH",
+      "route": "/api/bookings/GS-1024",
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "CONFLICT",
+          "message": "Chỉ có thể thêm link ảnh hoàn thiện sau khi khách thanh toán đủ.",
+          "fields": {
+            "finalFileLink": "Booking chưa thanh toán đủ hoặc đã bị hủy."
+          }
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "route": "/api/bookings/GS-1024",
+      "status": 200,
+      "body": {
+        "id": "GS-1024",
+        "conversationId": "conv-linh",
+        "customerId": "u-linh",
+        "customerName": "Nguyễn Thùy Linh",
+        "packageName": "Gói Tốt nghiệp Premium",
+        "packageId": "pkg-premium",
+        "date": "2026-10-24",
+        "makeup": "13:00–14:00",
+        "shoot": "14:00–16:00",
+        "room": "Phòng B",
+        "status": "Chờ cọc 30%",
+        "paymentStatus": "Chờ cọc",
+        "total": 1800000,
+        "deposit": 540000,
+        "remaining": 1260000,
+        "maxEditedPhotos": 30,
+        "previewPhotos": [
+          {
+            "id": "photo-1",
+            "bookingId": "GS-1024",
+            "title": "Ảnh tốt nghiệp mẫu 01",
+            "url": "/assets/images/TotNghiep.jpg"
+          }
+        ],
+        "selectedPhotoIds": [],
+        "finalFileLink": "",
+        "reminders": []
+      }
+    }
+  ]
+}
