@@ -247,7 +247,7 @@ export default function SuperadminPage() {
           <p className="meta">GradStudio · PA#3</p>
           <h1 id="superadmin-title">Quản trị hệ thống</h1>
           <p className="lead">Quản lý tài khoản Admin và cấu hình vận hành của GradStudio.</p>
-          <div className="gs-card superadmin-identity" aria-label="Tài khoản đang đăng nhập">
+          <div className="gs-card superadmin-identity" role="group" aria-label="Tài khoản đang đăng nhập">
             <span className="user-avatar" aria-hidden="true">{user?.name?.[0] || 'S'}</span>
             <div>
               <p><strong>{user?.name || 'Superadmin'}</strong></p>

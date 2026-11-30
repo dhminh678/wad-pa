@@ -9,7 +9,9 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test:mock-modes": "node tests/mock-mode-regression.mjs",
-    "test:responsive-supplement": "node tests/responsive-supplement.mjs"
+    "test:responsive-supplement": "node tests/responsive-supplement.mjs",
+    "test:negative-business": "node tests/negative-business.mjs",
+    "test:w3c-validation": "node tests/w3c-validation.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
