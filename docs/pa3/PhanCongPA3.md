@@ -29,23 +29,24 @@ Repository hiện có ba màn hình PA#2 và đã có một bước chuyển đ�
 
 | Sản phẩm PA#2 | Màn hình/route React hiện có | Thành phần cần giữ lại | Công việc cần làm ở PA#3 |
 |---|---|---|---|
-| `index.html` — Khách hàng | `/` — `client/src/pages/HomePage.jsx`, được `App.jsx` render qua `HomeRoute` | Hero, phần giới thiệu, catalogue dịch vụ, ảnh, các nút hỏi gói, trạng thái tải/lỗi/rỗng và bố cục PA#2 | G1 đã tải services, packages, extras, photos, reviews từ `GET /api/catalogue`; khu vực chat vẫn là placeholder cho G3/G6-Customer. Không còn `IndexPage()` trong `App.jsx`. |
-| `studio.html` — Admin/Studio | `/studio` — hàm `StudioPage()` trong `client/src/App.jsx` | Route hiện có trang giữ chỗ với nội dung xem trước PA#2; chưa tích hợp hội thoại/booking API | Tách thành `client/src/pages/StudioPage.jsx`; lấy hội thoại/booking từ API; bổ sung lọc trạng thái, gửi tin nhắn, clash check, đề xuất giờ, điều kiện tạo booking và quản lý booking. |
-| `booking.html` — Khách hàng | `/bookings/GS-1024` — hàm `BookingPage()` trong `client/src/App.jsx` | Route hiện có trang giữ chỗ với nội dung booking xem trước PA#2; chưa truy vấn booking hay thanh toán API | Tách thành `client/src/pages/BookingPage.jsx`; lấy booking từ API; bổ sung khởi tạo thanh toán, xác nhận kết quả qua test gateway, reminders, ảnh preview, chọn ảnh và nhận ảnh. |
+| `index.html` — Khách hàng | `/` — `client/src/pages/HomePage.jsx`, được `App.jsx` render qua `HomeRoute` | Hero, phần giới thiệu, catalogue dịch vụ, ảnh, các nút hỏi gói, trạng thái tải/lỗi/rỗng và bố cục PA#2 | G1 tải catalogue; `CustomerChatSection.jsx` đã được nhúng trong `#chat` và nhận dữ liệu gói/dịch vụ bổ sung từ HomePage để thực hiện G3/G6-Customer. Không còn `IndexPage()` trong `App.jsx`. |
+| `studio.html` — Admin/Studio | `/studio` — `client/src/pages/StudioPage.jsx` | Kế thừa cấu trúc và bố cục PA#2 | Page riêng đã được tạo và tích hợp route; kết nối hội thoại, lọc trạng thái, phản hồi, clash check, đề xuất giờ, tạo booking theo điều kiện và quản lý booking G4–G6/G10. |
+| `booking.html` — Khách hàng | `/bookings/:id` — `client/src/pages/BookingPage.jsx` | Kế thừa trang booking PA#2 | Page riêng đã được tích hợp route; truy vấn booking, timeline/reminders, khởi tạo thanh toán thử nghiệm, ảnh preview, chọn ảnh và nhận ảnh G7/G9. |
 | `styles.css` ở root | `client/src/styles.css` | Bản React kế thừa nền PA#2 và có thêm CSS cho catalogue, đăng nhập, trạng thái bất đồng bộ và tài khoản | Tiếp tục sử dụng làm stylesheet nền. Chỉ bổ sung CSS có phạm vi rõ ràng cho thành phần mới hoặc sửa lỗi responsive/accessibility bắt buộc; không thay toàn bộ design system. |
 | `client/public/assets/images/` | Cùng một nguồn ảnh cho PA#2 và React | Ảnh dùng chung; trang HTML gốc tham chiếu tương đối tới thư mục này, Vite phục vụ tại `/assets/images/` | Giữ một bản duy nhất; bổ sung ảnh mới tại đây khi nghiệp vụ cần và nguồn ảnh hợp lệ. |
 
-**Trạng thái code hiện tại (27/11/2026, sau bàn giao Ngày 3):**
+**Trạng thái code hiện tại (30/11/2026, sau tích hợp Ngày 7):**
 
-- `client/src/App.jsx` có `BrowserRouter`, route `/`, `/login` và các route được bảo vệ `/studio`, `/bookings/GS-1024`, `/staff`, `/superadmin`.
-- Trang chủ đã tách thành `client/src/pages/HomePage.jsx` và tải catalogue qua API. Phúc đã tạo `CustomerChatSection.jsx` dưới dạng khung giao diện cho G3/G6, nhưng component chưa được tích hợp vào `HomePage.jsx` và các thao tác chưa nối API.
-- Đăng nhập, đăng xuất, AuthContext, `useAuth`, `ProtectedRoute` và các trang chờ theo role đã có. G11 Superadmin đã được triển khai và tích hợp route; các luồng nghiệp vụ G3–G10 tiếp tục theo lịch phân công.
-- `/studio` vẫn là hàm placeholder trong `App.jsx`. Route `/bookings/GS-1024` vẫn render placeholder nội tuyến trong `App.jsx`, dù Phúc đã tạo `BookingPage.jsx` và `TestPaymentPage.jsx` dưới dạng khung giao diện; Tuấn chưa tích hợp các page này vào router.
+- `client/src/App.jsx` khai báo `/`, `/login`, `/studio`, `/bookings/:id`, `/payments/test/:id`, `/staff` và `/superadmin`; các route yêu cầu đăng nhập dùng `ProtectedRoute` với đúng role.
+- `HomePage.jsx` tải catalogue và đã nhúng `CustomerChatSection.jsx` trong `#chat`, truyền danh sách gói/extras và gói khách đang hỏi.
+- Phần G3–G10 do Phúc/Minh bàn giao đã được tích hợp vào các route `/`, `/studio`, `/bookings/:id`, `/payments/test/:id` và `/staff`. `/superadmin` dùng `SuperadminPage.jsx`; G2/AuthContext và route theo role được giữ nguyên.
+- Kiểm tra trình duyệt ngày 30/11 trên mock riêng đã chạy luồng mẫu: Customer đồng ý đề xuất và thanh toán cọc mô phỏng; Staff thấy/cập nhật job; Customer chọn ảnh preview và thanh toán phần còn lại; Admin lưu link hoàn thiện; Customer nhận ảnh. Booking và conversation cùng chuyển `Hoàn thành`. Customer, Admin, hai tài khoản Staff và Superadmin vào đúng trang; Customer bị chuyển khỏi `/studio` và `/staff`.
+- Contract checker đạt `57/57` ví dụ trên `24` endpoint. Upload endpoint trả `201`; browser file picker không được thao tác trong lượt kiểm tra này, nên phần tải tệp từ giao diện cần tiếp tục xác nhận trong regression.
 - Shared async states được export từ `client/src/components/AsyncStates.jsx`; API helper nằm tại `client/src/api/apiClient.js`.
 - `client/src/styles.css` kế thừa phần lớn nền PA#2 và có thêm CSS riêng cho PA#3. Ảnh dùng chung một lần tại `client/public/assets/images/`.
 - React, Vite và React Router đã được cài đặt/cấu hình trong `client/`.
 
-Vì vậy, phần G1/G2 hiện có được tiếp tục từ code thật; G11 Superadmin đã hoàn tất ở mức tích hợp API theo phạm vi Ngày 4. Các màn Studio/Booking và nghiệp vụ G3–G10 vẫn cần được phát triển theo phân công, không dựng lại trang chủ từ đầu.
+Vì vậy, G1/G2 và G11 tiếp tục từ code hiện có; các page G3–G10 đã được kết nối với router và API. Việc kiểm thử hồi quy các chuyển trạng thái liên vai trò vẫn tiếp tục trước khi bàn giao cuối.
 
 ### 1.3. Nguyên tắc kế thừa bắt buộc
 
@@ -71,10 +72,10 @@ Vì vậy, phần G1/G2 hiện có được tiếp tục từ code thật; G11 S
 | API client và Authorization Bearer | Đã có nền tảng | `client/src/api/apiClient.js`; AuthContext cung cấp request helper gắn token. |
 | Authentication và ProtectedRoute | Đã có nền tảng | `client/src/auth/AuthContext.jsx`, `client/src/auth/ProtectedRoute.jsx`, `client/src/auth/roles.js`. |
 | G1 Catalogue | Đã tích hợp API | `HomePage.jsx` tải danh sách và xử lý loading/error/retry/empty. |
-| G2 Login/Logout và bảo vệ role | Đã có nền tảng | `LoginPage.jsx`, AuthContext và role routes trong `App.jsx`. |
-| API integration G3–G10 | Đang triển khai | Tiếp tục theo phân công và lịch ở các mục sau. |
+| G2 Login/Logout và bảo vệ role | Đã tích hợp; đăng nhập/landing của 5 tài khoản demo và guard route đã được kiểm tra | `LoginPage.jsx`, AuthContext và role routes trong `App.jsx`. |
+| API integration G3–G10 | Đã có trong các page và route tương ứng | Tiếp tục kiểm thử hồi quy liên vai trò và xử lý lỗi tích hợp nếu phát hiện. |
 | Superadmin (G11) | Đã tích hợp | `SuperadminPage.jsx` được gắn vào route được bảo vệ `/superadmin`; tài khoản Admin và cài đặt dùng API mock. |
-| Staff, Test Payment | Chưa tích hợp đầy đủ | `/staff` vẫn là điểm vào placeholder; Test Payment chưa có route. |
+| Staff, Test Payment | Đã có page và route được bảo vệ | `/staff` chỉ có jobs sau khi booking được xác nhận cọc; Test Payment yêu cầu query params do API tạo phiên thanh toán trả về. |
 
 ---
 
@@ -218,10 +219,10 @@ client/src/
 ├── pages/
 │   ├── HomePage.jsx                # Hiện có — Tuấn; tích hợp chat sau
 │   ├── LoginPage.jsx               # Hiện có — Tuấn
-│   ├── StudioPage.jsx              # Dự kiến — Minh
-│   ├── BookingPage.jsx             # Đã tạo — Phúc; khung giao diện G7/G9
-│   ├── TestPaymentPage.jsx         # Đã tạo — Phúc; khung giao diện Gateway
-│   ├── StaffPage.jsx               # Dự kiến — Minh
+│   ├── StudioPage.jsx              # Đã triển khai — Minh; G4–G6/G10, được App.jsx tích hợp
+│   ├── BookingPage.jsx             # Đã triển khai — Phúc; G7/G9, được App.jsx tích hợp
+│   ├── TestPaymentPage.jsx         # Đã triển khai — Phúc; gateway mô phỏng, được App.jsx tích hợp
+│   ├── StaffPage.jsx               # Đã triển khai — Minh; G8, được App.jsx tích hợp
 │   └── SuperadminPage.jsx          # Đã triển khai — Tuấn; G11
 ├── styles.css                      # Hiện có — nền kế thừa PA#2; chỉ sửa có kiểm soát
 ├── styles/
@@ -230,7 +231,7 @@ client/src/
 └── index.css                        # Hiện có
 ```
 
-Ở thời điểm cập nhật, `StudioPage()` và `BookingPage()` nội tuyến trong `App.jsx` vẫn là placeholder. Các file `CustomerChatSection.jsx`, `BookingPage.jsx`, `TestPaymentPage.jsx` và `BookingPhotoGallery.jsx` đã được tạo theo bàn giao Ngày 3 nhưng mới là khung giao diện, chưa nối đầy đủ nghiệp vụ API; các route vẫn cần Tuấn tích hợp. `StudioPage.jsx` và `StaffPage.jsx` chưa có file riêng.
+Ở thời điểm cập nhật 30/11/2026, `App.jsx` import các page riêng; placeholder `StudioPage()`, `BookingPage()` và `RoleHomePage()` nội tuyến đã được gỡ bỏ. Routes gồm Customer chat/home, Studio, Booking, Test Payment, Staff và Superadmin; kiểm tra role/data-loading được ghi nhận ở phần 1.2. Trạng thái nghiệp vụ chi tiết và các giới hạn còn lại được mô tả trong `FRONTEND.md` và báo cáo test tương ứng.
 
 Quy tắc làm việc:
 
@@ -254,7 +255,7 @@ Quy tắc làm việc:
 | `/staff` | Staff | G8 | Minh | `GET /api/staff/jobs`; `PATCH /api/staff/jobs/:id`; `POST /api/bookings/:id/photos/preview`. |
 | `/superadmin` | Superadmin | G11 | Tuấn | `GET/POST /api/admin/accounts`; `GET/PUT /api/admin/settings`. |
 
-**Ghi chú:** Đây là route mục tiêu sau khi hoàn tất PA#3. `App.jsx` hiện khai báo `/`, `/login`, `/studio`, `/bookings/GS-1024`, `/staff`, `/superadmin` và route bắt các địa chỉ còn lại. `/studio` và `/bookings/GS-1024` vẫn render placeholder nội tuyến; `/staff` và `/superadmin` dùng `RoleHomePage` placeholder; route Test Payment chưa có. Cần bổ sung các page/route nghiệp vụ còn thiếu và cập nhật `FRONTEND.md` khi tích hợp.
+**Ghi chú cập nhật 30/11/2026:** Các route mục tiêu trên đã được khai báo trong `App.jsx`, gồm `/bookings/:id` và `/payments/test/:id`; Studio, Booking, Test Payment, Staff và Superadmin dùng page riêng với bảo vệ role. `FRONTEND.md` là bảng route hiện hành. Luồng E2E mẫu từ khách đồng ý giờ đến nhận ảnh đã hoàn tất trên mock riêng; regression bốn chế độ mock và responsive tiếp tục theo kế hoạch Ngày 8. Browser upload picker chưa được thao tác; contract cho endpoint upload đã pass.
 
 ---
 

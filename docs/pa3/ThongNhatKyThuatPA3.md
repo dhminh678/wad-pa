@@ -135,7 +135,7 @@ Hệ thống có **4 role đăng nhập** (`customer`, `admin`, `staff`, `supera
 
 ### 2.2. Bảng Route mục tiêu (Target Routes)
 
-> **Lưu ý:** Hiện tại trong `client/src/App.jsx` và `FRONTEND.md` mới chỉ có 3 route khung từ PA#2 (`/`, `/studio`, `/bookings/GS-1024`) và 1 dòng mô tả `/payments/test/GS-1024`. Bảng dưới đây là **Bảng Route mục tiêu** cho PA#3; ngay khi nhóm chốt, Tuấn sẽ cập nhật vào `client/src/App.jsx` và `FRONTEND.md`.
+> **Cập nhật 30/11/2026:** Các route mục tiêu dưới đây đã được khai báo trong `client/src/App.jsx` và các page đã bàn giao được tích hợp. Bảng này đồng thời ghi vai trò được phép và luồng nghiệp vụ hiện tại.
 
 | Route mục tiêu | Role được phép | Bước PA#3 | Phụ trách chính | Mô tả chức năng & API sử dụng |
 | :--- | :--- | :--- | :--- | :--- |

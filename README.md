@@ -1,6 +1,6 @@
 # GradStudio — PA#3 React Front End
 
-> **Trạng thái:** PA#3 đang được phát triển. G1 tải catalogue từ API mock; G2 có đăng nhập, đăng xuất, lưu phiên và bảo vệ route theo vai trò; G11 Superadmin đã kết nối API quản lý tài khoản Admin và cài đặt hệ thống. Các luồng G3–G10 vẫn đang được hoàn thiện.
+> **Trạng thái:** PA#3 đang được phát triển. G1, G2 và G11 đã tích hợp; các page G3–G10 đã được nối vào HomePage/router theo đúng vai trò. Ngày 30/11/2026, luồng mẫu Customer → Staff → Admin → Customer đã hoàn tất trên mock riêng; bộ contract đạt 57/57 ví dụ. Tiếp tục regression trên các chế độ mock và kích thước màn hình trước khi nộp.
 
 PA#3 xây dựng luồng chính GradStudio cho Visitor/Customer, Admin, Staff và Superadmin. Frontend nằm trong `client/`, dùng React + Vite, React Router và CSS thuần. API mock dùng Node.js built-in modules và dữ liệu trong `mock/`; hợp đồng API nằm trong `docs/api/`.
 
@@ -84,18 +84,19 @@ Công cụ gửi các ví dụ trong `docs/api/` tới mock đang chạy tại `
 
 ## Route hiện có
 
-Các route dưới đây hiện được khai báo trong `client/src/App.jsx`. Những route có trạng thái chờ triển khai được bảo vệ theo vai trò nhưng chưa có nghiệp vụ PA#3.
+Các route dưới đây được khai báo và bảo vệ theo vai trò trong `client/src/App.jsx`.
 
 | Route | Vai trò | Trạng thái |
 |---|---|---|
-| `/` | Visitor/Customer | G1 tải catalogue từ API; chat G3/G6 chưa tích hợp. |
+| `/` | Visitor/Customer | G1 catalogue và chat/yêu cầu/đồng ý đề xuất G3/G6-Customer được tích hợp. |
 | `/login` | Tất cả vai trò | G2 đăng nhập/đăng xuất và chuyển đến trang theo vai trò. |
-| `/studio` | Admin | Trang chờ tích hợp G4–G6 và G10. |
-| `/bookings/GS-1024` | Customer | Trang chờ tích hợp G7/G9. |
-| `/staff` | Staff | Trang chờ tích hợp G8. |
-| `/superadmin` | Superadmin | G11 đã triển khai: xem/tạo tài khoản Admin và xem/cập nhật cài đặt hệ thống qua API mock. |
+| `/studio` | Admin | G4–G6-Admin và G10: hội thoại, clash check, đề xuất, booking và quản lý booking. |
+| `/bookings/:id` | Customer | G7/G9: booking, lịch, reminders, ảnh preview, thanh toán thử nghiệm và nhận ảnh. |
+| `/payments/test/:id` | Customer | Gateway thử nghiệm G7/G9; không thực hiện giao dịch tiền thật. |
+| `/staff` | Staff | G8: công việc được giao, cập nhật tiến độ và tải ảnh preview. |
+| `/superadmin` | Superadmin | G11: xem/tạo tài khoản Admin và xem/cập nhật cài đặt qua API mock. |
 
-Route `/payments/test/:id` chưa được triển khai; đây là trang mục tiêu cho luồng thanh toán thử nghiệm G7/G9.
+Ngày 30/11/2026, các trang chính đã được mở bằng tài khoản demo phù hợp. Luồng mẫu từ đồng ý đề xuất, xác nhận cọc, cập nhật job, thanh toán phần còn lại, Admin cập nhật link đến khách nhận ảnh đã chạy đến trạng thái `Hoàn thành` trên mock riêng. Contract checker đạt 57/57 ví dụ; lint/build được chạy trước bàn giao.
 
 ## Tài khoản và dữ liệu demo
 
