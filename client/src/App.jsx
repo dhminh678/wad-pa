@@ -1,11 +1,15 @@
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext.jsx'
 import ProtectedRoute from './auth/ProtectedRoute.jsx'
-import { getRoleHomePath, ROLE_LABELS } from './auth/roles.js'
+import { getRoleHomePath } from './auth/roles.js'
 import { useAuth } from './auth/useAuth.js'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import BookingPage from './pages/BookingPage.jsx'
+import StaffPage from './pages/StaffPage.jsx'
+import StudioPage from './pages/StudioPage.jsx'
 import SuperadminPage from './pages/SuperadminPage.jsx'
+import TestPaymentPage from './pages/TestPaymentPage.jsx'
 import { SiteFooter, SiteHeader } from './components/SiteChrome.jsx'
 
 function HomeRoute() {
@@ -20,59 +24,6 @@ function LoginRoute() {
   const { user } = useAuth()
   if (user) return <Navigate to={getRoleHomePath(user.role)} replace />
   return <LoginPage />
-}
-
-function StudioPage() {
-  return (
-    <>
-      <SiteHeader current="studio" />
-      <main className="site-main gs-stack" id="main-content">
-        <h1>Tư vấn và xử lý trùng lịch</h1>
-        <p className="role-strip">Khu vực Admin đang chờ tích hợp các luồng G4–G6 và G10 với API PA#3.</p>
-        <section className="gs-card page-placeholder" aria-labelledby="studio-preview-title">
-          <h2 id="studio-preview-title">Bản xem trước PA#2</h2>
-          <p>Nội dung hội thoại và lịch mẫu trên trang này chưa được tải từ API, chưa tạo booking và chưa giữ chỗ.</p>
-        </section>
-      </main>
-      <SiteFooter />
-    </>
-  )
-}
-
-function BookingPage() {
-  return (
-    <>
-      <SiteHeader current="booking" />
-      <main className="site-main gs-stack" id="main-content">
-        <h1>Lịch chụp của tôi</h1>
-        <p className="role-strip">Khu vực Customer đang chờ tích hợp G7 và G9 với API PA#3.</p>
-        <section className="gs-card page-placeholder" aria-labelledby="booking-preview-title">
-          <h2 id="booking-preview-title">Bản xem trước PA#2 · GS-1024</h2>
-          <p>Nội dung lịch và khoản cọc hiện là dữ liệu minh họa; chưa truy vấn booking, khởi tạo thanh toán hoặc giữ lịch.</p>
-        </section>
-      </main>
-      <SiteFooter />
-    </>
-  )
-}
-
-function RoleHomePage({ role, title, description }) {
-  const { user } = useAuth()
-  return (
-    <>
-      <SiteHeader current={role} />
-      <main className="site-main gs-stack" id="main-content">
-        <h1>{title}</h1>
-        <section className="gs-card page-placeholder" aria-labelledby="role-home-title">
-          <h2 id="role-home-title">Xin chào, {user?.name}</h2>
-          <p>{description}</p>
-          <p className="muted">Đã đăng nhập với vai trò {ROLE_LABELS[role]}.</p>
-          {role === 'staff' && <p>Danh sách công việc và cập nhật tiến độ thuộc G8, đang được triển khai.</p>}
-        </section>
-      </main>
-      <SiteFooter />
-    </>
-  )
 }
 
 function NotFound() {
@@ -99,14 +50,19 @@ function AppRoutes() {
           <StudioPage />
         </ProtectedRoute>
       )} />
-      <Route path="/bookings/GS-1024" element={(
+      <Route path="/bookings/:id" element={(
         <ProtectedRoute allowedRoles={['customer']}>
           <BookingPage />
         </ProtectedRoute>
       )} />
+      <Route path="/payments/test/:id" element={(
+        <ProtectedRoute allowedRoles={['customer']}>
+          <TestPaymentPage />
+        </ProtectedRoute>
+      )} />
       <Route path="/staff" element={(
         <ProtectedRoute allowedRoles={['staff']}>
-          <RoleHomePage role="staff" title="Khu vực nhân viên" description="Trang này là điểm vào của nhân viên studio." />
+          <StaffPage />
         </ProtectedRoute>
       )} />
       <Route path="/superadmin" element={(

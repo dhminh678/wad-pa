@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { apiRequest } from '../api/apiClient.js'
 import { useAuth } from '../auth/useAuth.js'
 import { EmptyState, ErrorState, LoadingState } from '../components/AsyncStates.jsx'
+import CustomerChatSection from '../components/CustomerChatSection.jsx'
 import { SiteFooter, SiteHeader } from '../components/SiteChrome.jsx'
 import useResource from '../hooks/useResource.js'
 
@@ -185,14 +186,11 @@ export default function HomePage() {
 
         <section id="chat" aria-labelledby="chat-title">
           <h2 id="chat-title">Trò chuyện với studio</h2>
-          <div className="gs-card page-placeholder" aria-live="polite">
-            {selectedPackageName ? (
-              <p>Bạn đang quan tâm: <strong>{selectedPackageName}</strong>.</p>
-            ) : (
-              <p>Chọn “Hỏi về gói này” để ghi nhận gói bạn muốn tư vấn.</p>
-            )}
-            <p>Khung chat và gửi yêu cầu đặt lịch sẽ được tích hợp ở G3; hiện chưa gửi tin nhắn đến studio.</p>
-          </div>
+          <CustomerChatSection
+            selectedPackageName={selectedPackageName}
+            packages={Array.isArray(data?.packages) ? data.packages : []}
+            extras={Array.isArray(data?.extras) ? data.extras : []}
+          />
         </section>
 
         <section aria-labelledby="process-title">
