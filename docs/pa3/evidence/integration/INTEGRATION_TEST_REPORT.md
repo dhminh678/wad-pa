@@ -1,8 +1,8 @@
 # PA#3 Integration Test Report
 
-**Date:** 30/11/2026  
-**Scope:** Tuấn — integrate the delivered pages, role routes, and sample cross-role flow.  
-**Environment:** Dedicated local mock on port `3002` and temporary Vite proxy on port `5174`; both test servers were stopped after verification. The existing mock on port `3001` was not used for business-flow changes.
+- **Date:** 30/11/2026
+- **Scope:** Tuấn — integrate the delivered pages, role routes, and sample cross-role flow.
+- **Environment:** Dedicated local mock on port `3002` and temporary Vite proxy on port `5174`; both test servers were stopped after verification. The existing mock on port `3001` was not used for business-flow changes.
 
 ## Results
 
