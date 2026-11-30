@@ -921,3 +921,12 @@ Yêu cầu nguyên văn:
 > `docs/pa3/PhanCongPA3.md` thực hiện task ngày 4
 >
 > thực hiện task ngày 4 của Phúc
+
+
+---
+
+# PHẦN XXII: PROMPT TRIỂN KHAI TASK NGÀY 7 (G9) — LÊ CÔNG PHÚC (30/11/2026)
+
+Yêu cầu nguyên văn:
+
+> `@[d:\Regular_School\N4\HK1\Web\gradstudio-pa2-repo\docs\pa3\PhanCongPA3.md]` thực hiện task ngày 7 sau đó push lên

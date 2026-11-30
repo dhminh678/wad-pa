@@ -202,6 +202,17 @@ export default function BookingPage() {
     setReloadCount((current) => current + 1)
   }
 
+  function handleBookingUpdated(updatedBooking) {
+    if (!updatedBooking || typeof updatedBooking !== 'object') return
+    setResource({
+      key: requestKey,
+      status: 'success',
+      booking: updatedBooking,
+      error: null,
+    })
+    setIsRefreshing(false)
+  }
+
   const booking = resource?.booking ?? null
   const loadState = !canAccessBooking
     ? 'idle'
@@ -296,10 +307,10 @@ export default function BookingPage() {
                 <strong>
                   {visiblePaymentFeedback.result === 'success'
                     ? (visiblePaymentFeedback.kind === 'remaining'
-                      ? 'Thanh toán 70% còn lại thành công.'
+                      ? 'Thanh toán 70% còn lại thành công — đã thanh toán đủ 100%.'
                       : 'Thanh toán cọc 30% thành công — lịch chụp đã được giữ chỗ.')
                     : (visiblePaymentFeedback.kind === 'remaining'
-                      ? 'Thanh toán 70% còn lại thất bại.'
+                      ? 'Thanh toán 70% còn lại thất bại — trạng thái vẫn giữ Đã cọc 30% và số tiền còn lại.'
                       : 'Thanh toán cọc 30% thất bại — booking vẫn ở trạng thái Chờ cọc 30%.')}
                 </strong>
               </p>
@@ -529,8 +540,10 @@ export default function BookingPage() {
                 ) : (
                   <div className="chat-feedback-ok" role="status">
                     {booking.status === 'Hoàn thành'
-                      ? 'Booking đã hoàn tất toàn bộ quy trình đặt lịch, thanh toán và nhận ảnh hoàn thiện.'
-                      : 'Khoản cọc 30% đã được xác nhận thành công. Lịch chụp, nhân sự (Mai, Tuấn), phòng chụp và nhắc lịch email mô phỏng đã được kích hoạt.'}
+                      ? 'Booking đã hoàn tất toàn bộ quy trình đặt lịch, thanh toán đủ 100% và nhận ảnh hoàn thiện.'
+                      : booking.paymentStatus === 'Đã thanh toán đủ'
+                        ? 'Đã thanh toán đủ 100% chi phí gói chụp. Vui lòng kiểm tra mục Nhận ảnh hoàn thiện bên dưới.'
+                        : 'Khoản cọc 30% đã được xác nhận thành công. Lịch chụp, nhân sự (Mai, Tuấn), phòng chụp và nhắc lịch email mô phỏng đã được kích hoạt.'}
                   </div>
                 )}
               </section>
@@ -539,12 +552,18 @@ export default function BookingPage() {
             {/* Khu vực G9: Thư viện ảnh preview, chọn tối đa 30 ảnh, thanh toán 70% & nhận ảnh */}
             <BookingPhotoGallery
               bookingId={booking.id}
+              bookingStatus={booking.status}
+              isCancelled={Boolean(booking.cancelled)}
+              canAct={isBookingCustomer}
+              packageName={booking.packageName}
               previewPhotos={booking.previewPhotos}
               selectedPhotoIds={booking.selectedPhotoIds}
               maxEditedPhotos={booking.maxEditedPhotos}
               remainingAmount={booking.remaining}
               paymentStatus={booking.paymentStatus}
               finalFileLink={booking.finalFileLink}
+              onBookingUpdated={handleBookingUpdated}
+              onRefreshBooking={handleSilentRefresh}
             />
           </>
         )}

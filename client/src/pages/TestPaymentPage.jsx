@@ -34,6 +34,7 @@ export default function TestPaymentPage() {
     packageName: location.state?.packageName || '',
     deposit: kind === 'deposit' ? location.state?.amount : undefined,
     remaining: kind === 'remaining' ? location.state?.amount : undefined,
+    chargedAmount: typeof location.state?.amount === 'number' ? location.state.amount : undefined,
     status: '',
     paymentStatus: '',
   }))
@@ -50,13 +51,16 @@ export default function TestPaymentPage() {
     request(CUSTOMER_API_ENDPOINTS.getBooking(id))
       .then((data) => {
         if (!active || !data) return
-        setBookingInfo({
+        setBookingInfo((prev) => ({
           packageName: data.packageName || '',
           deposit: data.deposit,
           remaining: data.remaining,
+          chargedAmount: typeof prev.chargedAmount === 'number'
+            ? prev.chargedAmount
+            : (kind === 'remaining' ? data.remaining : data.deposit),
           status: data.status || '',
           paymentStatus: data.paymentStatus || '',
-        })
+        }))
       })
       .catch(() => {
         // Keep route/state fallback summary if booking preview fetch fails.
@@ -65,11 +69,13 @@ export default function TestPaymentPage() {
     return () => {
       active = false
     }
-  }, [id, isCustomer, request])
+  }, [id, isCustomer, kind, request])
 
-  const amountValue = kind === 'remaining'
-    ? (typeof bookingInfo.remaining === 'number' ? bookingInfo.remaining : 1260000)
-    : (typeof bookingInfo.deposit === 'number' ? bookingInfo.deposit : 540000)
+  const amountValue = typeof bookingInfo.chargedAmount === 'number'
+    ? bookingInfo.chargedAmount
+    : kind === 'remaining'
+      ? (typeof bookingInfo.remaining === 'number' ? bookingInfo.remaining : 1260000)
+      : (typeof bookingInfo.deposit === 'number' ? bookingInfo.deposit : 540000)
 
   const amountLabel = kind === 'remaining'
     ? `${formatCurrency(amountValue)} (70% còn lại)`
@@ -187,7 +193,9 @@ export default function TestPaymentPage() {
                   <p>{confirmError.message}</p>
                   {confirmError.status === 409 && (
                     <p className="meta">
-                      Hệ thống đã kiểm tra lại tài nguyên/trạng thái booking nên không chuyển booking sang Đã đặt lịch.
+                      {kind === 'deposit'
+                        ? 'Hệ thống đã kiểm tra lại tài nguyên/trạng thái booking nên không chuyển booking sang Đã đặt lịch.'
+                        : 'Trạng thái booking đã thay đổi hoặc đã bị hủy nên không thể xác nhận thanh toán phần còn lại.'}
                     </p>
                   )}
                 </div>
