@@ -32,8 +32,8 @@ Both commands passed after the integration changes.
 
 ## Repository archive
 
-Created `GradStudio-PA3.zip` in the repository root (about 129 MB). The archive contains `.git/` and `client/dist/`; the archive listing was checked and contains no `node_modules/` entries. It reflects the current working tree and should be rebuilt after any later regression fixes.
+An earlier `GradStudio-PA3.zip` was created and checked at integration time. It is not present in the current repository; generate a fresh archive only after cleanup and the final build. The submission archive must contain `.git/` and `client/dist/`, and exclude `node_modules/`.
 
 ## Limits
 
-This report covers the sample path on the normal mock mode. Regression across `slow`, `error`, `empty`, responsive widths, and the browser file-picker flow remains part of the planned final regression pass.
+This report covers the sample path on the normal mock mode. Follow-up regression across `normal`, `slow`, `error` and `empty` is recorded in `../mock-modes/MOCK_MODE_TEST_REPORT.md`; responsive results are in `../responsive/RESPONSIVE_TEST_REPORT.md`, negative scenarios in `../negative-business/NEGATIVE_BUSINESS_TEST_REPORT.md`, and manual W3C results in `../w3c/W3C_VALIDATION_REPORT.md`. The native operating-system file picker was not manually opened; the upload input/API were covered through automated and contract checks.

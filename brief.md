@@ -199,3 +199,23 @@ Follow-up thực tế: người dùng báo cả 11 snapshot cũ thiếu doctype 
 Yêu cầu nguyên văn:
 
 > bạn nhớ bổ sung những việc đã làm vào brief và ailog nhen nhớ doạn sạch sẽ những phần cũ của pa2 chỉ giữ các phần của pa3
+
+---
+
+## Prompt 19 — Audit và dọn cấu trúc repository trước khi nộp PA#3 (30/11/2026)
+
+Yêu cầu nguyên văn:
+
+> **TASK: REPOSITORY CLEANUP & FINAL STRUCTURE – GRADSTUDIO PA#3**
+>
+> Dọn repository trước khi đóng gói nộp PA#3. Audit cấu trúc, tracked/untracked files, HTML PA#2, `docs/pa2` và `docs/pa3`, tài liệu ở root, CSS/JavaScript/assets, cấu hình và dependency. Với từng file có dấu hiệu PA#2, kiểm tra import/reference, sự cần thiết để chứng minh kế thừa và yêu cầu nộp; không xóa chỉ dựa vào tên.
+>
+> Phân loại thành KEEP (đang dùng hoặc kế thừa), REMOVE (thừa đã xác minh), UPDATE (tài liệu cũ) hoặc REVIEW (chưa chắc), nêu lý do và đề xuất.
+>
+> Giữ `.git` và Git history; `client/src`, `client/public`, `client/dist` sau build; `mock/`, `tools/`, `docs/api/`, evidence G1–G11, mock-modes, responsive, negative-business và W3C; tài liệu PA#3 còn cần; rubric yêu cầu; assets PA#2 đang được React dùng; HTML gốc nếu còn là minh chứng PA#2/kế thừa.
+>
+> Đồng bộ `README.md`, `FRONTEND.md`, `brief.md`, `AI-LOG.md`, `SELF_ASSESSMENT_REPORT.md` và `AGENTS.md`. Không để hướng dẫn PA#2 khiến người đọc hiểu nhầm PA#3 chạy bằng HTML tĩnh. Không xóa hàng loạt; không xóa trước khi rà reference/import; không xóa Git history, dữ liệu demo, evidence hợp lệ hoặc dependency chưa kiểm tra; không viết lại project hoặc đổi business logic G1–G11. Liệt kê file dự kiến xóa trong báo cáo trước khi xóa.
+>
+> Sau cleanup, chạy `git status`, `git diff --check`, `npm run lint`, `npm run build`, `node --check mock/server.mjs`, `node tools/contract-check.mjs`; kiểm tra route, assets, mock, test scripts, evidence và import. Không làm yếu test để đạt PASS.
+>
+> Tạo `docs/pa3/REPOSITORY_CLEANUP_REPORT.md` với danh sách file giữ/cập nhật/xóa, lý do giữ prototype PA#2, kiểm tra sau cleanup và mục chưa xác định. Bắt đầu bằng audit/phân loại rồi mới cleanup an toàn.

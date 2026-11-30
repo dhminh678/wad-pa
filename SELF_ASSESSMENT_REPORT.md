@@ -1,6 +1,6 @@
-# Báo cáo tự đánh giá — PA#3 Front End in React
+# Báo cáo tự đánh giá — GradStudio PA#3
 
-> **Bản nháp ngày 27/11/2026.** Ứng dụng chưa hoàn tất nên nhóm chưa tự chấm. Điền điểm sau khi tích hợp và kiểm thử toàn bộ G1–G11; tổng điểm phải khớp tên file ZIP.
+**Cập nhật:** 01/12/2026. Báo cáo này thay bản nháp 27/11 đã ghi trạng thái trước tích hợp. Cấu trúc có một dòng cho mỗi 9 tiêu chí rubric, kèm minh chứng; nhóm cần điền điểm tự chấm theo template Classroom. **Không cần báo cáo kiểm thử riêng cho từng G.**
 
 ## Thông tin nhóm
 
@@ -8,39 +8,37 @@
 - 23120330 — Lê Công Phúc
 - 24120090 — Đặng Hồng Minh
 
-## Bảng tự đánh giá
+## Đối chiếu tiêu chí và minh chứng
 
-| # | Tiêu chí | Tối đa | Tự chấm | Minh chứng hiện có | Còn thiếu |
-|---|---|---:|---:|---|---|
-| 1 | Toàn bộ luồng chính bằng React | 25 | Chưa chấm | G1: `pages/HomePage.jsx`; G2: `pages/LoginPage.jsx`; G4–G6, G10: `pages/StudioPage.jsx`; G8: `pages/StaffPage.jsx` | Nối router cho Studio/Staff; G3, G6-Customer, G7, G9, G11 |
-| 2 | Routing, đăng nhập, state dùng chung | 10 | Chưa chấm | `auth/AuthContext.jsx`, `auth/ProtectedRoute.jsx`, `docs/pa3/evidence/g2/G2_TEST_REPORT.md` | Route Test Payment; kiểm thử lại sau tích hợp |
-| 3 | Dữ liệu từ API, loading/lỗi/rỗng | 10 | Chưa chấm | `hooks/useResource.js`, `components/AsyncStates.jsx`, `components/workspace/` | Token mock mất khi khởi động lại; `empty` chưa làm rỗng danh sách trong một booking |
-| 4 | Form | 10 | Chưa chấm | `components/workspace/useSubmitForm.js`; `components/staff/previewFile.js`; `pages/LoginPage.jsx` | Form của Customer và Superadmin |
-| 5 | Hợp đồng API và mock | 15 | Chưa chấm | `docs/api/`, `mock/server.mjs`; contract-check 57 ví dụ, 24 endpoint, 0 FAIL (nền `43be296`) | Các thiếu sót mock ghi trong `FRONTEND.md` mục 7 |
-| 6 | Responsive, semantic, valid | 5 | Chưa chấm | `/studio`, `/staff` (nối tạm router) tại 360/768/1280 px: không cuộn ngang, Nu Checker không báo lỗi | Kiểm tra toàn bộ route sau tích hợp, lưu ảnh minh chứng |
-| 7 | Brief và rules file | 10 | Chưa chấm | `brief.md`, `docs/pa2/AGENTS.md` | Rà lại rules file cho React và hợp đồng API |
-| 8 | AI-LOG.md | 10 | Chưa chấm | `AI-LOG.md`, mục `## PA#3` | Ghi tiếp các tác vụ còn lại |
-| 9 | Lịch sử commit | 5 | Chưa chấm | Commit hợp đồng `docs(api): define conversation customerId...` đứng trước commit mock và commit `feat(studio)`, `feat(staff)` | Giữ nguyên thứ tự, không squash/rebase gộp |
+| # | Tiêu chí | Tối đa | Điểm nhóm tự chấm | Minh chứng hiện có | Ghi chú cần xem khi chốt điểm |
+|---|---|---:|---|---|---|
+| 1 | Toàn bộ luồng chính bằng React | 25 | Chưa chốt | Routes G1–G11 tại `client/src/App.jsx`; pages Home, Login, Studio, Booking, Test Payment, Staff, Superadmin; [integration E2E](docs/pa3/evidence/integration/INTEGRATION_TEST_REPORT.md), [mock-mode regression](docs/pa3/evidence/mock-modes/MOCK_MODE_TEST_REPORT.md). | Mock-mode report ghi 113 PASS, 0 FAIL, 1 BLOCKED do validator tự động; luồng sản phẩm và role được kiểm tra. |
+| 2 | Routing, đăng nhập, state dùng chung | 10 | Chưa chốt | `client/src/auth/`, `client/src/App.jsx`, [G2 report](docs/pa3/evidence/g2/G2_TEST_REPORT.md), role guard matrix trong mock-mode report. | Dùng tài khoản demo và mock API; không phải dịch vụ đăng nhập production. |
+| 3 | Dữ liệu API, loading/error/empty | 10 | Chưa chốt | `client/src/api/`, `client/src/hooks/useResource.js`, `client/src/components/AsyncStates.jsx`; G1/G3/G11 reports và mock-mode report. | Một số giới hạn mock được ghi ở `FRONTEND.md`; không trình bày mock như backend production. |
+| 4 | Form và kiểm tra đầu vào | 10 | Chưa chốt | Form Login, Customer, Admin, Staff, Superadmin; [negative business report](docs/pa3/evidence/negative-business/NEGATIVE_BUSINESS_TEST_REPORT.md), G2/G3/G11 reports. | Luồng kiểm thử dùng tài khoản và dữ liệu giả lập. |
+| 5 | Hợp đồng API và mock | 15 | Chưa chốt | `docs/api/`, `mock/server.mjs`, `mock/data/`, `tools/contract-check.mjs`; sau cleanup contract checker đạt **57/57 ví dụ, 24 endpoint, 0 FAIL**. | Xem cách chạy lại và giới hạn port trong [cleanup report](docs/pa3/REPOSITORY_CLEANUP_REPORT.md). |
+| 6 | Responsive, semantic HTML và validator | 5 | Chưa chốt | [responsive report](docs/pa3/evidence/responsive/RESPONSIVE_TEST_REPORT.md), [W3C report](docs/pa3/evidence/w3c/W3C_VALIDATION_REPORT.md). Responsive supplement ghi 21 PASS; người dùng xác nhận thủ công 11/11 snapshot W3C PASS, 0 Errors. | Warnings/Info của lần kiểm W3C thủ công không được cung cấp. Automated Nu request bị HTTP 403; xem phân biệt rõ trong W3C report. |
+| 7 | Brief và quy tắc phát triển | 10 | Chưa chốt | `brief.md`, root `AGENTS.md`, `docs/pa3/PhanCongPA3.md`, `docs/pa3/ThongNhatKyThuatPA3.md`. | `docs/pa2/` được giữ làm archive, có nhãn không dùng làm hướng dẫn PA#3. |
+| 8 | AI-LOG.md | 10 | Chưa chốt | `AI-LOG.md` giữ log PA#2 ở đầu file và tiếp tục các tác vụ PA#3 dưới heading `## PA#3`, theo yêu cầu rubric. | Kiểm tra lần cuối trước khi nộp. |
+| 9 | Lịch sử commit | 5 | Chưa chốt | `.git/` và lịch sử commit từ contract/mock/client đến các nhóm feature, integration và QA. | Không squash/rebase; tạo commit cleanup riêng trước khi đóng gói. |
 
-**Tổng điểm tự đánh giá:** chưa chấm.
+**Tổng điểm nhóm tự chấm:** chưa chốt / 100. Nhóm cần điền điểm từng tiêu chí và tổng điểm theo template Classroom trước khi đặt tên ZIP.
 
-## Kiểm thử hồi quy G5/G6 (Admin)/G8/G10 — 27/11/2026
+## Kiểm thử và giới hạn đã ghi nhận
 
-Kiểm thử trên `main` tại `43be296` với bản sửa vòng đời upload G8 và điều kiện lưu link G10. Contract check và lượt hồi quy dùng các phiên mock riêng. Lượt hồi quy kiểm tra 68 phản hồi HTTP, cùng các thao tác Chromium và hai kịch bản upload đang gửi.
+- Mock-mode regression: **113 PASS, 0 FAIL, 1 BLOCKED** trong lượt 114 case; ca BLOCKED là truy cập Nu Checker tự động từ môi trường test. Sau đó người dùng kiểm tra thủ công 11 snapshot mới và xác nhận **11/11 PASS, 0 HTML Errors**. Warnings/Info không được cung cấp.
+- Negative business: **7/7 PASS**, seed JSON không thay đổi theo báo cáo.
+- Responsive supplement: **21 PASS** theo báo cáo hiện có; các viewport `360×900`, `768×900`, `1280×900` có ảnh minh chứng.
+- Luồng nhiều role và API contract: xem báo cáo tích hợp cùng các báo cáo G1/G2/G3/G9/G11.
+- Chọn file qua hộp thoại hệ điều hành chưa được thao tác thủ công; input upload được kiểm tra qua Playwright/API và contract. Automated W3C POST vẫn có thể trả 403 dù manual Nu lần trước đã PASS.
+- `FRONTEND.md` liệt kê các giới hạn mock còn biết, gồm token khi restart, phạm vi mode `empty`, và việc request đặt lịch chưa ghi thành message trong conversation.
 
-| Phần | Kịch bản đã chạy | Kết quả |
-|---|---|---|
-| G5 | Ngày 24/10 kiểm tra Mai lúc `10:00`, khung `10:00–11:00` và khung `07:30–08:30` bắt đầu trước giờ bận | Báo Mai bận `08:00–12:00` và gợi ý lịch trống. Khung kết thúc lúc `08:00` hoặc bắt đầu lúc `12:00` không trùng. Cùng giờ nhưng khác ngày, khác nhân sự cũng được kiểm tra. |
-| G6 (Admin) | Gửi đề xuất make-up `12:30–13:30`, chụp `15:00–17:00`, Phòng C. Tạo booking trước và sau khi khách đồng ý | Trước khi đồng ý hoặc gửi sai phòng, API trả `409`. Đề xuất được đồng ý tạo `GS-1024` với đúng giờ và Phòng C, trạng thái `Chờ cọc 30%`. Cọc thất bại vẫn để lịch trống. Cọc thành công giữ chỗ, tạo nhắc lịch và kích hoạt các job theo giờ đã chốt. |
-| G6 (xác nhận cọc đồng thời) | Dùng bản sao dữ liệu mock với hai hội thoại, tạo hai booking chờ cọc cho cùng khung giờ và xác nhận cọc đồng thời | Một lượt trả `200`, lượt kia trả `409` và vẫn chờ cọc. Booking còn lại xác nhận cọc được sau khi chuyển sang ngày trống. |
-| G10 | Kiểm tra phòng trùng và nhân sự trùng độc lập. Đổi giờ make-up sang `07:30–08:30`, đổi riêng ngày vào ngày đã có booking trùng, rồi đổi giờ chụp trong lịch của chính booking | Kiểm tra tư vấn trả lý do theo tài nguyên. Hai lần đổi lịch xung đột trả `409`. Đổi giờ chụp không tự xung đột và giờ mới xuất hiện trong job của Tuấn. |
-| G8 (upload hợp lệ) | Tải JPEG và PNG thật lên sau khi cọc. Lấy metadata qua API booking của khách rồi mở URL trực tiếp và qua Vite dev/preview | Upload trả `201`. URL trả `200`, đúng MIME và đúng byte ảnh trên cả ba đường dẫn. URL ảnh chưa tồn tại trả `404`. |
-| G8 (vòng đời booking) | Gửi ảnh hợp lệ khi chưa cọc, sau khi hủy và sau khi khách nhận ảnh để chuyển booking sang `Hoàn thành`. Thử hủy hoặc hoàn thành trong lúc request multipart còn đang gửi. | Các lượt này trả `409`. `previewPhotos` giữ nguyên khi upload bị chặn. Ảnh đã tải trước đó vẫn mở được sau khi hoàn thành. |
-| G10 (link ảnh hoàn thiện) | Mở Studio trong Chromium khi booking chờ cọc, đã cọc và sau khi thanh toán phần còn lại thất bại hoặc thành công. Kiểm tra thêm booking đã hủy. | Trước khi trả đủ, UI chỉ hiện hướng dẫn và không có nút lưu. API vẫn trả `409` nếu gọi PATCH trực tiếp trước khi đủ tiền. Sau khi trả đủ và số dư bằng 0, biểu mẫu xuất hiện, PATCH từ UI trả `200` và link đã lưu hiển thị. Booking đã hủy không có biểu mẫu. |
-| Kiểm tra chung | `npm run lint`, `npm run build` trong `client/`, `node tools/contract-check.mjs --strict-values` tại thư mục gốc | Đạt. Contract check có 57 ví dụ, 24 endpoint, 0 FAIL. |
+## Những phần chưa làm trọn vẹn
 
-Kiểm thử Chromium chạy trên `StudioPage` qua một điểm vào tạm thời. Kiểm thử router của ứng dụng và toàn bộ luồng G1–G11 vẫn cần bổ sung trước khi chốt điểm.
+- Gửi Nu HTML Checker tự động bị HTTP 403; sau đó người dùng xác nhận thủ công 11/11 snapshot đạt, 0 HTML Errors. Warnings/Info của lần kiểm thủ công không được cung cấp.
+- Hộp thoại chọn file gốc của hệ điều hành chưa được mở thủ công; luồng và guard upload đã được kiểm tra bằng Playwright, API và contract.
+- Nhóm chưa chốt điểm tự chấm và tổng điểm; cần điền vào file này trước khi đóng gói.
 
-## Những phần chưa làm được
+## Lịch sử và đóng gói
 
-Xem mục `Not done` trong [FRONTEND.md](FRONTEND.md); cập nhật lại trước khi nộp.
+Lịch sử Git được giữ nguyên. Chỉ tạo ZIP sau khi commit các cập nhật tài liệu/cleanup, build lại `client/dist/`, xác nhận `.git/` được bao gồm và loại `node_modules/`. Điểm tự chấm và tổng hiện chưa được nhóm chốt; không tự điền thay nhóm.

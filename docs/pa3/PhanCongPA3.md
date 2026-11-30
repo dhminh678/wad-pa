@@ -35,18 +35,18 @@ Repository hiện có ba màn hình PA#2 và đã có một bước chuyển đ�
 | `styles.css` ở root | `client/src/styles.css` | Bản React kế thừa nền PA#2 và có thêm CSS cho catalogue, đăng nhập, trạng thái bất đồng bộ và tài khoản | Tiếp tục sử dụng làm stylesheet nền. Chỉ bổ sung CSS có phạm vi rõ ràng cho thành phần mới hoặc sửa lỗi responsive/accessibility bắt buộc; không thay toàn bộ design system. |
 | `client/public/assets/images/` | Cùng một nguồn ảnh cho PA#2 và React | Ảnh dùng chung; trang HTML gốc tham chiếu tương đối tới thư mục này, Vite phục vụ tại `/assets/images/` | Giữ một bản duy nhất; bổ sung ảnh mới tại đây khi nghiệp vụ cần và nguồn ảnh hợp lệ. |
 
-**Trạng thái code hiện tại (30/11/2026, sau tích hợp Ngày 7):**
+**Trạng thái code hiện tại (30/11/2026, sau tích hợp và regression):**
 
 - `client/src/App.jsx` khai báo `/`, `/login`, `/studio`, `/bookings/:id`, `/payments/test/:id`, `/staff` và `/superadmin`; các route yêu cầu đăng nhập dùng `ProtectedRoute` với đúng role.
 - `HomePage.jsx` tải catalogue và đã nhúng `CustomerChatSection.jsx` trong `#chat`, truyền danh sách gói/extras và gói khách đang hỏi.
 - Phần G3–G10 do Phúc/Minh bàn giao đã được tích hợp vào các route `/`, `/studio`, `/bookings/:id`, `/payments/test/:id` và `/staff`. `/superadmin` dùng `SuperadminPage.jsx`; G2/AuthContext và route theo role được giữ nguyên.
 - Kiểm tra trình duyệt ngày 30/11 trên mock riêng đã chạy luồng mẫu: Customer đồng ý đề xuất và thanh toán cọc mô phỏng; Staff thấy/cập nhật job; Customer chọn ảnh preview và thanh toán phần còn lại; Admin lưu link hoàn thiện; Customer nhận ảnh. Booking và conversation cùng chuyển `Hoàn thành`. Customer, Admin, hai tài khoản Staff và Superadmin vào đúng trang; Customer bị chuyển khỏi `/studio` và `/staff`.
-- Contract checker đạt `57/57` ví dụ trên `24` endpoint. Upload endpoint trả `201`; browser file picker không được thao tác trong lượt kiểm tra này, nên phần tải tệp từ giao diện cần tiếp tục xác nhận trong regression.
+- Contract checker đạt `57/57` ví dụ trên `24` endpoint. Regression đã kiểm tra luồng tải ảnh và đạt; hộp chọn tệp gốc của hệ điều hành không được mở thủ công.
 - Shared async states được export từ `client/src/components/AsyncStates.jsx`; API helper nằm tại `client/src/api/apiClient.js`.
 - `client/src/styles.css` kế thừa phần lớn nền PA#2 và có thêm CSS riêng cho PA#3. Ảnh dùng chung một lần tại `client/public/assets/images/`.
 - React, Vite và React Router đã được cài đặt/cấu hình trong `client/`.
 
-Vì vậy, G1/G2 và G11 tiếp tục từ code hiện có; các page G3–G10 đã được kết nối với router và API. Việc kiểm thử hồi quy các chuyển trạng thái liên vai trò vẫn tiếp tục trước khi bàn giao cuối.
+Vì vậy, G1/G2 và G11 tiếp tục từ code hiện có; các page G3–G10 đã được kết nối với router và API. Regression bốn mock mode hoàn tất với 113 PASS, 0 FAIL và 1 BLOCKED do validator trực tuyến; người dùng xác nhận thủ công 11/11 snapshot W3C đạt, 0 HTML Errors. Negative-business đạt 7/7, contract checker đạt 57/57. Chi tiết và giới hạn được ghi trong các báo cáo evidence PA#3.
 
 ### 1.3. Nguyên tắc kế thừa bắt buộc
 
@@ -255,7 +255,7 @@ Quy tắc làm việc:
 | `/staff` | Staff | G8 | Minh | `GET /api/staff/jobs`; `PATCH /api/staff/jobs/:id`; `POST /api/bookings/:id/photos/preview`. |
 | `/superadmin` | Superadmin | G11 | Tuấn | `GET/POST /api/admin/accounts`; `GET/PUT /api/admin/settings`. |
 
-**Ghi chú cập nhật 30/11/2026:** Các route mục tiêu trên đã được khai báo trong `App.jsx`, gồm `/bookings/:id` và `/payments/test/:id`; Studio, Booking, Test Payment, Staff và Superadmin dùng page riêng với bảo vệ role. `FRONTEND.md` là bảng route hiện hành. Luồng E2E mẫu từ khách đồng ý giờ đến nhận ảnh đã hoàn tất trên mock riêng; regression bốn chế độ mock và responsive tiếp tục theo kế hoạch Ngày 8. Browser upload picker chưa được thao tác; contract cho endpoint upload đã pass.
+**Ghi chú cập nhật 30/11/2026:** Các route mục tiêu trên đã được khai báo trong `App.jsx`, gồm `/bookings/:id` và `/payments/test/:id`; Studio, Booking, Test Payment, Staff và Superadmin dùng page riêng với bảo vệ role. `FRONTEND.md` là bảng route hiện hành. Luồng E2E mẫu từ khách đồng ý giờ đến nhận ảnh đã hoàn tất trên mock riêng. Regression bốn chế độ mock và responsive đã có báo cáo; bộ regression có 1 ca W3C bị chặn bởi dịch vụ bên ngoài, sau đó người dùng xác nhận thủ công 11/11 snapshot đạt. Luồng tải ảnh được test tự động; hộp chọn tệp gốc của hệ điều hành chưa được mở thủ công; contract upload đạt.
 
 ---
 

@@ -1,12 +1,12 @@
 # Mock Mode Regression Test Report — GradStudio PA#3
 
-**Ngày kiểm thử:** 30/11/2026  
-**Trạng thái repository trước khi test:** clean (main...origin/main)  
-**Browser:** Google Chrome 158.0.8127.37 (headless, do Playwright điều khiển)  
-**Playwright:** 1.65.1  
-**Frontend URL:** http://127.0.0.1:56763 (Vite dev, cấu hình proxy tạm thời trong test runner)  
-**Mock API URL:** http://127.0.0.1:56759 (process riêng chạy mock/server.mjs)  
-**Viewport:** 360×900, 768×900, 1280×900; ảnh evidence chụp ở 1280px.  
+**Ngày kiểm thử:** 30/11/2026
+**Trạng thái repository trước khi test:** đang có thay đổi tài liệu phục vụ cleanup trên nhánh main; test chạy với ứng dụng hiện hành.
+**Browser:** Google Chrome 158.0.8127.37 (headless, do Playwright điều khiển)
+**Playwright:** 1.65.1
+**Frontend URL:** http://127.0.0.1:50487 (Vite dev, cấu hình proxy tạm thời trong test runner)
+**Mock API URL:** http://127.0.0.1:50486 (process riêng chạy mock/server.mjs)
+**Viewport:** 360×900, 768×900, 1280×900; ảnh evidence chụp ở 1280px.
 **Cách chạy lại:** từ client/, chạy npm run test:mock-modes. Script chọn cổng trống, restart đúng mock server cho từng mode, tạo rồi xóa Vite config tạm, và dừng chỉ các process do script tạo.
 
 ## A. Environment
@@ -14,14 +14,14 @@
 - Mock mode lấy từ biến MOCK_MODE lúc khởi động; mỗi mode được xác nhận qua response/latency của GET /api/catalogue trước khi UI test.
 - normal: khoảng 150ms; slow: gần 2000ms; error: HTTP 500, login vẫn HTTP 200; empty: danh sách rỗng.
 - Test dùng tài khoản demo ghi trong FRONTEND.md; không ghi mật khẩu hoặc token vào screenshot.
-- Test không sửa contract/business logic. Các thay đổi ghi trong repo chỉ gồm Playwright regression runner, npm script và report/evidence.
+- Lượt regression không sửa contract hoặc business logic; runner ghi kết quả vào report/evidence.
 - Booking detail trong empty được giữ nguyên object và ảnh preview theo contract; chỉ API list trả mảng rỗng. Staff rỗng ở trạng thái seed ban đầu vì booking chưa cọc; slow E2E xác nhận jobs xuất hiện sau khi Customer cọc.
 
 ## B. Test Cases
 
 | Test ID | Role | Route | Mock Mode | Expected | Actual | Status | Evidence |
 |---|---|---|---|---|---|---|---|
-| MODE-PROBE-NORMAL | Infrastructure | GET /api/catalogue | normal | Mode xác nhận bằng status/body và độ trễ thật của mock server. | GET /api/catalogue → HTTP 200, 171ms | **PASS** | Playwright test runner HTTP probe |
+| MODE-PROBE-NORMAL | Infrastructure | GET /api/catalogue | normal | Mode xác nhận bằng status/body và độ trễ thật của mock server. | GET /api/catalogue → HTTP 200, 165ms | **PASS** | Playwright test runner HTTP probe |
 | NORMAL-VISITOR-HOME | Visitor | / | normal | Visitor xem Home công khai; catalogue theo mode; không cần token. | Home public hoạt động; GET /api/catalogue → HTTP 200. | **PASS** | — |
 | NORMAL-VISITOR-PROTECTED-ROUTE | Visitor | /studio | normal | Unauthenticated redirect tới /login. | Visitor vào /studio được điều hướng tới /login. | **PASS** | Playwright URL assertion |
 | NORMAL-CUSTOMER-LOGIN-PAGE | customer | / | normal | Đăng nhập demo trả HTTP 200; điều hướng đúng landing page; page tải đúng trạng thái mode. | Login HTTP 200; route /; API và giao diện normal đúng. Ảnh: docs/pa3/evidence/mock-modes/normal/customer.png | **PASS** | — |
@@ -43,7 +43,7 @@
 | NORMAL-SUPERADMIN-RESPONSIVE | superadmin | /superadmin | normal | Không horizontal overflow; controls nằm trong viewport ở 360, 768, 1280px. | Không tràn ngang/không phần tử tương tác nằm ngoài viewport (360px:360px, 768px:768px, 1280px:1280px); chat ở flow trang. | **PASS** | [evidence](./normal/superadmin.png) |
 | NORMAL-SUPERADMIN-RUNTIME | superadmin | /superadmin | normal | Không có lỗi JavaScript nghiêm trọng. | Không có pageerror hoặc console.error. | **PASS** | [evidence](./normal/superadmin.png) |
 | NORMAL-PROTECTED-ROLE-MATRIX | All signed-in roles | Protected routes | normal | ProtectedRoute từ chối mọi tổ hợp sai role trong ma trận kiểm tra. | Customer→Studio/Staff, Admin→Superadmin, Staff→Studio, Superadmin→Studio đều redirect đúng. | **PASS** | Playwright URL assertions |
-| MODE-PROBE-SLOW | Infrastructure | GET /api/catalogue | slow | Mode xác nhận bằng status/body và độ trễ thật của mock server. | GET /api/catalogue → HTTP 200, 2017ms | **PASS** | Playwright test runner HTTP probe |
+| MODE-PROBE-SLOW | Infrastructure | GET /api/catalogue | slow | Mode xác nhận bằng status/body và độ trễ thật của mock server. | GET /api/catalogue → HTTP 200, 2010ms | **PASS** | Playwright test runner HTTP probe |
 | SLOW-VISITOR-HOME | Visitor | / | slow | Visitor xem Home công khai; catalogue theo mode; không cần token. | Home public hoạt động; GET /api/catalogue → HTTP 200. | **PASS** | — |
 | SLOW-VISITOR-PROTECTED-ROUTE | Visitor | /studio | slow | Unauthenticated redirect tới /login. | Visitor vào /studio được điều hướng tới /login. | **PASS** | Playwright URL assertion |
 | SLOW-CUSTOMER-LOGIN-PAGE | customer | / | slow | Đăng nhập demo trả HTTP 200; điều hướng đúng landing page; page tải đúng trạng thái mode. | Login HTTP 200; route /; API và giao diện slow đúng. Ảnh: docs/pa3/evidence/mock-modes/slow/customer-loading.png | **PASS** | — |
@@ -83,7 +83,7 @@
 | SLOW-CUSTOMER-RECEIVE-FINAL | Customer | /bookings/GS-1024 | slow | POST receive HTTP 200; disabled; booking và conversation Hoàn thành. | POST /api/bookings/GS-1024/receive → HTTP 200; nút disabled; đúng 1 request; Đã xác nhận nhận ảnh hoàn thiện. | **PASS** | Playwright request/response assertion |
 | SLOW-SUPERADMIN-SAVE-SETTINGS | Superadmin | /superadmin | slow | PUT settings HTTP 200; disabled; một request và form còn giá trị mới. | PUT /api/admin/settings → HTTP 200; nút disabled; đúng 1 request; UI cập nhật. | **PASS** | Playwright request/response assertion |
 | SLOW-E2E-FINAL-STATE | Customer/Admin/Staff | /bookings/GS-1024 | slow | Booking completed; conversation completed; uploaded photo and final link persisted in live mock. | Luồng UI dùng mock thật: deposit → Staff patch/upload → chọn ảnh → remaining → Admin final link → Customer receive; API write responses đều thành công. | **PASS** | Playwright DOM + API responses |
-| MODE-PROBE-ERROR | Infrastructure | GET /api/catalogue | error | Mode xác nhận bằng status/body và độ trễ thật của mock server. | GET /api/catalogue → HTTP 500, 17ms | **PASS** | Playwright test runner HTTP probe |
+| MODE-PROBE-ERROR | Infrastructure | GET /api/catalogue | error | Mode xác nhận bằng status/body và độ trễ thật của mock server. | GET /api/catalogue → HTTP 500, 12ms | **PASS** | Playwright test runner HTTP probe |
 | ERROR-VISITOR-HOME | Visitor | / | error | Visitor xem Home công khai; catalogue theo mode; không cần token. | Home public hoạt động; GET /api/catalogue → HTTP 500. | **PASS** | — |
 | ERROR-VISITOR-PROTECTED-ROUTE | Visitor | /studio | error | Unauthenticated redirect tới /login. | Visitor vào /studio được điều hướng tới /login. | **PASS** | Playwright URL assertion |
 | ERROR-CUSTOMER-LOGIN-PAGE | customer | / | error | Đăng nhập demo trả HTTP 200; điều hướng đúng landing page; page tải đúng trạng thái mode. | Login HTTP 200; route /; API và giao diện error đúng. Ảnh: docs/pa3/evidence/mock-modes/error/customer-error.png | **PASS** | — |
@@ -112,7 +112,7 @@
 | ERROR-PROTECTED-ROLE-MATRIX | All signed-in roles | Protected routes | error | ProtectedRoute từ chối mọi tổ hợp sai role trong ma trận kiểm tra. | Customer→Studio/Staff, Admin→Superadmin, Staff→Studio, Superadmin→Studio đều redirect đúng. | **PASS** | Playwright URL assertions |
 | MODE-PROBE-NORMAL-AFTER-ERROR | Infrastructure | GET /api/catalogue | normal | Sau restart, server thực sự đổi từ error sang normal. | GET /api/catalogue → HTTP 200, 162ms | **PASS** | Playwright test runner HTTP probe |
 | ERROR-RETRY-AFTER-RESTART | Admin | /studio | error → normal | Retry gọi API trên server mới; xử lý token cũ; login lại; dữ liệu tải thành công trong SPA không reload. | Retry nhận 401 vì mock restart làm mất token; đăng nhập lại; /studio tải dữ liệu normal, document navigation không tăng. | **PASS** | Playwright response + URL + navigation timing |
-| MODE-PROBE-EMPTY | Infrastructure | GET /api/catalogue | empty | Empty mode xác nhận qua HTTP 200 và services=[] sau restart. | GET /api/catalogue → HTTP 200, 9ms, services=[] | **PASS** | Playwright test runner HTTP probe |
+| MODE-PROBE-EMPTY | Infrastructure | GET /api/catalogue | empty | Empty mode xác nhận qua HTTP 200 và services=[] sau restart. | GET /api/catalogue → HTTP 200, 20ms, services=[] | **PASS** | Playwright test runner HTTP probe |
 | EMPTY-VISITOR-HOME | Visitor | / | empty | Visitor xem Home công khai; catalogue theo mode; không cần token. | Home public hoạt động; GET /api/catalogue → HTTP 200. | **PASS** | — |
 | EMPTY-VISITOR-PROTECTED-ROUTE | Visitor | /studio | empty | Unauthenticated redirect tới /login. | Visitor vào /studio được điều hướng tới /login. | **PASS** | Playwright URL assertion |
 | EMPTY-CUSTOMER-LOGIN-PAGE | customer | / | empty | Đăng nhập demo trả HTTP 200; điều hướng đúng landing page; page tải đúng trạng thái mode. | Login HTTP 200; route /; API và giao diện empty đúng. Ảnh: docs/pa3/evidence/mock-modes/empty/customer-empty.png | **PASS** | — |
@@ -134,7 +134,7 @@
 | EMPTY-SUPERADMIN-RESPONSIVE | superadmin | /superadmin | empty | Không horizontal overflow; controls nằm trong viewport ở 360, 768, 1280px. | Không tràn ngang/không phần tử tương tác nằm ngoài viewport (360px:360px, 768px:768px, 1280px:1280px); chat ở flow trang. | **PASS** | [evidence](./empty/superadmin-empty.png) |
 | EMPTY-SUPERADMIN-RUNTIME | superadmin | /superadmin | empty | Không có lỗi JavaScript nghiêm trọng. | Không có pageerror hoặc console.error. | **PASS** | [evidence](./empty/superadmin-empty.png) |
 | EMPTY-PROTECTED-ROLE-MATRIX | All signed-in roles | Protected routes | empty | ProtectedRoute từ chối mọi tổ hợp sai role trong ma trận kiểm tra. | Customer→Studio/Staff, Admin→Superadmin, Staff→Studio, Superadmin→Studio đều redirect đúng. | **PASS** | Playwright URL assertions |
-| W3C-VALIDATOR | All | Rendered React routes | all | W3C Validator: 0 errors. | W3C trả HTTP 403 (Cloudflare challenge); validator.nu trả HTTP 502. Chỉ gửi HTML probe trống, không gửi HTML dự án. DOM semantic assertions đã chạy riêng. | **BLOCKED** | — |
+| W3C-VALIDATOR | All | Rendered React routes | all | W3C Validator: 0 errors. | W3C endpoint trả HTTP 403 (Cloudflare challenge); validator.nu trả HTTP 502. Chỉ gửi HTML probe trống, không gửi HTML dự án. DOM semantic assertions đã chạy riêng. | **BLOCKED** | — |
 
 ## C. Summary
 
@@ -191,4 +191,8 @@
 
 ## E. Final Assessment
 
-Đánh giá bốn mock modes theo các route Customer/Admin/Staff/Superadmin và Visitor dựa trên API response cùng UI thực tế. Trạng thái cuối: **ĐẠT CHO CÁC CASE ĐÃ CHẠY** Không thể kết luận hoàn tất toàn bộ checklist Ngày 8 cho tới khi xử lý các mục BLOCKED nêu trên, đặc biệt W3C Validator.
+Đánh giá bốn mock modes theo các route Customer/Admin/Staff/Superadmin và Visitor dựa trên API response cùng UI thực tế. Lượt này đạt cho toàn bộ case sản phẩm đã chạy; riêng probe Nu tự động bị BLOCKED vì dịch vụ bên ngoài.
+
+### Follow-up W3C — 30/11/2026
+
+Trong lượt 114 case, Nu trả HTTP 403 và validator.nu trả HTTP 502. Sau khi sửa các snapshot, người dùng tải lại thủ công toàn bộ 11 file lên Nu và xác nhận **11/11 PASS, 0 HTML Errors**. Vì vậy, yêu cầu kiểm tra W3C đã được xác nhận thủ công; bộ đếm lịch sử của lượt tự động vẫn giữ 113 PASS / 0 FAIL / 1 BLOCKED. Warnings/Info của lượt thủ công không được cung cấp. Chi tiết: [W3C_VALIDATION_REPORT.md](../w3c/W3C_VALIDATION_REPORT.md).

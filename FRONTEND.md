@@ -86,7 +86,7 @@ The routes below are declared in `client/src/App.jsx`; protected routes require 
 
 ## 5. Product owner decisions
 
-No product-owner decision post was available in the repository at the time of initial PA#3 setup.
+No separate product-owner decision post is stored in the repository.
 
 Team choice, not a product-owner decision (to be confirmed by the team): cancelling keeps the booking status and adds `cancelled: true`, so no new status name is introduced. See `docs/api/06-admin.md`.
 
@@ -106,3 +106,22 @@ Team choice, not a product-owner decision (to be confirmed by the team): cancell
   - `empty` mode still returns the lists inside a single booking;
   - a booking request is not added to the conversation.
 - There is no endpoint listing rooms or staff, so the Admin types them for a clash check.
+
+## 8. Regression scripts and current validation
+
+From `client/`, the available scripts are:
+
+```powershell
+npm run lint
+npm run build
+npm run test:mock-modes
+npm run test:responsive-supplement
+npm run test:negative-business
+npm run test:w3c-validation
+```
+
+The mock-mode runner exercises routes and roles across `normal`, `slow`, `error` and `empty`. The responsive supplement covers the listed routes and viewports in its report. Negative-business tests use isolated temporary mock fixtures. The W3C runner captures rendered React DOM and saves HTML/screenshots; it also attempts an online Nu request.
+
+The 30/11 QA reports record 113 PASS / 0 FAIL / 1 BLOCKED in the 114-case mock-mode suite (automated Nu access was blocked), 7/7 negative-business PASS, and 21 responsive PASS. The user later manually checked the 11 updated HTML snapshots on Nu and confirmed 11/11 PASS with 0 HTML Errors; warnings/info were not reported. The native operating-system file picker itself was not opened manually. See `docs/pa3/evidence/` for the scope and evidence for each result.
+
+Known mock limitations: restarting the mock invalidates its in-memory tokens; `empty` mode empties list endpoints but not nested collections in a single booking; a booking request is not appended to conversation messages; and there is no API for listing rooms or staff. These are documented constraints of the current mock, not hidden test results.

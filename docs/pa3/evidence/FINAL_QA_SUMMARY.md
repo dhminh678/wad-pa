@@ -15,11 +15,11 @@
 | W3C Nu HTML Checker | **11/11 PASS, 0 Errors**, theo xác nhận kiểm tra thủ công của người dùng trên 11 snapshot đã sửa. |
 | Warnings / Info | Số lượng không được cung cấp; không ghi giả thành 0. |
 | Automated Nu POST | Vẫn bị HTTP 403 và trang upload tự động hiện Cloudflare challenge; kết quả manual của người dùng đã xác nhận toàn bộ 11 file. |
-| Lỗi do người dùng kiểm tra thủ công trên snapshot cũ | **12 reported errors:** thiếu doctype ở cả 11 file và thêm lỗi `aria-label` trên div ở file 08. Đã sửa cách capture và semantics Superadmin; snapshot mới cần xác nhận lại thủ công. |
+| Lỗi do người dùng kiểm tra thủ công trên snapshot cũ | **12 lỗi cũ:** thiếu doctype ở cả 11 file và thêm lỗi `aria-label` trên div ở file 08. Đã sửa capture/semantics; người dùng xác nhận 11 snapshot cập nhật đều PASS, 0 Errors. |
 | `npm run build` | **PASS** — Vite build thành công. |
 | `npm run lint` | Exit code 0; còn một warning cũ trong `client/tests/mock-mode-regression.mjs:827` (`resultFor` không dùng). |
 | Superadmin semantic smoke | **PASS** — Playwright tìm thấy nhóm “Tài khoản đang đăng nhập” với `role="group"` sau khi đăng nhập Superadmin. |
-| Regression 30/11 | Báo cáo gốc **113 PASS, 0 FAIL, 1 BLOCKED** được giữ nguyên. Không chạy lại cả 114 test; thay đổi chỉ thêm semantics `role="group"`, và Superadmin có targeted Playwright assertion. |
+| Regression 30/11 | Chạy lại sau cleanup: **113 PASS, 0 FAIL, 1 BLOCKED / 114 case**. Ca BLOCKED là probe Nu tự động; người dùng xác nhận riêng 11 snapshot mới đạt 11/11 PASS thủ công. |
 
 ## Negative tests
 
@@ -43,4 +43,4 @@ Nu automation vẫn bị chặn, nhưng người dùng đã upload thủ công c
 - `docs/pa3/evidence/w3c/` — báo cáo, 11 HTML snapshots/screenshots đã sửa doctype, metadata, phản hồi HTTP/challenge và ảnh lỗi do người dùng cung cấp.
 - `docs/pa3/evidence/FINAL_QA_SUMMARY.md` — tổng kết mới; báo cáo hồi quy gốc và evidence cũ không bị ghi đè.
 
-Không sửa business logic, mock server, contract hoặc seed. W3C vẫn cần xác nhận lại các snapshot mới trên Nu; full 114-test regression không chạy lại, còn luồng Superadmin được kiểm tra bằng targeted Playwright assertion.
+Không sửa business logic, mock server, contract hoặc seed trong lượt final QA/cleanup. Lint, build, cú pháp mock/test runners, contract 57/57 và negative-business 7/7 đều được kiểm tra sau cleanup. Người dùng xác nhận manual W3C cho 11 snapshot. Automated Nu transport vẫn bị HTTP 403.

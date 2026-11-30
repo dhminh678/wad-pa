@@ -1,6 +1,6 @@
 # GradStudio — PA#3 React Front End
 
-> **Trạng thái:** PA#3 đang được phát triển. G1, G2 và G11 đã tích hợp; các page G3–G10 đã được nối vào HomePage/router theo đúng vai trò. Ngày 30/11/2026, luồng mẫu Customer → Staff → Admin → Customer đã hoàn tất trên mock riêng; bộ contract đạt 57/57 ví dụ. Tiếp tục regression trên các chế độ mock và kích thước màn hình trước khi nộp.
+> **Trạng thái:** Bản PA#3 đã tích hợp các route G1–G11. Báo cáo mock-mode ghi nhận 113 PASS, 0 FAIL và 1 BLOCKED do dịch vụ W3C tự động bị chặn; kiểm tra W3C thủ công sau đó xác nhận 11/11 snapshot PASS, 0 Errors. Negative business đạt 7/7 và responsive supplement đạt 21 PASS. Xem [báo cáo QA](docs/pa3/evidence/FINAL_QA_SUMMARY.md) và [báo cáo dọn repository](docs/pa3/REPOSITORY_CLEANUP_REPORT.md) để biết kiểm tra sau cleanup.
 
 PA#3 xây dựng luồng chính GradStudio cho Visitor/Customer, Admin, Staff và Superadmin. Frontend nằm trong `client/`, dùng React + Vite, React Router và CSS thuần. API mock dùng Node.js built-in modules và dữ liệu trong `mock/`; hợp đồng API nằm trong `docs/api/`.
 
@@ -82,6 +82,21 @@ node tools/contract-check.mjs
 
 Công cụ gửi các ví dụ trong `docs/api/` tới mock đang chạy tại `http://localhost:3001`. Các ví dụ có thể thay đổi trạng thái mock, vì vậy phải khởi động lại mock trước mỗi lượt kiểm tra đầy đủ. Có thể dùng `--base http://localhost:<cổng>` nếu mock chạy ở cổng khác.
 
+## Kiểm tra frontend và hồi quy
+
+Chạy từ thư mục `client/`:
+
+```powershell
+npm run lint
+npm run build
+npm run test:mock-modes
+npm run test:responsive-supplement
+npm run test:negative-business
+npm run test:w3c-validation
+```
+
+Các test Playwright tự khởi động server riêng khi cần. W3C runner lưu snapshot HTML thật và thử gửi Nu Checker tự động; nếu dịch vụ từ chối kết nối, xem kết quả thủ công và giới hạn được ghi trong báo cáo W3C. Các kết quả kiểm thử PA#2 cũ vẫn ở `checks/` và `screenshots/`; bằng chứng PA#3 nằm trong `docs/pa3/evidence/`.
+
 ## Route hiện có
 
 Các route dưới đây được khai báo và bảo vệ theo vai trò trong `client/src/App.jsx`.
@@ -121,9 +136,12 @@ Câu chuyện dữ liệu mẫu dùng xuyên suốt: Linh hỏi lịch chụp t�
 | `mock/server.mjs`, `mock/data/` | API mock và dữ liệu demo. |
 | `docs/api/` | Hợp đồng endpoint, request/response và ví dụ kiểm tra. |
 | `docs/pa3/` | Brief, rubric, tài liệu nghiệm thu và hồ sơ PA#3 (xem `docs/pa3/README.md`). |
-| `docs/pa2/` | Tài liệu và báo cáo của PA#2. |
+| `docs/pa2/` | Hồ sơ lưu trữ PA#2; không phải hướng dẫn chạy PA#3. |
 | `tools/contract-check.mjs` | Công cụ chạy ví dụ API trong hợp đồng trên mock. |
+| `AGENTS.md` | Quy tắc phát triển PA#3 hiện hành. |
 | `FRONTEND.md` | Thành viên, hướng dẫn, tài khoản demo, route mục tiêu, thư viện và phần chưa làm. |
+| `SELF_ASSESSMENT_REPORT.md` | Ma trận minh chứng PA#3; điểm tự chấm cần nhóm thống nhất. |
+| `docs/pa3/REPOSITORY_CLEANUP_REPORT.md` | Audit cấu trúc, các file được giữ/cập nhật/xóa và kiểm tra sau cleanup. |
 | `docs/pa3/PhanCongPA3.md` | Phân công và lịch triển khai PA#3. |
 | `docs/pa3/ThongNhatKyThuatPA3.md` | Quyết định kỹ thuật và quy ước API đã thống nhất. |
 

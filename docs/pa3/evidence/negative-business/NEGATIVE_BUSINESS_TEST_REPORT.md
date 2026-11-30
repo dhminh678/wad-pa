@@ -1,10 +1,10 @@
 # Negative Business Testing — GradStudio PA#3
 
-**Ngày:** 30/11/2026<br>
-**Mock mode:** `normal` cho cả bảy ca.<br>
-**Runner:** Playwright 1.65.x + Chrome headless.<br>
-**Lệnh chạy lại:** từ `client/`, chạy `npm run test:negative-business`.<br>
-**Cách cô lập:** mỗi ca copy `mock/` vào một thư mục tạm của hệ điều hành, chỉ sửa fixture copy, mở mock server/Vite riêng rồi dừng và xóa bản sao sau ca.<br>
+**Ngày:** 30/11/2026
+**Mock mode:** `normal` cho cả bảy ca.
+**Runner:** Playwright 1.65.x + Chrome headless.
+**Lệnh chạy lại:** từ `client/`, chạy `npm run test:negative-business`.
+**Cách cô lập:** mỗi ca copy `mock/` vào một thư mục tạm của hệ điều hành, chỉ sửa fixture copy, mở mock server/Vite riêng rồi dừng và xóa bản sao sau ca.
 **Bảo toàn seed:** **PASS** — SHA-256 các file JSON seed trước/sau trùng nhau.
 
 ## Kết quả
