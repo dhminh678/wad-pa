@@ -366,6 +366,22 @@ for (const filename of selectedFiles) {
   }
 }
 
+// --only FILE: the sign-in example usually lives in another file (01-auth.md). Find it there
+// so {{token:…}} still works, without running that file's examples.
+if (only && !loginCandidates.length) {
+  for (const filename of files.filter((file) => !selectedFiles.includes(file))) {
+    for (const block of fencedBlocks(fs.readFileSync(path.join(docsDir, filename), 'utf8'))) {
+      if (block.lang !== 'http') continue
+      const request = parseHttpRequest(block)
+      if (request.error || request.method !== 'POST') continue
+      if (/\/(login|signin|sessions|tokens)$/.test(new URL(request.target, 'http://local').pathname)) {
+        loginCandidates.push({ filename, line: block.line, request, answer: null })
+      }
+    }
+    if (loginCandidates.length) break
+  }
+}
+
 for (const pair of requestPairs) {
   if (!pair.answer) fail(`${pair.filename}:${pair.line}`, 'request has no following HTTP answer block')
   else if (pair.answer.error) fail(`${pair.filename}:${pair.line}`, pair.answer.error)
