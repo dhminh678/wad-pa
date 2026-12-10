@@ -102,7 +102,7 @@ export default function LoginPage() {
               {submitting ? 'Đang đăng nhập…' : 'Đăng nhập'}
             </button>
           </form>
-          <p className="gs-help">Dùng email và mật khẩu tài khoản demo được ghi trong <code>FRONTEND.md</code> ở thư mục dự án.</p>
+          <p className="gs-help">Dùng email và mật khẩu tài khoản demo trong mục “Demo accounts” của <code>BACKEND.md</code> (ví dụ khách hàng <code>linh</code>, <code>customer2</code>; nhân viên <code>mai</code>, <code>tuan</code>, <code>staff3</code>).</p>
         </section>
       </main>
       <SiteFooter />

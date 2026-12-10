@@ -3,11 +3,12 @@ import { useAuth } from './useAuth.js'
 import { getRoleHomePath } from './roles.js'
 
 export default function ProtectedRoute({ allowedRoles, children }) {
-  const { user } = useAuth()
+  const { user, sessionNotice } = useAuth()
   const location = useLocation()
 
   if (!user) {
-    return <Navigate to="/login" state={{ from: location }} replace />
+    // sessionNotice explains a forced sign-out (401); LoginPage shows it.
+    return <Navigate to="/login" state={{ from: location, notice: sessionNotice || undefined }} replace />
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {

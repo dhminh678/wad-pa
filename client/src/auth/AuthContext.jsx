@@ -1,9 +1,18 @@
 import { useCallback, useMemo, useState } from 'react'
-import { apiRequest } from '../api/apiClient.js'
+import { ApiError, apiRequest } from '../api/apiClient.js'
 import { ROLE_HOME_PATHS } from './roles.js'
 import AuthContext from './authContext.js'
 
 const SESSION_STORAGE_KEY = 'gradstudio.session'
+const SESSION_EXPIRED_NOTICE = 'Phiên đăng nhập đã hết hạn hoặc không còn hợp lệ. Vui lòng đăng nhập lại.'
+
+function forgetStoredSession() {
+  try {
+    window.sessionStorage.removeItem(SESSION_STORAGE_KEY)
+  } catch {
+    // Storage can be disabled by the browser.
+  }
+}
 
 function readStoredSession() {
   try {
@@ -26,6 +35,17 @@ function readStoredSession() {
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(readStoredSession)
+  // Why the user was signed out (shown on /login); empty after a normal sign-out.
+  const [sessionNotice, setSessionNotice] = useState('')
+
+  // A 401 on any request made with the token: the token expired, was revoked, or the
+  // server's JWT_SECRET changed. Forget the session; ProtectedRoute then sends the user to
+  // /login with this notice and brings them back after signing in.
+  const expireSession = useCallback(() => {
+    forgetStoredSession()
+    setSessionNotice(SESSION_EXPIRED_NOTICE)
+    setSession(null)
+  }, [])
 
   const login = useCallback(async (email, password) => {
     const result = await apiRequest('/api/auth/login', {
@@ -43,6 +63,7 @@ export function AuthProvider({ children }) {
     } catch {
       // Keep the active session in memory if browser storage is unavailable.
     }
+    setSessionNotice('')
     setSession(nextSession)
     return nextSession.user
   }, [])
@@ -54,27 +75,32 @@ export function AuthProvider({ children }) {
         await apiRequest('/api/auth/logout', { method: 'POST', token })
       }
     } finally {
-      try {
-        window.sessionStorage.removeItem(SESSION_STORAGE_KEY)
-      } catch {
-        // Clearing in-memory state still signs the user out of this app view.
-      }
+      forgetStoredSession()
+      setSessionNotice('')
       setSession(null)
     }
   }, [session?.token])
 
-  const request = useCallback((path, options = {}) => (
-    apiRequest(path, { ...options, token: options.token ?? session?.token })
-  ), [session?.token])
+  const request = useCallback(async (path, options = {}) => {
+    const token = options.token ?? session?.token
+    try {
+      return await apiRequest(path, { ...options, token })
+    } catch (error) {
+      if (token && error instanceof ApiError && error.status === 401) expireSession()
+      throw error
+    }
+  }, [session?.token, expireSession])
 
   const value = useMemo(() => ({
     user: session?.user ?? null,
     token: session?.token ?? null,
     isAuthenticated: Boolean(session?.token),
+    sessionNotice,
     login,
     logout,
     request,
-  }), [session, login, logout, request])
+    expireSession,
+  }), [session, sessionNotice, login, logout, request, expireSession])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
