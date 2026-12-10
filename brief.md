@@ -120,3 +120,57 @@ Thống nhất đầu ra của payments.repo.listForBooking(db, bookingId, { vie
 ```
 
 Phạm vi thực hiện: `server/src/bookings/{repo,view}.js`, test tích hợp mới, contract `04-bookings`/ghi chú bàn giao `07-payments`, TN §5.2, changelog và nhật ký. Giữ nguyên các chữ ký dùng chung và đầu ra mảng của `payments.repo.listForBooking`; không triển khai thay router fulfilment của Phúc. `setState` được gọi trong `withTx` sau kiểm quyền, điều kiện nghiệp vụ và khóa booking. Không sửa test cũ hoặc seed để làm xanh; ghi rõ các stub và giới hạn contract-check còn tồn tại.
+
+
+## Prompt 6 — Tích hợp endpoint nhận ảnh sau phản hồi review (10/12/2026)
+
+Phản hồi nguyên văn:
+
+````text
+## **2. Đồng bộ&#x20;**`conversations.status`**&#x20;khi nhận ảnh**
+
+ĐẠT Ở TẦNG REPOSITORY – CHƯA TÍCH HỢP ENDPOINT
+
+Commit đã chọn phương án **để&#x20;**`setState()`**&#x20;tự cập nhật conversation**, thay vì yêu cầu Minh cung cấp thêm hàm riêng trong `conversations`.
+
+Đã triển khai:
+```
+const booking = rows[0] || null
+
+if (booking && status === 'Hoàn thành') {
+  await db.query(
+    "UPDATE conversations SET status = 'Hoàn thành' WHERE id = $1",
+    [booking.conversation_id],
+  )
+}
+
+return booking
+```
+
+Thiết kế này hợp lý vì:
+
+- Cập nhật booking và conversation bằng cùng `db`.
+- Nếu transaction lỗi, cả hai cập nhật cùng rollback.
+- Chỉ cập nhật conversation liên kết với booking tương ứng.
+- Hủy booking không tự động hoàn thành conversation.
+- Không cần Phúc viết thêm câu `UPDATE conversations`.
+
+**Nhưng còn một thiếu sót quan trọng:**
+
+Tại commit này, `server/src/fulfilment/routes.js` vẫn chỉ có:
+```
+import { Router } from 'express'
+
+export const router = Router()
+```
+
+Tức là chưa có handler `POST /:id/receive`.
+
+`app.js` đã mount fulfilment router, nhưng router hiện rỗng. Vì vậy, endpoint nhận ảnh chưa thực sự gọi `setState()`.
+
+Test mới chỉ kiểm tra trực tiếp `setState()` bằng `withTx`, chưa gọi HTTP `POST /api/bookings/:id/receive` thành công.
+
+Nguồn: [`fulfilment/routes.js`](https://github.com/dhminh678/wad-pa/blob/50e41d6956a17fe25e56df044e52f6f3017d7286/server/src/fulfilment/routes.js?utm_source=chatgpt.com) · [`R6-booking-payment-integration.test.js`](https://github.com/dhminh678/wad-pa/blob/50e41d6956a17fe25e56df044e52f6f3017d7286/server/test/R6-booking-payment-integration.test.js?utm_source=chatgpt.com)
+````
+
+Phạm vi tiếp tục: hoàn thiện riêng `POST /api/bookings/:id/receive` trong `fulfilment/{routes,service}.js`, thêm test HTTP mới và cập nhật contract/nhật ký. Giữ chữ ký `setState` và `toView`, không sửa `app.js`, test cũ hoặc seed; không triển khai selection/remaining-payment start trong lượt này. Tạo patch bổ sung từ commit review `50e41d6`, không có metadata tác giả hoặc `Co-authored-by`.

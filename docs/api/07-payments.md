@@ -311,6 +311,8 @@ Content-Type: application/json
 
 Allowed role: booking `customer`. Requires booking `Đã đặt lịch`, `paymentStatus = "Đã thanh toán đủ"`, and non-empty `finalFileLink`. On success, sets both the booking and its linked conversation to `Hoàn thành` and returns the updated booking object.
 
+The body may be omitted or `{}`; no body fields or query parameters are accepted. A whitespace-only file link is treated as missing. Success returns `200` with the booking object directly (including the payment fields of `04-bookings.md`). Missing authentication returns `401`, another role or customer returns `403`, and a missing booking returns `404`. Invalid input returns `400` in the shared error shape. Unmet receipt preconditions return `409` without changing either state. A second receipt, including one racing with the first, returns `409` once the booking is complete; exactly one concurrent receipt can succeed. The row lock, state updates and response view are inside the same transaction; a database error rolls back both states and returns the shared generic error response.
+
 Internal handoff (TN §5.2): after checking ownership and these preconditions under a booking row lock in `withTx`, fulfilment calls `bookings.repo.setState(db, id, { status: 'Hoàn thành' })`. `setState` updates the linked conversation itself using the same `db` transaction; fulfilment must not issue a second conversation update. Failure rolls back both states. `setState` is an internal writer, not a replacement for the endpoint's authorization and transition checks. Verified remaining-payment confirmation calls `setState(db, id, { paymentStatus: 'Đã thanh toán đủ' })`, which also persists `remaining_due = 0`.
 
 On freshly seeded `GS-1002` (paid in full, `finalFileLink` still empty):
@@ -340,6 +342,8 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+- 2026-12-10 (PA#4): Integrated HTTP receipt with the shared booking writer: owner-only access, optional empty body, no query parameters, row-locked transition, repeat/concurrent receipt returning `409`, and atomic booking/conversation completion. Successful HTTP tests arrange the final link directly on seeded `GS-1002` because the Admin link endpoint is still scaffold; the standalone contract example continues to cover its seeded `409`.
 
 - 2026-12-10 (PA#4): Chose `bookings.repo.setState` as the shared writer for zeroing the fully paid remainder and completing the linked conversation inside the caller's transaction; receive validation remains owned by fulfilment.
 

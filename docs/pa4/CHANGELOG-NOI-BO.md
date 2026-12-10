@@ -46,3 +46,10 @@ Mỗi dòng: ngày · ai · đổi gì · vì sao (PhanCongPA4 §6). Đọc trư
 - `setState(db,id,{paymentStatus:'Đã thanh toán đủ'})` đặt `remaining_due=0`. `setState(db,id,{status:'Hoàn thành'})` tự chuyển hội thoại liên kết sang `Hoàn thành` trên cùng transaction; hủy không đổi hội thoại. Phúc chỉ gọi sau các kiểm tra và khóa booking trong `withTx` (TN §5.2).
 - `listForBooking` vẫn trả **mảng**; `view.js` ghép `payments`, owner-only `pendingPayment`, Admin-only `lateReceived` bằng các helper Phúc đã giao. `depositReceived`/`slotNotice` suy ra từ trạng thái booking, không cộng khoản nhận sau hạn. Chi tiết kiểu dữ liệu ở `docs/api/04-bookings.md`.
 - Router `/receive` của Phúc hiện vẫn là scaffold; thay đổi này cung cấp writer dùng chung và payment view, không tuyên bố endpoint nhận ảnh đã hoàn thiện.
+
+
+## 10/12/2026 — Bổ sung tích hợp HTTP nhận ảnh sau review
+
+- Thay phần scaffold của `POST /api/bookings/:id/receive` bằng handler và `fulfilment.service.receivePhotos`: chỉ chủ booking là customer, kiểm input, khóa row, kiểm booking đã đặt lịch + trả đủ + link, gọi `setState` và `toView` trong `withTx`. Không cần Minh thêm hàm conversations hay Phúc UPDATE conversations trực tiếp.
+- `R6-receive.test.js`: 6 test HTTP mới chứng minh `200` đồng bộ booking/hội thoại, quyền truy cập, từ chối sai điều kiện/input, nhận lại/đồng thời và rollback khi UPDATE conversations lỗi. Test cũ giữ nguyên; toàn suite 40/41 (blocker R4 `checkSlot` stub vẫn như trước).
+- Phản hồi review mở rộng phạm vi lượt trước sang tích hợp endpoint của Phúc. Nội dung “router receive vẫn scaffold” ở mục bàn giao trước là tình trạng tại commit `50e41d6`, đã được xử lý trong lượt này. Chưa triển khai selection, remaining-payment start hay Admin PATCH link.

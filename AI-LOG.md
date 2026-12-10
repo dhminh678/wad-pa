@@ -567,3 +567,25 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   - DB dev riêng: `npm run seed` + `npm start` thành công trước mỗi contract file. `contract-check --only 01-auth.md`: **23/23 HTTP examples PASS**, nhưng exit 1 vì kiểm kê toàn README báo 20 endpoint không có ví dụ trong file được chọn. `--only 04-bookings.md` và `07-payments.md` không chạy được request có placeholder do checker chỉ tìm login example trong file được chọn (`no sign-in request example`), tổng lần lượt 34/41 lỗi gồm kiểm kê. Không tuyên bố contract-check xanh.
   - `git diff --check` sạch; test S2 của suite xác nhận chỉ `src/config.js` đọc env, không có secret fallback. Không đổi schema hay chữ ký hàm dùng chung.
 - **Giới hạn bàn giao:** `/receive` vẫn là scaffold của Phúc, chưa có kiểm thử HTTP receive thành công. Phần hoàn thành hội thoại được kiểm bằng writer dùng chung trên DB thật; Phúc cần gọi `setState(db,id,{status:'Hoàn thành'})` trong transaction sau kiểm chủ sở hữu + trạng thái + đủ tiền + link. `GET /bookings` và conversations cũng vẫn scaffold, nên kiểm view trực tiếp; view không thay thế kiểm quyền tại route. Chưa thử gateway sandbox thật, không build lại client vì không đổi client. Commit cục bộ theo thứ tự docs → test → code, chưa push.
+
+
+### 2026-12-10 — Bổ sung HTTP receipt sau review: hoàn thành booking và hội thoại
+
+- **Tool:** Codex (ChatGPT Work Mode).
+- **Request:** Prompt 6 trong `brief.md` — review chỉ ra writer đã có nhưng `/receive` vẫn là router rỗng; bổ sung tích hợp HTTP và kiểm thử thành công thực tế.
+- **Changed:**
+  - Fetch `origin/main` xác nhận commit review `50e41d6` có cùng cây nội dung với kết quả lượt trước; tạo nhánh `fix/booking-receive` từ commit này, giữ nguyên lịch sử cũ.
+  - `5fe56f3` `docs(api)`: ghi rõ body vắng/`{}`, không có query, thiếu/sai quyền/booking/điều kiện, link trắng, `409` khi nhận lại hoặc đua request, transaction và response trực tiếp là booking.
+  - `4a70d95` `test(R6)`: thêm `R6-receive.test.js` (6 test HTTP thật, không mock repository). Trước code **0/6 PASS**, đỏ đúng vì route chưa tồn tại trả `404` thay cho `200/409/403/400/500`; mỗi test đều có nhánh HTTP `200` phải đạt sau khi triển khai.
+  - `fulfilment/routes.js`: thêm `POST /:id/receive`, `requireRole('customer')`, kiểm id/body/query bằng helper hiện có, gọi `receivePhotos` và trả booking trực tiếp.
+  - `fulfilment/service.js`: `withTx` + `getById(...,{forUpdate:true})`; kiểm chủ sở hữu, booking `Đã đặt lịch`, đã trả đủ và link không trắng; gọi đúng `setState(db,id,{status:'Hoàn thành'})` để đồng bộ hội thoại. Dựng `toView` trong cùng transaction. Không viết UPDATE booking/conversation riêng.
+- **Rejected:** Giữ nguyên test cũ, `app.js`, shared repo/view, schema và seed; không thêm dependency/biến env. `git diff -- server/test` sau commit test và sau code rỗng. Không nới assert hoặc che lỗi R4 có sẵn. Patch giao kèm không chứa metadata tác giả hay `Co-authored-by`; không sửa lại lịch sử để thay danh tính commit.
+- **Checked:**
+  - Node **22.22.0**, PostgreSQL **17.9**; `npm ci --ignore-scripts` thành công (104 packages).
+  - **6/6 test HTTP receipt PASS**: `200` đồng bộ đúng booking/hội thoại và giữ nguyên booking khác; lặp `409`; thiếu tiền/link/trạng thái hợp lệ `409`; không token `401`; khách khác/Admin/staff/superadmin `403`; không có booking `404`; input sai `400`; hai request đồng thời nhận `[200,409]`.
+  - Test rollback cài trigger PostgreSQL tạm trong DB test để buộc UPDATE conversations thất bại: HTTP `500` có error shape chung, không lộ chi tiết; booking và hội thoại đều rollback. Bỏ trigger rồi cùng test gọi lại được `200`.
+  - `npm test`: **40/41 PASS**, không skip. Một lỗi R4 cũ vẫn là `checkSlot` stub (`200 !== 409`), cùng blocker đã ghi ở các lượt trước; tất cả 15 test tích hợp booking/payment và HTTP receipt đều pass.
+  - `npm run seed` + `npm start` trên DB dev riêng thành công. `contract-check --only 07-payments.md` vẫn bị giới hạn có sẵn: không tìm login example khi file được chọn không chứa ví dụ đăng nhập, cùng lỗi kiểm kê endpoint toàn README; không tuyên bố checker xanh. Các trường hợp receipt `403/409` và luồng `200` được kiểm bằng HTTP trong test mới.
+  - `git diff --check` sạch. Không đổi client, không thử gateway sandbox thật; không push.
+- **Sửa thiếu sót được review chỉ ra:** trước lượt này chỉ có bằng chứng repository, không có HTTP receive thành công. Lượt này bổ sung route thật và test HTTP qua app mount hiện có, bao gồm lỗi ghi conversation và transaction rollback.
+- **Giới hạn còn lại:** Admin PATCH link, GET conversations/bookings và selection/remaining-payment start vẫn scaffold của phần việc khác; test sắp xếp final link bằng SQL trên seed `GS-1002`, không tuyên bố đã kiểm toàn bộ UI hay API thêm link của Admin.
