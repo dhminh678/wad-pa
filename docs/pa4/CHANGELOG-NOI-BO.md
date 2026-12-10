@@ -18,5 +18,11 @@ Mỗi dòng: ngày · ai · đổi gì · vì sao (PhanCongPA4 §6). Đọc trư
   - `GS-1003`: gói `pkg-portrait-basic` (690.000đ → cọc 207.000đ), Tuấn, Phòng C, 26/10 09:00–10:00, `Chờ cọc 30%`, chưa có việc/nhắc/thanh toán.
   - Hội thoại của customer2: `conv-1001/1002/1003` (`Đã chốt lịch`), đề xuất `proposal-1001/1002/1003` (`agreed`); tin nhắn seed dùng id riêng `msg-100x-n`. `conv-linh` chỉ có `msg-1` (khớp ví dụ `03-chat.md`).
   - Ảnh mẫu catalogue có id `sample-…` (không trùng `photo-…`).
-- **`tools/contract-check.mjs`** đọc demo accounts từ `BACKEND.md` trước (rồi mới `FRONTEND.md`), nên `{{token:customer2}}`, `{{token:staff3}}` dùng được trong ví dụ.
+- **`tools/contract-check.mjs`** đọc demo accounts từ `BACKEND.md` trước (rồi mới `docs/pa3/FRONTEND.md`), nên `{{token:customer2}}`, `{{token:staff3}}` dùng được trong ví dụ.
 - **Local DB của Tuấn**: container Docker `gradstudio-pg17` (`postgres:17`, cổng `127.0.0.1:55432`, DB `gradstudio` và `gradstudio_test`); thông tin đăng nhập chỉ nằm trong `server/.env` (không commit).
+
+## Sắp xếp lại repo (10/12/2026, Tuấn)
+
+- File PA#2/PA#3 ở gốc đã dời bằng `git mv` (không xóa): prototype `index.html`, `studio.html`, `booking.html`, `styles.css` → `docs/pa2/prototype/`; `checks/`, `screenshots/` → `docs/pa2/`; `FRONTEND.md`, `SELF_ASSESSMENT_REPORT.md` PA#3 và README cũ → `docs/pa3/`.
+- Gốc có `README.md` mới (PA#4) và khung `SELF_ASSESSMENT_REPORT.md` PA#4. `server/`, `client/src`, `mock/`, `docs/api/` **không đổi** — sau `git pull` không cần sửa gì trong phần việc của mình.
+- Muốn đọc hướng dẫn chạy mock/script hồi quy PA#3: `docs/pa3/README-goc-PA3.md`.

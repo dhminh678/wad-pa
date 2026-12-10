@@ -1,6 +1,6 @@
-# GradStudio PA#3 frontend
+# GradStudio frontend (PA#3, kept for PA#4)
 
-This directory contains the React/Vite application. The repository root README is the main setup guide; PA#2 HTML prototypes at the root are reference artifacts, not the PA#3 entry point.
+This directory contains the React/Vite application. In PA#4 it talks to the Express server in `../server/` through relative `/api/...` paths (Vite proxies `/api` and `/uploads` to `http://localhost:3001`). The repository root README is the main setup guide; the PA#2 HTML prototype is archived in `../docs/pa2/prototype/`.
 
 From this directory:
 
@@ -11,10 +11,10 @@ npm run lint
 npm run build
 ```
 
-Start the mock API from the repository root in a separate terminal:
+Start the API in a separate terminal: the PA#4 server (`cd server; npm start`, see `../BACKEND.md`), or the PA#3 mock from the repository root for comparison:
 
 ```powershell
 node mock/server.mjs
 ```
 
-See [`../README.md`](../README.md) and [`../FRONTEND.md`](../docs/pa3/FRONTEND.md) for mock modes, demo accounts, routes, API details, and the available regression scripts.
+See [`../README.md`](../README.md) and [`../BACKEND.md`](../BACKEND.md) for the server and demo accounts; the archived [PA#3 `FRONTEND.md`](../docs/pa3/FRONTEND.md) and [PA#3 README](../docs/pa3/README-goc-PA3.md) describe mock modes, routes and the regression scripts.

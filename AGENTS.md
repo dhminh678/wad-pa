@@ -47,5 +47,6 @@ Trong `server/`: `npm ci --ignore-scripts` → `npm test` (offline, tuần tự,
 
 ## Repository
 
-- Không xóa file vì tên có PA#2/PA#3; muốn gỡ thì ghi vào `docs/pa3/REPOSITORY_CLEANUP_REPORT.md` trước.
+- Thư mục gốc chỉ giữ hồ sơ PA#4 (`README.md`, `BACKEND.md`, `SELF_ASSESSMENT_REPORT.md`, `AGENTS.md`, `brief.md`, `AI-LOG.md`) và `server/`, `client/`, `docs/`, `mock/`, `tools/`. Hồ sơ PA#2 nằm ở `docs/pa2/` (prototype trong `docs/pa2/prototype/`), PA#3 ở `docs/pa3/` (`FRONTEND.md`, tự đánh giá, README cũ) — chỉ để tra cứu, không sửa theo PA#4.
+- Không xóa file vì tên có PA#2/PA#3; muốn gỡ hay dời thì ghi vào `docs/pa3/REPOSITORY_CLEANUP_REPORT.md` trước và dùng `git mv`.
 - Giữ `.git/`, history, contract, mock, test và evidence. Commit theo phần việc, đúng Git identity của người làm.
