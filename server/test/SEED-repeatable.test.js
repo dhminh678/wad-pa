@@ -21,7 +21,7 @@ async function snapshot() {
   state.users = await sql(app, 'SELECT id, email, name, role, skills, active, created_at FROM users ORDER BY id')
   for (const table of TABLES) {
     // Table names come from the constant list above, never from a request.
-    state[table] = await sql(app, `SELECT * FROM ${table} ORDER BY 1, 2`)
+    state[table] = await sql(app, `SELECT * FROM ${table} AS t ORDER BY t::text`)
   }
   for (const sequence of SEQUENCES) {
     state[sequence] = await sql(app, `SELECT last_value, is_called FROM ${sequence}`)
