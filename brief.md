@@ -106,3 +106,26 @@ và bộ hàm dùng chung TN §5.2 trong jobs/{repo,service}.js và reminders/{r
 Phạm vi file: server/src/payments/*, server/src/jobs/{repo,service}.js, server/src/reminders/{repo,service}.js, docs/pa4/CHANGELOG-NOI-BO.md, brief.md, AI-LOG.md.
 Ràng buộc: không sửa server/test/*, app.js, config.js hay file của Minh/Tuấn; không đọc process.env ngoài config.js; SQL tham số hóa $1, $2.
 ```
+
+
+---
+
+## Prompt 5 — Tuấn — làm sớm phần việc không phải chờ (10/12/2026)
+
+**Công cụ:** Claude Code (desktop), model Claude Opus 5.5.
+
+Yêu cầu nguyên văn (hai tin nhắn liên tiếp):
+
+> đọc dùm tui Project hiện tại, Tui là tuấn tui định làm nhanh nhất có thể không cần đợi ngày á á, bạn xem thử có cần đợi phần nào của ai không ngoài ra hiện tại Phúc đã đăng ký xong sandbox vnpay […] file mark env đã đươck để trong repo bạn lên plan cho Phần của Tuấn làm trước nếu phần nào cần đợi thì cứ dừng ở đó oke. chưa thực hiện code hay gì hết nhen chỉ là lên plan thôi coi có khả thi cho tuấn làm trước hay không thoi
+
+> oke làm lun đi
+
+Phạm vi áp dụng theo `PhanCongPA4.md` (T4–T8 của Tuấn) và Prompt khung ở mục 0:
+
+```text
+Nhiệm vụ: giai đoạn A — mọi phần của Tuấn không phải chờ người khác: T5 catalogue + admin accounts/settings, T4 ma trận 403 cho endpoint Superadmin,
+S3 CORS, S5 upload + file bảo vệ, T8 client (apiClient 401, AuthImage, Superadmin giờ cuối tuần, Home 6 gói, PreviewUploadForm), BACKEND.md §4 §6 §7 và hàng S.
+Phạm vi file: thư mục của Tuấn (auth, catalogue, admin, uploads, app.js, config.js, http/validate.js, db/schema.sql + seed), docs/api 06-admin và đoạn upload của 05-staff,
+client của Tuấn, tools/contract-check.mjs, BACKEND.md, CHANGELOG-NOI-BO, brief.md, AI-LOG.md.
+Thứ tự commit: docs(api) → test (đỏ) → feat cho từng phần. Dừng ở phần cần file của Phúc/Minh (App.jsx route /thanh-toan/ket-qua, ma trận S1/S4 trên endpoint của bạn khác).
+```
