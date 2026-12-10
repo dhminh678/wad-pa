@@ -2,3 +2,13 @@
 .idea
 node_modules
 yarn.lock
+
+# PA#4 — never commit secrets or uploaded files
+.env
+.env.*
+!.env.example
+marking.env
+*.env
+!.env.example
+uploads/
+server/uploads/
