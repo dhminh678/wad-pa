@@ -172,8 +172,7 @@ Content-Type: application/json
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ.","fields":{"selectedPhotoIds":"…"}}
-}
+{"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ.","fields":{"selectedPhotoIds":"…"}}}
 ```
 
 ```http
@@ -188,8 +187,7 @@ Content-Type: application/json
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ.","fields":{"selectedPhotoIds":"…"}}
-}
+{"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ.","fields":{"selectedPhotoIds":"…"}}}
 ```
 
 ```http
@@ -219,7 +217,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"…":true,"id":"GS-1001","selectedPhotoIds":["photo-1001-1","photo-1001-2"]}
+{…,"id":"GS-1001","selectedPhotoIds":["photo-1001-1","photo-1001-2"]}
 ```
 
 After 70% full payment (`GS-1002`), the selection is locked:
