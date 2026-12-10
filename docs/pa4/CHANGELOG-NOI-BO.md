@@ -1,0 +1,22 @@
+# CHANGELOG nội bộ PA#4
+
+Mỗi dòng: ngày · ai · đổi gì · vì sao (PhanCongPA4 §6). Đọc trước khi viết test/code nối vào khung.
+
+## 10/12/2026 — Tuấn (Ngày 1)
+
+- **Khung server đã có** (`chore(server): scaffold`, `8810b35`). Chạy được: `npm test`, `npm run seed`, `npm start`, `npm run reminders` trong `server/`.
+- **`requireAuth` gắn sẵn ở `app.js`** cho mọi prefix cần đăng nhập (`/api/admin`, `/api/conversations`, `/api/clash-check`, `/api/staff`, `/api/bookings`). Trong router của mình **chỉ thêm `requireRole(...)`** theo từng route; không cần (và đừng) gọi lại `requireAuth`.
+- **Mount path cố định** (không sửa `app.js`): conversations → `/api/conversations` (định nghĩa `router.get('/')`, `router.post('/:id/messages')`…); scheduling → `/api/clash-check` (`router.post('/')`); jobs → `/api/staff` (`router.get('/jobs')`, `router.patch('/jobs/:id')`); bookings, payments, fulfilment, uploads cùng mount `/api/bookings` theo thứ tự đó (`router.post('/')`, `router.get('/:id')`, `router.post('/:id/deposit/payment')`…).
+- **Hàm dùng chung đã có ở dạng stub đúng chữ ký TN §5.2**: `scheduling/engine.checkSlot` → `{ok:true}`, `scheduling/hours.checkOpeningHours` → `{ok:true}`, `bookings/repo.{getById,setState}` (bản tối thiểu chạy thật), `bookings/view.toView` (trường PA#3), `payments/repo.listForBooking` → `[]`, `payments/service.assertNoPendingPayment` (không ném), `jobs/service.{createForBooking,syncSchedule,lockForBooking}`, `reminders/service.{createFor,rebuildFor,cancelFor,listForBooking,runDueReminders}`. Chủ module thay thân hàm, **giữ chữ ký**.
+- **Tiện ích chung**: `http/validate.js` (`validate({ body, query, params })`, dùng `z.strictObject`, kết quả ở `req.valid`; trường tiền trong body tự bị `400`), `http/errors.js` (`badRequest`, `conflict`, `notFound`, `forbidden`, `invalidSignature`, `payloadTooLarge`), `http/ids.js` (`checkIds('id')`), `http/money.js` (`packageTotal`, `splitTotal`, `toGatewayAmount`), `http/timeRange.js` (`parseRange`, `formatRange`, `overlaps`, `toMinutes`, `toHHMM`, `isValidDate`), `clock.js` (`realNow`, `appNow`, `studioInstant`, `isWeekend`), `db/tx.js` (`withTx`, `lockSchedule`), `admin/repo.getSettings(db)` (giờ mở cửa ngày thường/cuối tuần dạng `HH:MM` và phút).
+- **`test/helpers.js`** đúng TN §8.2, thêm: `startApp({ env })` để đặt biến riêng cho file test (vd. `SMTP_PORT` của SMTP giả) — chỉ có tác dụng ở lần `startApp()` đầu của file; `client(app, token).send(method, path, { raw, headers })` để gửi body thô (JSON hỏng); `postForm(path, { title, file: { data, filename, type } })`. `JWT_SECRET`, `VNP_HASH_SECRET` (chữ hoa hex) sinh ngẫu nhiên trong helper; `VNP_TMN_CODE=GSTEST01`; `UPLOAD_DIR` là thư mục tạm.
+- **`npm test` xóa sạch DB trong `DATABASE_URL`.** Chạy test trên DB riêng: PowerShell `$env:DATABASE_URL='postgres://…/gradstudio_test'; npm test` (biến môi trường thắng giá trị trong `.env`).
+- **Seed (TN §7) — các điểm nhóm tự quyết, cần biết khi viết ví dụ/test:**
+  - `proposals.makeup_artist` / `photographer` lưu **tên hiển thị** (`Mai`, `Tuấn`, `Hà`), không phải user id; `bookings.*_id` lưu user id.
+  - `GS-1001`: Mai (makeup 09:00–10:00) + Tuấn (chụp 10:00–12:00, chỉnh) tại Phòng A, 23/10 (T6); 3 preview `photo-1001-1..3`; nhắc `rem-1001-24h` `Chờ gửi` lúc 09:00 22/10 (đến hạn với `APP_NOW`).
+  - `GS-1002`: gói `pkg-graduation-group` (2.600.000đ, không makeup), **Hà (`staff3`)** chụp + chỉnh, Phòng C, 17/10 09:00–12:00; đã trả đủ (`pay100200000001`, `pay100200000002`), chọn `photo-1002-1`, `photo-1002-2`; việc chụp + chỉnh `Hoàn thành`; nhắc `rem-1002-24h` `Đã gửi`; chưa có link.
+  - `GS-1003`: gói `pkg-portrait-basic` (690.000đ → cọc 207.000đ), Tuấn, Phòng C, 26/10 09:00–10:00, `Chờ cọc 30%`, chưa có việc/nhắc/thanh toán.
+  - Hội thoại của customer2: `conv-1001/1002/1003` (`Đã chốt lịch`), đề xuất `proposal-1001/1002/1003` (`agreed`); tin nhắn seed dùng id riêng `msg-100x-n`. `conv-linh` chỉ có `msg-1` (khớp ví dụ `03-chat.md`).
+  - Ảnh mẫu catalogue có id `sample-…` (không trùng `photo-…`).
+- **`tools/contract-check.mjs`** đọc demo accounts từ `BACKEND.md` trước (rồi mới `FRONTEND.md`), nên `{{token:customer2}}`, `{{token:staff3}}` dùng được trong ví dụ.
+- **Local DB của Tuấn**: container Docker `gradstudio-pg17` (`postgres:17`, cổng `127.0.0.1:55432`, DB `gradstudio` và `gradstudio_test`); thông tin đăng nhập chỉ nằm trong `server/.env` (không commit).

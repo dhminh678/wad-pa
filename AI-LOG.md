@@ -465,3 +465,35 @@ Nhật ký này chỉ ghi các tác vụ AI thuộc PA#3. Chỉ ghi kết quả 
 - **Đã kiểm chứng:** `npm ls --depth=0` thành công; `npm run build` thành công; chạy `node tools/contract-check.mjs` trên mock `normal` vừa khởi động đạt **57/57 ví dụ, 24 endpoint, 0 FAIL**.
 - **Ghi chú lần chạy:** Lần gọi checker từ một phiên lệnh tách biệt không kết nối được tới mock trong môi trường thực thi; chạy lại checker cùng phiên vừa khởi động mock đã PASS. Lần `npm ci` đầu bị npm thoát lỗi nội bộ khi môi trường chưa cho phép truy cập registry; lần chạy lại có quyền tải package hoàn tất với 30 gói.
 - **Cách chạy:** Hai terminal PowerShell: tại repo chạy `node mock/server.mjs`; terminal khác vào `client/`, chạy `npm ci` lần đầu rồi `npm run dev`, mở URL Vite in ra. Chi tiết các mode, demo accounts, build/preview và checker đã có trong `README.md` và `FRONTEND.md`.
+
+## PA#4
+
+Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed**, **Rejected**, **Checked** (PhanCongPA4 §5.4). Sau mỗi bước trợ lý sửa code đều chạy `git diff -- server/test`.
+
+### 2026-12-10 — Ngày 1: T1, T10 (01/02/README), T2 khung server, T3 seed, phần lõi T4 (login/logout) — Tuấn
+
+- **Tool:** Claude Code (desktop), model Claude Opus 5.5; Node.js 24.15.0 cục bộ (package yêu cầu Node ≥ 22.9); PostgreSQL 17 trong Docker (`postgres:17`, có sẵn trên máy).
+- **Request:** Prompt 1 trong `brief.md` — đọc rubric, brief, `PhanCongPA4.md`, `ThongNhatKyThuatPA4.md` và làm việc Ngày 1 của Tuấn.
+- **Changed (theo thứ tự commit):**
+  - `38336a2` thêm hồ sơ `docs/pa4/`; `b8f0fac` `.gitignore` chặn `.env`, `*.env`, `marking.env`, thư mục upload.
+  - `db60bc7` `AGENTS.md` viết lại cho server (stack + danh sách *never*), `brief.md` thay bằng brief PA#4 (Prompt khung + Prompt 1).
+  - `3410f07` `docs(api)`: `README.md` (endpoint `PUT …/selection`, `GET …/photos/:photoId/file`, chuyển thanh toán sang `07-payments.md`, mã `INVALID_SIGNATURE`/`PAYLOAD_TOO_LARGE`, thứ tự kiểm tra, tập trạng thái đóng, id xác định), `01-auth.md` (JWT HS256/`jti`/`exp`, trường phải là string, một câu `401`, ví dụ S1, `customer2`/`staff3`), `02-catalogue.md` (6 gói, extras giá 0, ảnh mẫu có `url`) — mỗi file có dòng `## Changes`.
+  - `9165668` `server/package.json` + lock + `.env.example` (đã kiểm `npm view <gói> scripts`: không gói nào có install script).
+  - `daa750e` **test(S2) đỏ** → `8810b35` **scaffold** (config, clock, db, http, auth middleware, app.js mount mọi router, stub đúng chữ ký cho Minh/Phúc, `test/helpers.js`, test APP error shape) → S2 xanh.
+  - `21748f4` **test(seed) đỏ** → `f8d6a17` sửa truy vấn snapshot của test (xem lỗi 3) → **feat(seed)** `aa067ef`.
+  - `89b9e73` **test(auth) đỏ** → `b78e905` **feat(auth)** login/logout.
+  - `b60a21b` khung `BACKEND.md` (Team, How to run, Demo accounts) + `tools/contract-check.mjs` đọc demo accounts từ `BACKEND.md` trước `FRONTEND.md`.
+  - `2935e20` fix `.gitignore` (xem lỗi 1). `docs/pa4/CHANGELOG-NOI-BO.md` ghi các điểm Phúc/Minh cần biết.
+- **Lỗi trợ lý đã làm và cách bắt được:**
+  1. `.gitignore` do trợ lý viết có dòng `uploads/` không neo gốc nên chặn luôn `server/src/uploads/`; commit scaffold thiếu `uploads/routes.js`, `uploads/repo.js`. Máy dev vẫn xanh vì file có trên đĩa. **Bắt bằng:** chạy `npm ci --ignore-scripts` + `npm test` trên một `git worktree` sạch của `HEAD` → 13/15 test đỏ với `ERR_MODULE_NOT_FOUND …/src/uploads/routes.js`. **Đã yêu cầu sửa:** neo mẫu thành `/uploads/`, `/server/uploads/`, commit file bị sót (`2935e20`); chạy lại bản sạch 15/15; `git status --ignored server` chỉ còn `server/.env`.
+  2. Test `S2` (trợ lý viết, đã commit đỏ) có regex "ký JWT bằng chuỗi literal" quá rộng: bắt nhầm `jwt.sign(…, { algorithm: 'HS256' })`. **Bắt bằng:** lần chạy `npm test` đầu sau scaffold đỏ ở `src/auth/jwt.js`. **Xử lý:** không sửa test đã commit; đưa tùy chọn ký/verify ra hằng `SIGN_OPTIONS`/`VERIFY_OPTIONS` trong `jwt.js` (code tương đương).
+  3. Test `SEED` (đã commit đỏ) dùng `ORDER BY 1, 2` cho mọi bảng, PostgreSQL từ chối với bảng một cột `rooms`. **Bắt bằng:** lần chạy sau khi nạp dữ liệu seed báo `ORDER BY position 2 is not in select list`. **Xử lý:** commit riêng `test(seed): order snapshot rows by the whole row` chỉ đổi câu `ORDER BY t::text`, **không đổi assert nào**; đã chạy lại trên code chưa có dữ liệu seed để xác nhận test vẫn đỏ 0/4 trước khi commit `feat(seed)`.
+- **Rejected:** không có thay đổi test nào ngoài lỗi 3 (đã nêu lý do, giữ nguyên điều kiện kiểm). `git diff -- server/test` trước mỗi commit `feat`/`chore` đều rỗng. Không làm sẵn CORS allow-list trong scaffold để test S3 (T7) còn viết trước được; không làm catalogue/admin (T5, Ngày 2) và ma trận `403` theo vai trò (cần endpoint thật, Ngày 2).
+- **Checked:**
+  - Mỗi test mới chạy **đỏ đúng lý do** trước commit: S2 (chưa có `server.js`), SEED 0/4 (seedData rỗng), AUTH 0/5 (chưa có route login/logout, lỗi assert status).
+  - `npm test` trên `gradstudio_test`: **15/15 pass** (APP 3, AUTH 5, S2 3, SEED 4), ~7 s.
+  - Bản sạch (`git worktree` của `HEAD`): `npm ci --ignore-scripts` OK, `npm test` 15/15.
+  - `npm run seed` hai lần trên DB dev: 7 users, bookings `GS-1001,GS-1002,GS-1003`; `npm start` → `GradStudio API listening on port 3001`; `npm run reminders` → `0 sent, 0 failed` (stub của Phúc).
+  - `node tools/contract-check.mjs --only 01-auth.md` trên seed mới: **23/23 ví dụ PASS**. `02-catalogue.md` còn `404` vì endpoint catalogue là T5 Ngày 2. Các dòng `endpoint has no example` khi chạy `--only` là kiểm kê README, sẽ hết khi các file khác có ví dụ.
+  - Rà S1/S2: `grep` không có `process.env` ngoài `src/config.js`, không có `query(\`…${…}\`)`; `git log -p --all` không có chuỗi kết nối có mật khẩu, `JWT_SECRET=`/`VNP_HASH_SECRET=` có giá trị, hay file `.env`/`marking.env`.
+- **Chưa làm (đúng lịch):** T4 phần còn lại (ma trận `403` theo vai trò khi có endpoint), `AuthImage` và T5 (Ngày 2); T6 upload S5 (Ngày 3); T7–T12. `marking.env` chờ Phúc chuyển.
