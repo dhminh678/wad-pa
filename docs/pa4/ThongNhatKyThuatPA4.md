@@ -112,7 +112,7 @@ Mỗi module export một `router` (hoặc hàm) có **tên cố định** (§5.
 | `APP_NOW` | `2026-10-23T14:00:00+07:00` | Chỉ dùng cho nhắc lịch (§1.5) |
 | `PAYMENT_TTL_MINUTES` | `15` | B5 |
 | `VNP_TMN_CODE`, `VNP_HASH_SECRET` | *(trống)* | Lấy từ `marking.env` khi chấm |
-| `VNP_URL` | `https://sandbox.vnpayment.vn/paymentv2/vpcpay.html` | |
+| `VNP_URL` | `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` | |
 | `VNP_RETURN_URL` | `http://localhost:4173/thanh-toan/ket-qua` | Đúng ví dụ rubric |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | | Máy chấm trỏ tới Mailpit |
 | `STUDIO_NAME`, `STUDIO_ADDRESS` | `GradStudio`, `…` | Dòng "địa điểm" trong e-mail |

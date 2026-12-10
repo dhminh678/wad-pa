@@ -73,7 +73,7 @@ export const config = Object.freeze({
   vnpay: Object.freeze({
     tmnCode: text('VNP_TMN_CODE'),
     hashSecret: text('VNP_HASH_SECRET'),
-    url: text('VNP_URL', 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html'),
+    url: text('VNP_URL', 'https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html'),
     returnUrl: text('VNP_RETURN_URL', 'http://localhost:4173/thanh-toan/ket-qua'),
   }),
   smtp: Object.freeze({
