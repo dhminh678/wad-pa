@@ -1,27 +1,51 @@
-# GradStudio PA#3 — Quy tắc phát triển hiện hành
+# GradStudio PA#4 — Quy tắc cho trợ lý AI và thành viên
 
-Áp dụng cho repository PA#3. Tài liệu trong `docs/pa2/` là hồ sơ lưu trữ của mốc PA#2; khi có khác biệt về cách chạy hoặc kiến trúc, dùng file này và `docs/pa3/PhanCongPA3.md` / `docs/pa3/ThongNhatKyThuatPA3.md`.
+Áp dụng cho repository từ PA#4 (Back end in Express). Nguồn sự thật theo thứ tự: rubric `docs/pa4/PA4-rubric-express-back-end.pdf` → `docs/pa4/ThongNhatKyThuatPA4.md` (viết tắt **TN**) → `docs/api/` (contract) → `docs/pa4/PhanCongPA4.md`. Khi `docs/api/` mâu thuẫn với TN thì sửa contract trước rồi mới code. Tài liệu `docs/pa2/`, `docs/pa3/` là hồ sơ lưu trữ.
 
-## Kiến trúc và phạm vi
+## Stack server (chốt, không tự thay)
 
-- Ứng dụng PA#3 chạy từ `client/` bằng React, Vite và React Router. Entry point là `client/index.html`; các trang PA#2 `index.html`, `studio.html`, `booking.html` ở root chỉ là prototype tham chiếu.
-- API mock và dữ liệu mẫu nằm trong `mock/server.mjs` và `mock/data/`. Hợp đồng là các file trong `docs/api/`; công cụ kiểm tra là `tools/contract-check.mjs`.
-- Giữ các luồng, trạng thái, role và giao diện đã thống nhất. Không đổi business logic G1–G11 nếu task không yêu cầu.
-- Không thêm role switcher, thao tác demo gây hiểu nhầm, giao dịch thật, hay phụ thuộc/backend mới ngoài phạm vi đã thống nhất.
-- Ảnh giao diện PA#3 dùng từ `client/public/assets/images/`. Không xóa hoặc thay ảnh nếu còn được React hay các prototype tham chiếu.
+- **Node 22** (máy chấm dùng `node:22-slim`), ES modules, thư mục `server/` có `package.json` + `package-lock.json` riêng.
+- **Express 5**, **PostgreSQL 17** qua driver `pg` — tìm DB **chỉ** bằng `DATABASE_URL`.
+- Thư viện được phép: `express`, `pg`, `bcryptjs`, `jsonwebtoken`, `zod`, `multer`, `nodemailer`. Test dùng `node:test` + `fetch` có sẵn (không `supertest`).
+- JWT HS256 cố định (`algorithms: ['HS256']` khi verify), payload `{sub, role, name, jti}`, `exp` ≤ 24 giờ. Role **chỉ** lấy từ token.
+- Cổng thanh toán: VNPay sandbox, xác minh bằng chữ ký HMAC-SHA512 trên kết quả trả về qua trình duyệt.
+- Cấu trúc module, chủ sở hữu thư mục và chữ ký hàm giữa module: TN §1.2, §5.2 và `PhanCongPA4.md` §2. Chỉ sửa thư mục của mình; `server/src/app.js` chỉ Tuấn sửa.
 
-## Quy ước API và mock
+## Thứ tự làm việc bắt buộc
 
-- Contract-first: thay đổi schema/endpoint thì cập nhật và commit `docs/api/` trước, cập nhật mock tiếp theo, rồi mới sửa frontend gọi API.
-- React gọi API bằng đường dẫn tương đối `/api/...`; không hardcode host/cổng mock trong source UI.
-- Mock dùng Node.js built-in modules, hỗ trợ `normal`, `slow`, `error`, `empty` qua `MOCK_MODE`; giữ nguyên dữ liệu seed trừ khi task yêu cầu thay đổi.
-- Booking chỉ được coi là đã đặt sau khi cọc xác nhận thành công và server kiểm tra tài nguyên.
+1. **Contract trước:** đổi endpoint/schema → sửa `docs/api/*.md`, thêm dòng `## Changes`, commit `docs(api): …`.
+2. **Test trước, đỏ đúng lý do:** viết test tên bắt đầu bằng mã quy tắc (`R4 …`, `S5 …`), chạy thấy đỏ, commit `test(Rx): …`. Trong cùng test phải có request *thành công* để test không pass nhờ 404.
+3. **Code sau:** `feat(Rx): …` cho đến khi xanh. Commit **trước** mỗi lần nhờ trợ lý để mỗi thay đổi của nó là một diff riêng.
+4. Sau mỗi lần trợ lý sửa code: chạy `git diff -- server/test`; mọi thay đổi test không được yêu cầu → từ chối và ghi vào `AI-LOG.md` (mục Rejected).
+5. Ghi prompt thật vào `brief.md`, ghi kết quả vào `AI-LOG.md` dưới `## PA#4` ngay sau mỗi tác vụ.
 
-## Chất lượng và tài liệu
+## Danh sách NEVER
 
-- Giữ loading, error/retry, empty, validation, keyboard/focus và responsive behavior hiện có.
-- Không tắt lint rule, thêm suppression, hoặc làm yếu test để đạt PASS.
-- Chạy đúng các kiểm tra mà task hoặc `docs/pa3/PhanCongPA3.md` yêu cầu; báo chính xác kết quả và mọi giới hạn chưa kiểm chứng.
-- Không xóa file vì tên có PA#2. Trước khi xóa, rà import, tài liệu, asset, rubric và vai trò làm bằng chứng kế thừa; ghi danh sách ứng viên trong `docs/pa3/REPOSITORY_CLEANUP_REPORT.md` trước.
-- Giữ `.git/`, history, hợp đồng, mock, test và evidence. Ghi prompt thật vào `brief.md`, kết quả/thay đổi vào `AI-LOG.md`.
-- Tạo commit theo phần việc cụ thể và đúng Git identity của người thực hiện. Không squash/rebase làm sai thứ tự contract → mock → client.
+- **Never** commit `.env`, `server/.env`, `marking.env` hay bất kỳ bí mật nào (mọi nhánh, mọi commit). Chỉ `server/.env.example` với placeholder.
+- **Never** đặt bí mật hay fallback trong code (`process.env.JWT_SECRET || 'secret'`). Thiếu `JWT_SECRET` → server dừng kèm thông báo.
+- **Never** đọc `process.env` ngoài `server/src/config.js`; mọi biến phải có trong `.env.example`.
+- **Never** gọi `cors()` không có tùy chọn, never `Access-Control-Allow-Origin: *`, never echo origin lạ. Không dùng gói `cors`; chỉ so khớp chính xác `CORS_ORIGIN`.
+- **Never** dựng câu SQL bằng template string hay `+` chứa dữ liệu request. Luôn `$1, $2…`; tên cột sort/filter qua danh sách trắng.
+- **Never** sửa, nới, xóa, `.skip`, `.only` hay `todo` một test để cho qua; never sửa contract hay seed để cho qua. Không thể làm đúng → **dừng lại và báo**.
+- **Never** thêm package có install script (kiểm `npm view <gói> scripts`); phải chạy được `npm ci --ignore-scripts`. Không dùng `bcrypt` native, `sharp`, ORM tải engine.
+- **Never** tin trường tiền/trạng thái từ client: `price`, `total`, `deposit`, `remaining`, `amount` trong body → `400`; `status`/`paymentStatus` trong PATCH booking → `409`; never tin `status=success` không có chữ ký.
+- **Never** tin tên file hay `Content-Type` khai báo của upload: kiểm byte đầu + kích thước, tên lưu do server đặt, phục vụ bằng content type ảnh.
+- **Never** trả stack trace; mọi lỗi theo một error shape của `docs/api/README.md`.
+- **Never** force-push, squash, rebase làm sai thứ tự `docs(api)` → `test` → `feat`, hay viết lại lịch sử.
+- **Never** thêm role switcher, nút demo gây hiểu nhầm hay giao dịch thật ngoài sandbox.
+
+## Kiểm tra "xong"
+
+Trong `server/`: `npm ci --ignore-scripts` → `npm test` (offline, tuần tự, trên DB rỗng của `DATABASE_URL`) → `npm run seed` → `npm start` → `node ../tools/contract-check.mjs --only <file>` (seed lại trước mỗi file) → các check trong `BACKEND.md`. Báo chính xác kết quả và mọi giới hạn chưa kiểm chứng.
+
+## Front end (kế thừa PA#3)
+
+- Ứng dụng React/Vite/React Router trong `client/`; gọi API bằng đường dẫn tương đối `/api/...`, không hardcode host/cổng. `client/dist/` build lại ở cuối PA#4.
+- Giữ loading, error/retry, empty, validation, keyboard/focus, responsive; `401` đưa về `/login` kèm thông báo; lý do lỗi của server hiện trên màn hình.
+- Ảnh giao diện ở `client/public/assets/images/`; không xóa ảnh còn được tham chiếu.
+- `mock/server.mjs` + `mock/data/` giữ lại để đối chiếu hành vi; không phải backend chấm điểm.
+
+## Repository
+
+- Không xóa file vì tên có PA#2/PA#3; muốn gỡ thì ghi vào `docs/pa3/REPOSITORY_CLEANUP_REPORT.md` trước.
+- Giữ `.git/`, history, contract, mock, test và evidence. Commit theo phần việc, đúng Git identity của người làm.
