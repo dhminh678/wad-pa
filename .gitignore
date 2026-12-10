@@ -10,5 +10,5 @@ yarn.lock
 marking.env
 *.env
 !.env.example
-uploads/
-server/uploads/
+/uploads/
+/server/uploads/
