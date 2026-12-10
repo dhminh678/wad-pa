@@ -71,3 +71,20 @@ README, FRONTEND, client README, brief, AI log, self-assessment, AGENTS và các
 - `SELF_ASSESSMENT_REPORT.md` ở root đã có đủ 9 dòng tiêu chí và minh chứng; nhóm cần chốt điểm/tổng theo template trên Classroom trước khi đặt tên ZIP. Template Classroom không có bản riêng trong working tree nên nội dung được đối chiếu theo yêu cầu cụ thể ghi trong rubric PDF.
 - Thống nhất tên ZIP sau khi nhóm chốt điểm và tạo commit cuối; báo cáo này không tự gán điểm.
 - `client/public/icons.svg` chưa được xóa do chưa rõ mục đích dù không có tham chiếu trong app.
+
+## 6. PA#4 — sắp xếp lại thư mục gốc (10/12/2026)
+
+**Lý do:** rubric PA#4 ("Where things go", "What you hand in") chấm `server/`, `docs/api/`, `client/`, `BACKEND.md`, `brief.md`, `AI-LOG.md`, file luật cho trợ lý và một `SELF_ASSESSMENT_REPORT.md` **cho PA#4** ở gốc. Prototype PA#2 và các báo cáo PA#3 còn nằm ở gốc dễ làm người chấm (và trợ lý AI) nhầm với bài PA#4.
+
+**Nguyên tắc:** chỉ **dời** bằng `git mv` (lịch sử từng file còn nguyên, xem bằng `git log --follow`), **không xóa** file nào. Liên kết tương đối trỏ tới file đã dời được sửa trong cùng commit; nội dung lịch sử (số liệu, nhận xét, điểm) không đổi.
+
+| Vị trí cũ | Vị trí mới | Ghi chú |
+|---|---|---|
+| `index.html`, `studio.html`, `booking.html`, `styles.css` | `docs/pa2/prototype/` | Prototype tĩnh PA#2. Đường dẫn ảnh sửa thành `../../../client/public/assets/images/…` nên vẫn mở trực tiếp được; không xóa ảnh nào. |
+| `checks/` | `docs/pa2/checks/` | Báo cáo kiểm tra PA#2; dời cùng `screenshots/` nên liên kết `../screenshots/…` giữ nguyên. |
+| `screenshots/` | `docs/pa2/screenshots/` | Ảnh minh chứng PA#2. |
+| `FRONTEND.md` | `docs/pa3/FRONTEND.md` | Tài liệu nộp PA#3 (route, chế độ mock). `tools/contract-check.mjs` đọc tài khoản ở `BACKEND.md`, dự phòng `docs/pa3/FRONTEND.md`. |
+| `SELF_ASSESSMENT_REPORT.md` (PA#3) | `docs/pa3/SELF_ASSESSMENT_REPORT.md` | Gốc có file mới cho PA#4 (khung 10 tiêu chí, điểm điền ở T12). |
+| `README.md` (PA#3) | `docs/pa3/README-goc-PA3.md` | Gốc có README mới cho PA#4; hướng dẫn chạy mock/các script hồi quy PA#3 vẫn ở bản lưu trữ. |
+
+**Giữ nguyên ở gốc:** `AGENTS.md`, `AI-LOG.md` (lịch sử PA#2/PA#3 ở trên, `## PA#4` ở dưới, đúng rubric), `brief.md`, `BACKEND.md`, `client/`, `server/`, `docs/`, `mock/`, `tools/`, `.gitignore`.
