@@ -49,3 +49,22 @@ Phạm vi file: server/package*.json, server/.env.example, server/src/{app,serve
 stub đúng chữ ký cho module của Minh/Phúc, server/test/helpers.js, docs/api/{01,02,README}, .gitignore, AGENTS.md, brief.md, AI-LOG.md.
 Thứ tự commit: docs(api) → chore(server): scaffold → test (đỏ) → feat (xanh). Không viết logic nghiệp vụ của Minh/Phúc.
 ```
+
+---
+
+## Prompt 2 — Tuấn — Ngày 1 PA#4 (10/12/2026): sắp xếp lại repository
+
+**Công cụ:** Claude Code (desktop, model Claude Opus 5.5).
+
+Yêu cầu nguyên văn:
+
+> Hiện tại repo vẫn còn 1 số file của pa2 và pa3 chưa được hay cất vào chổ khác để vậy tui sợ làm nhầm thầy cũng khó chấm ở giai đoạn pa4 này tui cần bạn sắp xếp lại repo á
+
+Phạm vi trợ lý tự rút ra từ rubric PA#4 ("Where things go", "What you hand in") và mục Repository của `AGENTS.md`:
+
+```text
+Nhiệm vụ: dời file PA#2/PA#3 khỏi thư mục gốc vào docs/pa2/, docs/pa3/; gốc chỉ còn hồ sơ PA#4.
+Ràng buộc: chỉ git mv, không xóa file nào; ghi danh sách vào docs/pa3/REPOSITORY_CLEANUP_REPORT.md trước khi dời;
+sửa mọi liên kết tương đối bị ảnh hưởng; không đổi server/, client/src, mock/, docs/api/, test hay seed.
+Kiểm tra: không thêm liên kết gãy, npm test, contract-check 01-auth, client lint + build.
+```

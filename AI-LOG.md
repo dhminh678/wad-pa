@@ -497,3 +497,18 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   - `node tools/contract-check.mjs --only 01-auth.md` trên seed mới: **23/23 ví dụ PASS**. `02-catalogue.md` còn `404` vì endpoint catalogue là T5 Ngày 2. Các dòng `endpoint has no example` khi chạy `--only` là kiểm kê README, sẽ hết khi các file khác có ví dụ.
   - Rà S1/S2: `grep` không có `process.env` ngoài `src/config.js`, không có `query(\`…${…}\`)`; `git log -p --all` không có chuỗi kết nối có mật khẩu, `JWT_SECRET=`/`VNP_HASH_SECRET=` có giá trị, hay file `.env`/`marking.env`.
 - **Chưa làm (đúng lịch):** T4 phần còn lại (ma trận `403` theo vai trò khi có endpoint), `AuthImage` và T5 (Ngày 2); T6 upload S5 (Ngày 3); T7–T12. `marking.env` chờ Phúc chuyển.
+
+### 2026-12-10 — Sắp xếp lại thư mục gốc cho PA#4 — Tuấn
+
+- **Tool:** Claude Code (desktop), model Claude Opus 5.5.
+- **Request:** Prompt 2 trong `brief.md` — cất file PA#2/PA#3 khỏi thư mục gốc để người chấm và trợ lý không nhầm với bài PA#4.
+- **Changed (theo thứ tự commit):**
+  - `d455210` ghi kế hoạch dời vào mục 6 của `docs/pa3/REPOSITORY_CLEANUP_REPORT.md` **trước** khi dời (đúng `AGENTS.md`).
+  - `337de34` `git mv`, không xóa file nào: prototype `index.html`, `studio.html`, `booking.html`, `styles.css` → `docs/pa2/prototype/`; `checks/`, `screenshots/` → `docs/pa2/`; `FRONTEND.md`, `SELF_ASSESSMENT_REPORT.md` (PA#3) → `docs/pa3/`; `README.md` PA#3 → `docs/pa3/README-goc-PA3.md`. Một script tạm viết lại 30 liên kết tương đối trong 7 file để vẫn trỏ đúng (ảnh của prototype đổi thành `../../../client/public/assets/images/…`); thêm nhãn lưu trữ cho file dời; `tools/contract-check.mjs` dự phòng đọc `docs/pa3/FRONTEND.md`.
+  - `dcdd432` `README.md` mới cho PA#4, khung `SELF_ASSESSMENT_REPORT.md` PA#4 (10 tiêu chí rubric, chưa chấm), `AGENTS.md` ghi rõ gốc giữ gì và lưu trữ ở đâu, `client/README.md` và `docs/pa4/CHANGELOG-NOI-BO.md` theo đường dẫn mới.
+- **Rejected:** không có. Không thay đổi `server/`, `client/src`, `mock/`, `docs/api/`, test hay seed (`git diff -- server/test` rỗng). Không sửa nội dung lịch sử của `AI-LOG.md`, chỉ đổi đích 5 liên kết trỏ tới file đã dời.
+- **Checked:**
+  - Kiểm tra liên kết tương đối (markdown + `src`/`href` HTML, bỏ qua snapshot W3C dùng đường dẫn tuyệt đối): **không thêm liên kết gãy nào**; 4 liên kết gãy còn lại có từ trước (`/src/main.jsx` của Vite, `...` trong `docs/pa2/AGENTS.md`, `index.html` trong một đoạn trích mã ở `manualcheckbooking.md`).
+  - `npm test` trên `gradstudio_test`: 15/15 pass. `npm run seed` + `npm start` + `contract-check --only 01-auth.md`: 23/23 ví dụ PASS (tài khoản đọc từ `BACKEND.md`).
+  - `client`: `npm run lint` exit 0 (1 cảnh báo `resultFor` có từ PA#3), `npm run build` OK.
+- **Chưa làm:** điểm và minh chứng trong `SELF_ASSESSMENT_REPORT.md` (T12, Ngày 6–7); chưa mở `docs/pa2/prototype/index.html` trên trình duyệt (chỉ kiểm đường dẫn ảnh tồn tại).
