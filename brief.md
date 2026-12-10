@@ -68,3 +68,22 @@ Ràng buộc: chỉ git mv, không xóa file nào; ghi danh sách vào docs/pa3/
 sửa mọi liên kết tương đối bị ảnh hưởng; không đổi server/, client/src, mock/, docs/api/, test hay seed.
 Kiểm tra: không thêm liên kết gãy, npm test, contract-check 01-auth, client lint + build.
 ```
+
+---
+
+## Prompt 3 — Phúc — Ngày 1 PA#4 (10/12/2026)
+
+**Công cụ:** Antigravity (Google DeepMind).
+
+Yêu cầu nguyên văn:
+
+> dựa vào các file yêu cầu, hãy tìm các công việc cần làm trước và công việc của Phúc để thực hiện trước cho các thành viên sau có thể thực hiện tiếp tục; làm các bước bạn tự thực hiện được và đưa tôi các bước thủ công để tôi thực hiện, sau đó đưa tôi hướng dẫn để tôi tiếp tục thực hiện
+
+Phạm vi áp dụng theo `PhanCongPA4.md` §3.1, §4 (dòng N1 của Phúc) và Prompt khung ở mục 0:
+
+```text
+Nhiệm vụ: Ngày 1 của Phúc — chuẩn bị môi trường cục bộ (Docker PostgreSQL 17 + Mailpit, npm ci --ignore-scripts, khung .env & marking.env không commit),
+contract-first (tạo mới docs/api/07-payments.md, cập nhật đoạn jobs của docs/api/05-staff.md), và viết test đỏ R8/R3 & R4 (test/helpers/vnpay.js, R8-payments.test.js, R4-deposit-booking.test.js).
+Phạm vi file: docs/api/07-payments.md, đoạn jobs của docs/api/05-staff.md, server/test/helpers/vnpay.js, server/test/R8-payments.test.js, server/test/R4-deposit-booking.test.js, brief.md, AI-LOG.md.
+Thứ tự commit: docs(api) → test(R8) (đỏ) → test(R4) (đỏ). Không sửa file thuộc quyền Minh/Tuấn.
+```

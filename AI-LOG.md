@@ -512,3 +512,23 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   - `npm test` trên `gradstudio_test`: 15/15 pass. `npm run seed` + `npm start` + `contract-check --only 01-auth.md`: 23/23 ví dụ PASS (tài khoản đọc từ `BACKEND.md`).
   - `client`: `npm run lint` exit 0 (1 cảnh báo `resultFor` có từ PA#3), `npm run build` OK.
 - **Chưa làm:** điểm và minh chứng trong `SELF_ASSESSMENT_REPORT.md` (T12, Ngày 6–7); chưa mở `docs/pa2/prototype/index.html` trên trình duyệt (chỉ kiểm đường dẫn ảnh tồn tại).
+
+### 2026-12-10 — Ngày 1: Môi trường cục bộ, contract `07-payments` & `05-staff` (jobs), test đỏ R8 & R4 — Phúc
+
+- **Tool:** Antigravity (Google DeepMind, model Gemini 4 Neon (High)); Node.js `v22.17.1`; Docker Desktop (`postgres:17-alpine`, `axllent/mailpit`).
+- **Request:** Prompt 3 trong `brief.md` — chuẩn bị môi trường Ngày 1, cập nhật contract phần của Phúc và viết test đỏ R8/R4 trước khi code.
+- **Changed (theo thứ tự commit):**
+  - Cục bộ (không commit, đã nằm trong `.gitignore`): cài `server/node_modules` bằng `npm ci --ignore-scripts`; dựng container `gradstudio-pg17` (`127.0.0.1:55432`, 2 DB `gradstudio` & `gradstudio_test`) và `gradstudio-mailpit` (`1025`/`8025`); tạo khung `server/.env` và `marking.env` để Phúc tự dán khóa VNPay Sandbox.
+  - `791f182` `docs(api)`: tạo `docs/api/07-payments.md` cho luồng VNPay sandbox (`deposit/payment`, `payments/confirm`), `PUT /selection`, `payments/remaining`, `receive` với ví dụ chạy độc lập trên seed `GS-1001/1002/1003`.
+  - `600a01e` `docs(api)`: cập nhật đoạn jobs của `docs/api/05-staff.md` (3 trạng thái `Chưa bắt đầu`/`Đang làm`/`Hoàn thành`, `bookingStatus`/`locked`/`lockReason`, quy tắc khóa, ví dụ trên seed `GS-1001`/`GS-1002`), giữ nguyên đoạn upload của Tuấn.
+  - `182a7fe` `docs(api)`: sửa cú pháp mở object `{…,...}` và định dạng JSON 1 dòng trong `07-payments.md` và `05-staff.md` cho khớp `tools/contract-check.mjs`.
+  - `a8cc56b` `test(R8)`: tạo `server/test/helpers/vnpay.js` (HMAC-SHA512 chuẩn VNPay) và `server/test/R8-payments.test.js` (7 test: R3 tiền từ server + từ chối `amount`/`scenario`, R8 từ chối chữ ký sai/thiếu/sai TmnCode/sai tiền, idempotent 2 lần, thất bại vẫn giữ booking + thử lại được, quá hạn ghi `received_late`, 2 tab song song, S4 khách khác nhận 403).
+  - `3b01828` `test(R4)`: tạo `server/test/R4-deposit-booking.test.js` (4 test: cọc GS-1024 tạo 3 việc + nhắc 13:00, cọc booking không makeup tạo 2 việc, cọc xong bị chiếm lịch giữ `Chờ cọc 30%` + `Đã nhận cọc, chờ đổi giờ` + 409, cọc thất bại không tạo việc/nhắc).
+- **Lỗi / sự cố phát hiện trong lượt làm:**
+  1. Trong bản đầu `07-payments.md`, cú pháp đại diện mở object viết thành `{"…":true,...}` thay vì `{…,...}` (và có 2 khối JSON ngắt dòng trước `}`). **Bắt bằng:** đọc đối chiếu `parseLooseJson` trong `tools/contract-check.mjs` → sửa ngay ở `182a7fe`.
+  2. Lần pull `postgres:17` đầu lỗi `input/output error` do ổ `C:` chỉ còn `0.27 GB` trống khiến blob containerd lỗi (`exec format error`). Sau khi giải phóng ổ `C:` lên `6.33 GB`, chuyển sang `postgres:17-alpine` chạy ổn định.
+- **Rejected:** Không sửa file ngoài phạm vi của Phúc (`server/src/app.js`, `bookings/`, `conversations/`, `uploads/`, đoạn upload trong `05-staff.md`); không sửa test hay seed của Tuấn; không đưa `server/.env` hay `marking.env` vào Git.
+- **Checked:**
+  - `npm ci --ignore-scripts` (104 packages, 0 vulnerabilities).
+  - Trước khi thêm test mới: `npm test` trên `gradstudio_test` đạt **15/15 PASS**; `npm run seed` trên `gradstudio` thành công.
+  - Sau khi thêm test `R8` và `R4`: `npm test` trên `gradstudio_test` chạy **26 test: 15 PASS (test nền), 11 FAIL (7 test R8/R3/S4 + 4 test R4 đều đỏ đúng lý do `404 !== 200/403`, không lỗi cú pháp/import)**.
