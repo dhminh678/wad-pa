@@ -1,5 +1,7 @@
 # Báo cáo tự đánh giá — GradStudio PA#3
 
+> **BÁO CÁO LƯU TRỮ PA#3.** Dời từ thư mục gốc ngày 10/12/2026. Báo cáo tự đánh giá PA#4 là [`SELF_ASSESSMENT_REPORT.md`](../../SELF_ASSESSMENT_REPORT.md) ở gốc.
+
 **Cập nhật:** 01/12/2026
 
 **Tổng điểm tự đánh giá đề xuất: 95/100**

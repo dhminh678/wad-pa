@@ -17,4 +17,4 @@ Start the mock API from the repository root in a separate terminal:
 node mock/server.mjs
 ```
 
-See [`../README.md`](../README.md) and [`../FRONTEND.md`](../FRONTEND.md) for mock modes, demo accounts, routes, API details, and the available regression scripts.
+See [`../README.md`](../README.md) and [`../FRONTEND.md`](../docs/pa3/FRONTEND.md) for mock modes, demo accounts, routes, API details, and the available regression scripts.

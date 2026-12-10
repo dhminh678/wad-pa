@@ -106,7 +106,7 @@ Rejected: Tại thời điểm đó chưa có kết quả cho kiểm tra bàn ph
 Tool: Claude (Anthropic, claude.ai).
 Asked for: Bổ sung phần việc của assistant vào `AI-LOG.md` và `brief.md`.
 Kept: Toàn bộ nội dung các mục và phần brief của thành viên khác (A, C) không đổi.
-Changed: Khi đọc `AI-LOG.md` và `brief.md` được gửi sau, assistant ghi nhận `AGENTS.md` bản tải lên quy định `styles.css` là stylesheet chung, trong khi brief và trao đổi của nhóm xác định `style.css` là file chính thức (và chỉ xóa `styles.css` sau khi các trang chuyển xong). Ba trang assistant xuất ra đang dùng `<link rel="stylesheet" href="styles.css">`. Phản hồi khi đó nêu hai phương án đồng bộ tên stylesheet và liên kết, đồng thời ghi rõ assistant chưa đối chiếu CSS thật ở nhánh `feat/gradstudio-foundation-css` mà chỉ dùng file `styles.css` được tải lên. Nội dung này được thêm vào cuối `AI-LOG.md` và Phần III của `brief.md`.
+Changed: Khi đọc `AI-LOG.md` và `brief.md` được gửi sau, assistant ghi nhận `AGENTS.md` bản tải lên quy định `styles.css` là stylesheet chung, trong khi brief và trao đổi của nhóm xác định `style.css` là file chính thức (và chỉ xóa `styles.css` sau khi các trang chuyển xong). Ba trang assistant xuất ra đang dùng `<link rel="stylesheet" href="docs/pa2/prototype/styles.css">`. Phản hồi khi đó nêu hai phương án đồng bộ tên stylesheet và liên kết, đồng thời ghi rõ assistant chưa đối chiếu CSS thật ở nhánh `feat/gradstudio-foundation-css` mà chỉ dùng file `styles.css` được tải lên. Nội dung này được thêm vào cuối `AI-LOG.md` và Phần III của `brief.md`.
 Rejected: Không sửa hay xóa các mục/phần của thành viên khác; không tự đổi tên stylesheet trong lượt này vì chưa được yêu cầu.
 
 ## 2026-11-06 — Lê Công Phúc (Thành viên B) nhờ Codex rà soát `studio.html`
@@ -114,7 +114,7 @@ Rejected: Không sửa hay xóa các mục/phần của thành viên khác; khô
 - **Yêu cầu:** Kiểm tra `studio.html` theo mẫu manual check của `index.html`, sửa HTML khi thấy lỗi và bổ sung tài liệu.
 - **Phát hiện:** Đối chiếu form với PA#1 cho thấy thiếu trường “Loại buổi chụp”. Nhãn “Giờ được chọn” chưa phân biệt giờ chụp với giờ trang điểm. Nút submit mở màn khách hàng nhưng chưa giải thích việc đổi vai trò ngay tại nút.
 - **Đã sửa:** Bổ sung trường “Tốt nghiệp cá nhân”, đặt nhãn “Giờ bắt đầu chụp”, liên kết lời giải thích xung đột với ô giờ và ghi rõ đích đến của nút. Bỏ aria-label dư trên đoạn văn giới thiệu Thảo.
-- **Kiểm chứng do Codex thực hiện:** Mở file trong Chrome, đo ba viewport, lưu ba ảnh toàn trang khi tắt JavaScript, thử cả hai đường sang booking bằng Enter và gửi HTML đã sửa đến W3C. [Kết quả và giới hạn kiểm tra](checks/manualcheckstudio.md)
+- **Kiểm chứng do Codex thực hiện:** Mở file trong Chrome, đo ba viewport, lưu ba ảnh toàn trang khi tắt JavaScript, thử cả hai đường sang booking bằng Enter và gửi HTML đã sửa đến W3C. [Kết quả và giới hạn kiểm tra](docs/pa2/checks/manualcheckstudio.md)
 
 ## 2026-11-06 — Đặng Hồng Minh (Thành viên C) rà soát, sửa lỗi W3C và kiểm thử `booking.html`
 Tool: Antigravity (Google DeepMind).
@@ -131,7 +131,7 @@ Rejected: Không thêm `role` giả tạo để giữ `aria-label`, không dùng
 
 - **Người thực hiện:** Nhóm GradStudio.
 - **Yêu cầu:** Kiểm tra lại các mục trong báo cáo `studio.html` sau lần kiểm chứng ban đầu.
-- **Kết quả:** Nhóm xác nhận các mục kiểm tra trong [`checks/manualcheckstudio.md`](checks/manualcheckstudio.md) đều PASS và cập nhật báo cáo theo kết quả đó. Kết quả này là lần kiểm tra lại của nhóm, tách biệt với lượt Codex kiểm tra được ghi ở mục trước.
+- **Kết quả:** Nhóm xác nhận các mục kiểm tra trong [`checks/manualcheckstudio.md`](docs/pa2/checks/manualcheckstudio.md) đều PASS và cập nhật báo cáo theo kết quả đó. Kết quả này là lần kiểm tra lại của nhóm, tách biệt với lượt Codex kiểm tra được ghi ở mục trước.
 - **Thông tin chưa ghi:** Thành viên thực hiện, thiết bị và công cụ dùng trong lần kiểm tra lại chưa được cung cấp.
 
 ## 2026-11-06 — Rà soát hồ sơ PA#2 và ghi chú ảnh PA#1
@@ -165,7 +165,7 @@ Nhật ký này chỉ ghi các tác vụ AI thuộc PA#3. Chỉ ghi kết quả 
   - Cấu hình `/api` proxy tới `http://localhost:3001` cho cả `server.proxy` và `preview.proxy` trong [client/vite.config.js](client/vite.config.js).
   - Sao chép `styles.css` và các ảnh cục bộ vào ứng dụng React.
   - Tạo hợp đồng ban đầu trong [docs/api/README.md](docs/api/README.md) và các file `01-auth.md`, `02-catalogue.md`, `03-chat.md`, `04-bookings.md`, `05-staff.md`, `06-admin.md`.
-  - Tạo tài liệu [FRONTEND.md](FRONTEND.md), gồm thông tin nhóm, hướng dẫn chạy, demo accounts và danh sách route ban đầu.
+  - Tạo tài liệu [FRONTEND.md](docs/pa3/FRONTEND.md), gồm thông tin nhóm, hướng dẫn chạy, demo accounts và danh sách route ban đầu.
 - **Đã kiểm chứng:** Chạy `npm run build` trong `client/` thành công và tạo `client/dist/`. Git working tree sạch sau hai commit.
 - **Commit:**
   - `22a47a9` — chuyển prototype PA#2 sang React và cấu hình Vite.
@@ -235,7 +235,7 @@ Nhật ký này chỉ ghi các tác vụ AI thuộc PA#3. Chỉ ghi kết quả 
 - **Đã thay đổi:**
   - Cập nhật hợp đồng API tại [docs/api/README.md](docs/api/README.md), [docs/api/03-chat.md](docs/api/03-chat.md), [docs/api/04-bookings.md](docs/api/04-bookings.md), [docs/api/05-staff.md](docs/api/05-staff.md) và [docs/api/06-admin.md](docs/api/06-admin.md): bổ sung `POST /api/bookings/:id/payments/confirm` và `POST /api/bookings/:id/receive`, chuẩn hóa schema `messages`, `proposal`, `reminders`, `previewPhotos`, `selectedPhotoIds` và hành vi `decline` giữ hội thoại ở trạng thái `Đang tư vấn`.
   - Cập nhật dữ liệu mẫu tại [mock/data/bookings.json](mock/data/bookings.json) và đồng bộ logic xử lý trong [mock/server.mjs](mock/server.mjs).
-  - Cập nhật [FRONTEND.md](FRONTEND.md) làm rõ 5 tài khoản demo ứng với 4 role đăng nhập và bảng route mục tiêu.
+  - Cập nhật [FRONTEND.md](docs/pa3/FRONTEND.md) làm rõ 5 tài khoản demo ứng với 4 role đăng nhập và bảng route mục tiêu.
 - **Đã kiểm chứng:** Khởi động mock server mới và chạy `node tools/contract-check.mjs --strict-values` đạt `PASS 100% - 0 FAIL (24 examples, 24 endpoints)`.
 
 ### 2026-11-25 — Review và kiểm chứng mock server theo luồng Khách hàng (Ngày 2) — Phúc

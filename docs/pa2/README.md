@@ -1,6 +1,6 @@
 # GradStudio — PA#2 Responsive Prototype
 
-> **TÀI LIỆU LƯU TRỮ PA#2.** Hướng dẫn mở HTML/CSS bên dưới chỉ dành cho prototype PA#2. Ứng dụng PA#3 chạy bằng React/Vite trong `client/`; xem [README hiện hành](../../README.md) và [AGENTS.md](../../AGENTS.md).
+> **TÀI LIỆU LƯU TRỮ PA#2.** Hướng dẫn mở HTML/CSS bên dưới chỉ dành cho prototype PA#2. Ứng dụng PA#3 chạy bằng React/Vite trong `client/`; xem [README hiện hành](../../README.md) và [AGENTS.md](../../AGENTS.md). Từ PA#4 (10/12/2026), prototype nằm trong [`prototype/`](prototype/), báo cáo kiểm tra trong [`checks/`](checks/) và ảnh trong [`screenshots/`](screenshots/) của thư mục này; mở trực tiếp `prototype/index.html`.
 
 Repository này chứa prototype PA#2 responsive cho ba màn hình Main Flow của GradStudio. Nhóm được tự quyết định bố cục, nội dung trình bày và màu sắc; các màn hình trong brief là điểm khởi đầu để xác định tính năng cần có, không phải mẫu giao diện bắt buộc phải sao chép.
 

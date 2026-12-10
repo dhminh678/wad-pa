@@ -1,6 +1,6 @@
 # Báo cáo tự đánh giá — PA#2 Responsive Prototype
 
-> **BÁO CÁO LƯU TRỮ PA#2.** Điểm và minh chứng dưới đây thuộc prototype tĩnh PA#2, không phải điểm tự đánh giá của PA#3. Xem [báo cáo PA#3](../../SELF_ASSESSMENT_REPORT.md).
+> **BÁO CÁO LƯU TRỮ PA#2.** Điểm và minh chứng dưới đây thuộc prototype tĩnh PA#2, không phải điểm tự đánh giá của PA#3. Xem [báo cáo PA#3](../pa3/SELF_ASSESSMENT_REPORT.md).
 
 ## Thông tin nhóm
 

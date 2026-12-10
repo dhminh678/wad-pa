@@ -1,6 +1,6 @@
 # GradStudio — PA#2 Responsive Prototype
 
-> **TÀI LIỆU LƯU TRỮ PA#2.** Đây là mô tả prototype HTML/CSS cũ, không phải hướng dẫn chạy PA#3. Ứng dụng hiện hành dùng React/Vite trong `client/`; xem [README](../../README.md) và [AGENTS.md](../../AGENTS.md).
+> **TÀI LIỆU LƯU TRỮ PA#2.** Đây là mô tả prototype HTML/CSS cũ, không phải hướng dẫn chạy PA#3. Ứng dụng hiện hành dùng React/Vite trong `client/`; xem [README](../../README.md) và [AGENTS.md](../../AGENTS.md). Từ PA#4 (10/12/2026), prototype nằm trong [`prototype/`](prototype/), báo cáo kiểm tra trong [`checks/`](checks/) và ảnh trong [`screenshots/`](screenshots/) của thư mục này; mở trực tiếp `prototype/index.html`.
 
 ## Thông tin dự án
 
@@ -9,15 +9,15 @@ Prototype này trình bày ba màn hình Main Flow của GradStudio bằng HTML/
 - **Thành viên nhóm:** Nguyễn Anh Tuấn (23120184), Lê Công Phúc (23120330), Đặng Hồng Minh (24120090).
 - **Phân công phụ trách:** Thành viên A — Nguyễn Anh Tuấn (`index.html`); Thành viên B — Lê Công Phúc (`studio.html`); Thành viên C — Đặng Hồng Minh (`booking.html`).
 - **Công nghệ:** HTML5 và CSS3 thuần; stylesheet dùng chung là `styles.css`.
-- **Cách mở:** mở trực tiếp [`index.html`](../../index.html) bằng trình duyệt. Không cần cài package, chạy server hoặc build. Các trang chính dùng liên kết HTML; nội dung mẫu không phụ thuộc JavaScript.
+- **Cách mở:** mở trực tiếp [`index.html`](prototype/index.html) bằng trình duyệt. Không cần cài package, chạy server hoặc build. Các trang chính dùng liên kết HTML; nội dung mẫu không phụ thuộc JavaScript.
 
 ## Ba màn hình và luồng chính
 
 | Màn hình / file | Vai trò | Nội dung |
 |---|---|---|
-| [`index.html`](../../index.html) — Dịch vụ và chat | Khách hàng Nguyễn Thùy Linh | Xem dịch vụ và giá tham khảo, rồi đọc hội thoại mẫu về yêu cầu chụp tốt nghiệp lúc 09:00 ngày 24/10/2026. |
-| [`studio.html`](../../studio.html) — Tư vấn và xử lý trùng lịch | Nhân viên studio Thảo | Xem xung đột 09:00 vì Mai bận 08:00–12:00, đề xuất makeup 13:00–14:00 và chụp 14:00–16:00 tại Phòng B; trạng thái mẫu cho biết Linh đã đồng ý. |
-| [`booking.html`](../../booking.html) — Xem lịch và khoản cọc | Khách hàng Nguyễn Thùy Linh | Xem booking GS-1024 đang chờ cọc 30%, lịch makeup/chụp và khoản tiền cần thanh toán. Nút thanh toán được vô hiệu hóa. |
+| [`index.html`](prototype/index.html) — Dịch vụ và chat | Khách hàng Nguyễn Thùy Linh | Xem dịch vụ và giá tham khảo, rồi đọc hội thoại mẫu về yêu cầu chụp tốt nghiệp lúc 09:00 ngày 24/10/2026. |
+| [`studio.html`](prototype/studio.html) — Tư vấn và xử lý trùng lịch | Nhân viên studio Thảo | Xem xung đột 09:00 vì Mai bận 08:00–12:00, đề xuất makeup 13:00–14:00 và chụp 14:00–16:00 tại Phòng B; trạng thái mẫu cho biết Linh đã đồng ý. |
+| [`booking.html`](prototype/booking.html) — Xem lịch và khoản cọc | Khách hàng Nguyễn Thùy Linh | Xem booking GS-1024 đang chờ cọc 30%, lịch makeup/chụp và khoản tiền cần thanh toán. Nút thanh toán được vô hiệu hóa. |
 
 Luồng được mô phỏng là **`index.html`: khách hỏi dịch vụ → `studio.html`: nhân viên kiểm tra lịch và thống nhất giờ → `booking.html`: khách xem booking và khoản cọc**. Từ `index.html`, liên kết đổi vai trò mở `studio.html`; `index.html` cũng có liên kết đến lịch chụp `booking.html`. `studio.html` có liên kết xem `booking.html`, còn `booking.html` có liên kết quay về `index.html`. Các liên kết nội bộ dùng đường dẫn tương đối.
 
@@ -46,7 +46,7 @@ Trên `studio.html`, chat và toàn bộ form Booking mới cuộn cùng trang. 
 
 ## Giao diện, CSS và responsive
 
-- Cả ba trang dùng chung [`styles.css`](../../styles.css), không dùng framework CSS, thư viện giao diện, font CDN hoặc build step.
+- Cả ba trang dùng chung [`styles.css`](prototype/styles.css), không dùng framework CSS, thư viện giao diện, font CDN hoặc build step.
 - Kiểu hiển thị mobile-first. Layout mở rộng từ **768px** cho tablet và từ **1200px** cho desktop; một số cỡ chữ trong design tokens tăng thêm từ **1280px**.
 - Bộ màu chính trong CSS dùng nền kem `#FAF6F1`, bề mặt `#FFFDF9`, chữ `#2B2118`, màu chữ phụ `#65584C`, màu chính `#8D6026` và màu nhấn `#C9A46A`.
 - Tiêu đề dùng serif có sẵn trên hệ điều hành; nội dung và điều khiển dùng sans-serif với fallback hệ thống.
@@ -74,6 +74,6 @@ Nhóm xác nhận bộ ảnh lấy từ các nguồn công khai cho phép tải 
 - [`AGENTS.md`](AGENTS.md) — quy tắc và yêu cầu PA#2 của nhóm.
 - [`docs/pa1/LINK.md`](../pa1/LINK.md) — câu chuyện và hành vi prototype PA#1 được mô tả trong tài liệu tham chiếu.
 - [`GradStudio-final-project-brief.pdf`](GradStudio-final-project-brief.pdf) — brief final project.
-- [Báo cáo `index.html` — Nguyễn Anh Tuấn, Thành viên A](../../checks/manualcheckindex.md) — số đo responsive, ảnh khi tắt JavaScript, W3C 0 errors và ngữ nghĩa.
-- [Báo cáo `studio.html` — Lê Công Phúc, Thành viên B](../../checks/manualcheckstudio.md) — số đo responsive, ảnh khi tắt JavaScript, điều hướng bàn phím và kết quả Nu Checker.
-- [Báo cáo `booking.html` — Đặng Hồng Minh, Thành viên C](../../checks/manualcheckbooking.md) — số đo responsive, ảnh khi tắt JavaScript, W3C 0 errors và ngữ nghĩa.
+- [Báo cáo `index.html` — Nguyễn Anh Tuấn, Thành viên A](checks/manualcheckindex.md) — số đo responsive, ảnh khi tắt JavaScript, W3C 0 errors và ngữ nghĩa.
+- [Báo cáo `studio.html` — Lê Công Phúc, Thành viên B](checks/manualcheckstudio.md) — số đo responsive, ảnh khi tắt JavaScript, điều hướng bàn phím và kết quả Nu Checker.
+- [Báo cáo `booking.html` — Đặng Hồng Minh, Thành viên C](checks/manualcheckbooking.md) — số đo responsive, ảnh khi tắt JavaScript, W3C 0 errors và ngữ nghĩa.

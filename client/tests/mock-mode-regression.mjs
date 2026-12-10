@@ -894,7 +894,7 @@ async function writeReport(browserVersion) {
 
 - Mock mode lấy từ biến MOCK_MODE lúc khởi động; mỗi mode được xác nhận qua response/latency của GET /api/catalogue trước khi UI test.
 - normal: khoảng 150ms; slow: gần 2000ms; error: HTTP 500, login vẫn HTTP 200; empty: danh sách rỗng.
-- Test dùng tài khoản demo ghi trong FRONTEND.md; không ghi mật khẩu hoặc token vào screenshot.
+- Test dùng tài khoản demo ghi trong docs/pa3/FRONTEND.md; không ghi mật khẩu hoặc token vào screenshot.
 - Test không sửa contract/business logic. Các thay đổi ghi trong repo chỉ gồm Playwright regression runner, npm script và report/evidence.
 - Booking detail trong empty được giữ nguyên object và ảnh preview theo contract; chỉ API list trả mảng rỗng. Staff rỗng ở trạng thái seed ban đầu vì booking chưa cọc; slow E2E xác nhận jobs xuất hiện sau khi Customer cọc.
 

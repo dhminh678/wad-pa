@@ -284,8 +284,8 @@ function parseAnswer(block) {
 }
 
 function readAccounts() {
-  // PA#4: demo accounts live in BACKEND.md; FRONTEND.md (PA#3) is the fallback.
-  for (const name of ['BACKEND.md', 'FRONTEND.md']) {
+  // PA#4: demo accounts live in BACKEND.md; the archived PA#3 FRONTEND.md is the fallback.
+  for (const name of ['BACKEND.md', 'docs/pa3/FRONTEND.md']) {
     const accounts = readAccountsFrom(path.join(repo, name))
     if (Object.keys(accounts).length) return accounts
   }
@@ -419,7 +419,7 @@ function findToken(value) {
 async function requestToken(name, tokenMap) {
   if (tokenCache.has(name)) return tokenCache.get(name)
   const account = accounts[name]
-  if (!account) throw new Error(`{{token:${name}}}: account is missing from BACKEND.md / FRONTEND.md`)
+  if (!account) throw new Error(`{{token:${name}}}: account is missing from BACKEND.md / docs/pa3/FRONTEND.md`)
   if (!loginExample) throw new Error('no sign-in request example')
   let body
   try { body = JSON.parse(loginExample.body || '{}') } catch { throw new Error('sign-in request body is not JSON') }

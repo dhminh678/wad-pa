@@ -1,5 +1,7 @@
 # GradStudio Frontend
 
+> **LƯU TRỮ PA#3.** File này là `FRONTEND.md` nộp cho PA#3, được dời từ thư mục gốc ngày 10/12/2026 (PA#4). Tài khoản demo, cách chạy server và trạng thái hiện hành nằm trong [`BACKEND.md`](../../BACKEND.md) và [`README.md`](../../README.md) ở gốc. Phần route và chế độ mock bên dưới vẫn đúng cho `client/` khi chạy với `mock/server.mjs`.
+
 ## 1. Team
 
 - Nguyễn Anh Tuấn — 23120184

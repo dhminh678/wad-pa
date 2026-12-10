@@ -1,6 +1,8 @@
 # GradStudio — PA#3 React Front End
 
-> **Trạng thái:** Bản PA#3 đã tích hợp các route G1–G11. Báo cáo mock-mode ghi nhận 113 PASS, 0 FAIL và 1 BLOCKED do dịch vụ W3C tự động bị chặn; kiểm tra W3C thủ công sau đó xác nhận 11/11 snapshot PASS, 0 Errors. Negative business đạt 7/7 và responsive supplement đạt 21 PASS. Xem [báo cáo QA](docs/pa3/evidence/FINAL_QA_SUMMARY.md) và [báo cáo dọn repository](docs/pa3/REPOSITORY_CLEANUP_REPORT.md) để biết kiểm tra sau cleanup.
+> **LƯU TRỮ PA#3.** Đây là `README.md` ở gốc repository trong PA#3, dời vào đây ngày 10/12/2026. Các lệnh bên dưới chạy từ thư mục gốc repository. README hiện hành (PA#4, back end Express) là [`../../README.md`](../../README.md).
+
+> **Trạng thái:** Bản PA#3 đã tích hợp các route G1–G11. Báo cáo mock-mode ghi nhận 113 PASS, 0 FAIL và 1 BLOCKED do dịch vụ W3C tự động bị chặn; kiểm tra W3C thủ công sau đó xác nhận 11/11 snapshot PASS, 0 Errors. Negative business đạt 7/7 và responsive supplement đạt 21 PASS. Xem [báo cáo QA](evidence/FINAL_QA_SUMMARY.md) và [báo cáo dọn repository](REPOSITORY_CLEANUP_REPORT.md) để biết kiểm tra sau cleanup.
 
 PA#3 xây dựng luồng chính GradStudio cho Visitor/Customer, Admin, Staff và Superadmin. Frontend nằm trong `client/`, dùng React + Vite, React Router và CSS thuần. API mock dùng Node.js built-in modules và dữ liệu trong `mock/`; hợp đồng API nằm trong `docs/api/`.
 
@@ -157,10 +159,10 @@ Câu chuyện dữ liệu mẫu dùng xuyên suốt: Linh hỏi lịch chụp t�
 ## Tài liệu liên quan
 
 - [Hướng dẫn frontend và bảng route](FRONTEND.md)
-- [Hồ sơ và tài liệu PA#3](docs/pa3/README.md)
-- [Phân công PA#3](docs/pa3/PhanCongPA3.md)
-- [Thống nhất kỹ thuật PA#3](docs/pa3/ThongNhatKyThuatPA3.md)
-- [Hợp đồng API](docs/api/README.md)
-- [Brief final project](docs/pa3/GradStudio-final-project-brief.pdf)
-- [Rubric PA#3](docs/pa3/PA3-rubric-react-front-end.pdf)
-- [Tài liệu PA#2](docs/pa2/README.md)
+- [Hồ sơ và tài liệu PA#3](README.md)
+- [Phân công PA#3](PhanCongPA3.md)
+- [Thống nhất kỹ thuật PA#3](ThongNhatKyThuatPA3.md)
+- [Hợp đồng API](../api/README.md)
+- [Brief final project](GradStudio-final-project-brief.pdf)
+- [Rubric PA#3](PA3-rubric-react-front-end.pdf)
+- [Tài liệu PA#2](../pa2/README.md)
