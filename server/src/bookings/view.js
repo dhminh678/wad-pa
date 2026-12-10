@@ -1,9 +1,16 @@
 // bookings.view.toView (TN §2.4, §5.2). Owner: Minh.
-// SCAFFOLD: the PA#3 fields only. Minh adds the PA#4 fields (assignments, payments,
-// pendingPayment, lateReceived, …) WITHOUT renaming the existing ones.
+// Preserve PA#3 fields and compose the PA#4 payment fields using Phúc's fixed helpers.
 import { formatRange } from '../http/timeRange.js'
 import { listForBooking as listPhotos } from '../uploads/repo.js'
 import { listForBooking as listReminders } from '../reminders/service.js'
+import {
+  listForBooking as listPayments,
+  getPendingForBooking,
+  listLateForBooking,
+} from '../payments/repo.js'
+
+const RECEIVED_DEPOSIT_STATES = new Set(['Đã nhận cọc, chờ đổi giờ', 'Đã cọc 30%', 'Đã thanh toán đủ'])
+const formatVnd = new Intl.NumberFormat('vi-VN')
 
 export async function toView(db, row, viewer) {
   const { rows: [names] } = await db.query(
@@ -17,6 +24,8 @@ export async function toView(db, row, viewer) {
     [row.id],
   )
   const cancelled = row.status === 'Đã hủy'
+  const isOwner = viewer?.role === 'customer' && viewer.id === row.customer_id
+  const isAdmin = viewer?.role === 'admin'
   return {
     id: row.id,
     conversationId: row.conversation_id,
@@ -33,6 +42,13 @@ export async function toView(db, row, viewer) {
     total: row.total,
     deposit: row.deposit,
     remaining: row.remaining_due,
+    payments: await listPayments(db, row.id, { viewer }),
+    ...(isOwner ? { pendingPayment: await getPendingForBooking(db, row.id) } : {}),
+    depositReceived: RECEIVED_DEPOSIT_STATES.has(row.payment_status),
+    slotNotice: row.payment_status === 'Đã nhận cọc, chờ đổi giờ'
+      ? `Đã nhận cọc ${formatVnd.format(row.deposit)}đ nhưng lịch vừa bị trùng, studio sẽ liên hệ đổi giờ.`
+      : '',
+    ...(isAdmin ? { lateReceived: await listLateForBooking(db, row.id) } : {}),
     maxEditedPhotos: names?.edited_photos ?? 0,
     previewPhotos: await listPhotos(db, row.id),
     selectedPhotoIds: selected.map((item) => item.photo_id),

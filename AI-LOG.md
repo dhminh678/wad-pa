@@ -548,3 +548,22 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
     - `APP`, `AUTH`, `S2`, `SEED`: **15/15 PASS** (xác nhận không đọc `process.env` ngoài `config.js`).
     - `R8-payments.test.js` (`R3`, `R8`, `S4`): **7/7 PASS**.
     - `R4-deposit-booking.test.js`: **3/4 PASS**; 1 test còn đỏ (`R4 deposit confirmed after slot was taken...`, `200 !== 409`) đúng như dự kiến ở điểm chờ **W2** do stub `scheduling/engine.js` của Minh đang trả `{ ok: true }`.
+
+
+### 2026-12-10 — Tích hợp Minh/Phúc: booking state và payment view
+
+- **Tool:** Codex (ChatGPT Work Mode); giữ Git identity Codex hiện có, không giả danh thành viên nhóm.
+- **Request:** Prompt 5 trong `brief.md` — sửa số dư sau trả đủ, chốt cập nhật hội thoại khi nhận ảnh và thống nhất dữ liệu payments cho booking view; đọc `AGENTS.md`, rubric, brief và tài liệu `docs/pa4/`.
+- **Changed:**
+  - Contract commit `c12ebad` trước code: `docs/api/04-bookings.md`, ghi chú handoff trong `07-payments.md`, TN §5.2 và `CHANGELOG-NOI-BO.md` chốt giữ `listForBooking` trả mảng, ghép bằng các helper sẵn có, phân quyền từng trường và transaction hoàn thành hội thoại.
+  - Test commit `ddd5df1` trước code: thêm `R6-booking-payment-integration.test.js` (9 test, PostgreSQL thật; HTTP login và confirm/start thanh toán thật). Trước sửa code: **1 PASS, 8 FAIL** đúng vì `remaining_due` vẫn 1260000, hội thoại vẫn `Đã chốt lịch`, view chưa có các trường payment. Không tính các lần thử môi trường lỗi kết nối/thư mục tạm là bằng chứng test đỏ.
+  - `bookings/repo.setState`: CASE đặt `remaining_due=0` chỉ khi truyền `Đã thanh toán đủ`; các cập nhật khác giữ số tiền. Khi truyền `status='Hoàn thành'` và booking tồn tại, cập nhật đúng hội thoại liên kết bằng cùng `db`; caller dùng `withTx`. Hủy không đổi hội thoại; id không tồn tại trả `null`.
+  - `bookings/view.toView`: `payments` giữ mảng; `pendingPayment` chỉ cho chủ booking (có `null` khi không có giao dịch); `lateReceived` chỉ Admin; thông tin cọc/lý do chờ đổi giờ suy từ trạng thái booking, không tính khoản nhận sau hạn. Giữ nguyên các trường PA#3.
+- **Rejected:** Không thay đổi test cũ, seed, `app.js`, module `payments`, `fulfilment`, `conversations` hay `scheduling`; không nới assert, skip/only/todo. `git diff -- server/test` sau commit test và sau sửa code rỗng. Không thêm dependency hoặc biến môi trường vào dự án; không commit credential. Không sửa công cụ contract-check để che lỗi có sẵn.
+- **Checked:**
+  - `npm ci --ignore-scripts`: thành công, 104 packages.
+  - Test tích hợp mới: **9/9 PASS** trên PostgreSQL **17.9**; xác nhận cùng transaction cập nhật booking/hội thoại và rollback cùng nhau; trả đủ persist 0 và gửi lại confirm vẫn 0; giữ tiền khi đổi trạng thái khác; quyền xem URL và khoản nhận sau hạn.
+  - `npm test` tuần tự trên DB riêng, **Node 22.22.0 + PostgreSQL 17.9: 34/35 PASS**, không skip. Kết quả cũng là 34/35 trên Node 24.24.0. Một lỗi còn lại là test R4 cũ `deposit confirmed after slot was taken...` (`200 !== 409`) do `scheduling.checkSlot` còn stub `{ok:true}`, đã có trong changelog Ngày 2 của Phúc; không sửa ngoài phạm vi.
+  - DB dev riêng: `npm run seed` + `npm start` thành công trước mỗi contract file. `contract-check --only 01-auth.md`: **23/23 HTTP examples PASS**, nhưng exit 1 vì kiểm kê toàn README báo 20 endpoint không có ví dụ trong file được chọn. `--only 04-bookings.md` và `07-payments.md` không chạy được request có placeholder do checker chỉ tìm login example trong file được chọn (`no sign-in request example`), tổng lần lượt 34/41 lỗi gồm kiểm kê. Không tuyên bố contract-check xanh.
+  - `git diff --check` sạch; test S2 của suite xác nhận chỉ `src/config.js` đọc env, không có secret fallback. Không đổi schema hay chữ ký hàm dùng chung.
+- **Giới hạn bàn giao:** `/receive` vẫn là scaffold của Phúc, chưa có kiểm thử HTTP receive thành công. Phần hoàn thành hội thoại được kiểm bằng writer dùng chung trên DB thật; Phúc cần gọi `setState(db,id,{status:'Hoàn thành'})` trong transaction sau kiểm chủ sở hữu + trạng thái + đủ tiền + link. `GET /bookings` và conversations cũng vẫn scaffold, nên kiểm view trực tiếp; view không thay thế kiểm quyền tại route. Chưa thử gateway sandbox thật, không build lại client vì không đổi client. Commit cục bộ theo thứ tự docs → test → code, chưa push.

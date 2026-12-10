@@ -311,6 +311,8 @@ Content-Type: application/json
 
 Allowed role: booking `customer`. Requires booking `Đã đặt lịch`, `paymentStatus = "Đã thanh toán đủ"`, and non-empty `finalFileLink`. On success, sets both the booking and its linked conversation to `Hoàn thành` and returns the updated booking object.
 
+Internal handoff (TN §5.2): after checking ownership and these preconditions under a booking row lock in `withTx`, fulfilment calls `bookings.repo.setState(db, id, { status: 'Hoàn thành' })`. `setState` updates the linked conversation itself using the same `db` transaction; fulfilment must not issue a second conversation update. Failure rolls back both states. `setState` is an internal writer, not a replacement for the endpoint's authorization and transition checks. Verified remaining-payment confirmation calls `setState(db, id, { paymentStatus: 'Đã thanh toán đủ' })`, which also persists `remaining_due = 0`.
+
 On freshly seeded `GS-1002` (paid in full, `finalFileLink` still empty):
 
 ```http
@@ -338,6 +340,8 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+- 2026-12-10 (PA#4): Chose `bookings.repo.setState` as the shared writer for zeroing the fully paid remainder and completing the linked conversation inside the caller's transaction; receive validation remains owned by fulfilment.
 
 - 2026-12-10 (PA#4): Split payment start/confirm, photo selection (`PUT /api/bookings/:id/selection`), and final delivery receipt from `04-bookings.md` into `07-payments.md`.
 - 2026-12-10 (PA#4): Replaced the PA#3 `scenario` / `TestPaymentPage` mock flow with VNPay sandbox HMAC-SHA512 verification, 15-minute expiry (`PAYMENT_TTL_MINUTES`), idempotency, late-payment recording, and slot recheck on deposit confirmation.

@@ -106,3 +106,17 @@ và bộ hàm dùng chung TN §5.2 trong jobs/{repo,service}.js và reminders/{r
 Phạm vi file: server/src/payments/*, server/src/jobs/{repo,service}.js, server/src/reminders/{repo,service}.js, docs/pa4/CHANGELOG-NOI-BO.md, brief.md, AI-LOG.md.
 Ràng buộc: không sửa server/test/*, app.js, config.js hay file của Minh/Tuấn; không đọc process.env ngoài config.js; SQL tham số hóa $1, $2.
 ```
+
+
+## Prompt 5 — Tích hợp booking state và payment view (10/12/2026)
+
+Yêu cầu nguyên văn:
+
+```text
+làm cho tôi phần Trong server/src/bookings/repo.js (setState), cần cập nhật thêm remaining_due = 0 khi paymentStatus === 'Đã thanh toán đủ' (vì Phúc không trực tiếp UPDATE bookings).
+Khi POST /api/bookings/:id/receive thành công, thống nhất cách chuyển conversations.status = 'Hoàn thành' (setState tự cập nhật hay Minh cung cấp hàm bên conversations).
+Thống nhất đầu ra của payments.repo.listForBooking(db, bookingId, { viewer }) để Minh gắn vào server/src/bookings/view.js (payments[], pendingPayment, depositReceived/slotNotice, lateReceived).
+đọc kĩ docs/pa4, agents.md
+```
+
+Phạm vi thực hiện: `server/src/bookings/{repo,view}.js`, test tích hợp mới, contract `04-bookings`/ghi chú bàn giao `07-payments`, TN §5.2, changelog và nhật ký. Giữ nguyên các chữ ký dùng chung và đầu ra mảng của `payments.repo.listForBooking`; không triển khai thay router fulfilment của Phúc. `setState` được gọi trong `withTx` sau kiểm quyền, điều kiện nghiệp vụ và khóa booking. Không sửa test cũ hoặc seed để làm xanh; ghi rõ các stub và giới hạn contract-check còn tồn tại.

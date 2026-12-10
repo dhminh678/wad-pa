@@ -35,7 +35,14 @@ Mỗi dòng: ngày · ai · đổi gì · vì sao (PhanCongPA4 §6). Đọc trư
   - `jobs/service.{createForBooking,syncSchedule,lockForBooking}`: tạo tối đa 3 việc `job-<num>-makeup|photo|edit` (`Chưa bắt đầu`), đồng bộ `staff_id` theo booking khi đổi lịch (không bao giờ xóa việc).
   - `reminders/service.{createFor,rebuildFor,cancelFor,listForBooking}`: tính mốc `scheduledAt = studioInstant(day, earliest) - reminderHoursBefore`, tạo/cập nhật (đánh dấu `superseded = true` các dòng `Chờ gửi`, giữ dòng `Đã gửi`) và liệt kê nhắc lịch hiển thị cho booking.
 - **Lưu ý đang chờ Minh (nhắn qua kênh nhóm):**
-  1. `bookings/repo.setState(db, id, { status, paymentStatus })` cần đặt thêm `remaining_due = 0` khi `paymentStatus === 'Đã thanh toán đủ'`.
-  2. Thống nhất cách chuyển `conversations.status = 'Hoàn thành'` khi `POST /api/bookings/:id/receive` thành công.
+  1. **Đã chốt ở mục tích hợp bên dưới:** `setState` đặt `remaining_due = 0` khi trả đủ.
+  2. **Đã chốt ở mục tích hợp bên dưới:** `setState` tự hoàn thành hội thoại trong transaction của receive.
   3. Test R4 ca "lịch bị chiếm sau khi nhận cọc" (`R4-deposit-booking.test.js`) đang đợi Minh giao `scheduling.checkSlot` thật (điểm chờ W2).
 - **Host VNPay sandbox mới nhận qua email đăng ký:** `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` (đã cập nhật vào `server/.env` & `marking.env`; nhắc Tuấn cập nhật giá trị mẫu trong `.env.example` / `config.js` nếu cần).
+
+## 10/12/2026 — Tích hợp Minh/Phúc: booking state và payment view
+
+- Theo yêu cầu trực tiếp trong phiên Codex: sửa phần `bookings/`, chốt giao diện với module của Phúc; giữ chữ ký hiện có, không sửa `app.js`, `payments/` hay router fulfilment.
+- `setState(db,id,{paymentStatus:'Đã thanh toán đủ'})` đặt `remaining_due=0`. `setState(db,id,{status:'Hoàn thành'})` tự chuyển hội thoại liên kết sang `Hoàn thành` trên cùng transaction; hủy không đổi hội thoại. Phúc chỉ gọi sau các kiểm tra và khóa booking trong `withTx` (TN §5.2).
+- `listForBooking` vẫn trả **mảng**; `view.js` ghép `payments`, owner-only `pendingPayment`, Admin-only `lateReceived` bằng các helper Phúc đã giao. `depositReceived`/`slotNotice` suy ra từ trạng thái booking, không cộng khoản nhận sau hạn. Chi tiết kiểu dữ liệu ở `docs/api/04-bookings.md`.
+- Router `/receive` của Phúc hiện vẫn là scaffold; thay đổi này cung cấp writer dùng chung và payment view, không tuyên bố endpoint nhận ảnh đã hoàn thiện.

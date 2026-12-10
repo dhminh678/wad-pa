@@ -6,7 +6,7 @@ The booking endpoints return these shared fields:
 
 | Field | Type | Meaning |
 |---|---|---|
-| `status` | string | `Chờ cọc 30%`, `Đã đặt lịch`, or `Hoàn thành` |
+| `status` | string | `Chờ cọc 30%`, `Đã đặt lịch`, `Hoàn thành`, or `Đã hủy` |
 | `paymentStatus` | string | Deposit/full-payment state |
 | `remaining` | number | Amount currently due |
 | `maxEditedPhotos` | integer | Maximum photos included by the package |
@@ -14,6 +14,15 @@ The booking endpoints return these shared fields:
 | `selectedPhotoIds` | string array | Photo IDs chosen by the customer |
 | `finalFileLink` | string | Final delivery link; empty until the Admin adds it |
 | `reminders` | array | Reminder schedule and mock email state |
+| `payments` | array | `{id,kind,amount,status,expiresAt}` in creation order; Admin entries additionally include `receivedLate` and nullable `receivedAt` |
+| `pendingPayment` | object or null | Only present for the booking's customer: `{paymentId,kind,amount,expiresAt,gatewayUrl}` for an unexpired pending payment, otherwise `null` |
+| `depositReceived` | boolean | True for `Đã nhận cọc, chờ đổi giờ`, `Đã cọc 30%`, or `Đã thanh toán đủ`; late receipts do not count |
+| `slotNotice` | string | `Đã nhận cọc <deposit formatted in VND>đ nhưng lịch vừa bị trùng, studio sẽ liên hệ đổi giờ.` only while `paymentStatus` is `Đã nhận cọc, chờ đổi giờ`; otherwise `""` |
+| `lateReceived` | array | Only present for Admin: `{paymentId,kind,amount,receivedAt}`; money received after expiry is handled outside the system and does not reduce `remaining` |
+
+Payment dates use studio ISO time (`+07:00`); `expiresAt` and `receivedAt` may be `null` when absent. `remaining` is persisted as `0` after verified full payment. Completing a booking also completes its linked conversation in the caller's transaction; cancellation leaves the conversation unchanged.
+
+Integration: `payments.repo.listForBooking(db, bookingId, { viewer })` continues to return the **payments array**, not a summary object. `bookings.view.toView` uses `getPendingForBooking` only for the owner (`viewer.role === 'customer' && viewer.id === row.customer_id`) and `listLateForBooking` only for Admin. It derives `depositReceived` and `slotNotice` from the booking's server-owned `payment_status`; the helpers do not authorize access to a booking, so routes must check access first. Expired pending payments are lazily marked failed when reading the payment list.
 
 Each reminder contains `id`, `title`, `scheduledAt`, `channel`, `recipient`, and `emailStatus`. The mock data is illustrative; it does not send an actual email.
 
@@ -318,6 +327,8 @@ Content-Type: application/json
 On success, the endpoint returns the updated booking object directly, including its non-empty `finalFileLink` and `status: "Hoàn thành"`. The associated conversation is also updated to `Hoàn thành`; its state can be verified through `GET /api/conversations`. A successful request is exercised after the Admin adds `finalFileLink` in `06-admin.md`.
 
 ## Changes
+
+- 2026-12-10 (PA#4): Specified additive payment fields, owner-only pending gateway URL, Admin-only late receipts, persisted zero remainder after full payment, and transactional booking/conversation completion. Kept `payments.repo.listForBooking` returning an array; booking view composes the existing pending/late helpers without changing their signatures.
 
 - 2026-11-23: Initial booking and test-payment contract created.
 - 2026-11-24: Documented the complete booking response shape and the exact deposit gateway URL.

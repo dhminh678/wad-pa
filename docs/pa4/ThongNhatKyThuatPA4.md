@@ -408,6 +408,13 @@ Mỗi file `docs/api/*.md` phải chạy được **độc lập trên seed mớ
 | `reminders.service.createFor(db,booking)`, `rebuildFor(db,booking)`, `cancelFor(db,id)`, `listForBooking(db,id)` | **Phúc** | Minh | |
 | `photos.repo.listForBooking(db,id)` | **Tuấn** | `view`, Phúc | |
 
+**Chốt tích hợp booking/payment (10/12/2026):**
+
+* Giữ chữ ký và kiểu trả về `bookings.repo.setState`: booking row hoặc `null`. Khi truyền `paymentStatus === 'Đã thanh toán đủ'`, cùng câu UPDATE phải đặt `remaining_due = 0`; khi không truyền hoặc truyền trạng thái khác thì giữ số tiền hiện tại.
+* Khi truyền `status === 'Hoàn thành'` và tìm thấy booking, `setState` tự cập nhật hội thoại liên kết sang `Hoàn thành` bằng cùng `db`. Không cập nhật hội thoại khi hủy. Phúc gọi trong `withTx` sau khi khóa booking và kiểm chủ sở hữu, trạng thái `Đã đặt lịch`, đã trả đủ và có link; không cần thêm hàm conversations hay UPDATE riêng. Lỗi ở bất kỳ bước nào phải rollback cả hai trạng thái.
+* `payments.repo.listForBooking(db,id,{viewer})` **giữ trả mảng** `[{id,kind,amount,status,expiresAt}]`; Admin có thêm `receivedLate`, `receivedAt`. `view.toView` gắn mảng vào `payments`, gọi `getPendingForBooking` **chỉ cho chủ booking** để có `pendingPayment` (hoặc `null`), gọi `listLateForBooking` **chỉ cho Admin** để có `lateReceived` (hoặc `[]`); bỏ hai trường riêng tư khỏi response của vai trò khác. Không trả `gatewayUrl` cho Admin/staff/superadmin.
+* `depositReceived` suy ra từ ba trạng thái đã nhận tiền (`Đã nhận cọc, chờ đổi giờ`, `Đã cọc 30%`, `Đã thanh toán đủ`), không tính khoản `received_late`. `slotNotice` chỉ có nội dung khi `payment_status === 'Đã nhận cọc, chờ đổi giờ'`: `Đã nhận cọc <deposit định dạng vi-VN>đ nhưng lịch vừa bị trùng, studio sẽ liên hệ đổi giờ.`; ngoài trường hợp đó trả chuỗi rỗng.
+
 **Bảng nào ai được ghi:** `users/admin settings/revoked_tokens/photos` — Tuấn · `conversations/messages/proposals/bookings(tạo, đổi giờ, hủy, link)/staff_unavailability` — Minh · `payments/jobs/reminders/booking_selection` và cột trạng thái thanh toán — Phúc.
 
 ---
