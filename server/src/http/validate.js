@@ -2,6 +2,7 @@
 // before it is used; a bad request gets 400 with one message per field.
 //
 //   router.post('/x', validate({ body: z.strictObject({ … }) }), (req, res) => { req.valid.body … })
+//   validate({ body, message: 'Dữ liệu tài khoản không hợp lệ.' })  // endpoint-specific 400 message
 //
 // Use z.strictObject (or .strict()) so an unknown field is refused, never stored.
 // Money fields (price, total, deposit, remaining, amount) in a body are always refused (R3).
@@ -40,7 +41,7 @@ function check(schema, value, part, valid) {
   return issuesToFields(result.error.issues, part)
 }
 
-export function validate({ body, query, params } = {}) {
+export function validate({ body, query, params, message = MESSAGES.validation } = {}) {
   return (req, res, next) => {
     const valid = req.valid || {}
     let fields = {}
@@ -59,7 +60,7 @@ export function validate({ body, query, params } = {}) {
       }
     }
 
-    if (Object.keys(fields).length) return next(badRequest(MESSAGES.validation, fields))
+    if (Object.keys(fields).length) return next(badRequest(message, fields))
     req.valid = valid
     next()
   }

@@ -38,27 +38,28 @@ async function loadData(client, data) {
     )
   }
 
-  for (const service of data.services) {
-    await client.query('INSERT INTO services (id, name, from_price) VALUES ($1, $2, $3)', [service.id, service.name, service.fromPrice])
+  // position = order in seedData, so the catalogue keeps the contract's order after edits.
+  for (const [position, service] of data.services.entries()) {
+    await client.query('INSERT INTO services (id, name, from_price, position) VALUES ($1, $2, $3, $4)', [service.id, service.name, service.fromPrice, position])
   }
-  for (const pkg of data.packages) {
+  for (const [position, pkg] of data.packages.entries()) {
     await client.query(
-      `INSERT INTO packages (id, service_id, name, shoot_minutes, edited_photos, price, pricing, min_headcount, max_headcount, includes_makeup)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-      [pkg.id, pkg.serviceId, pkg.name, pkg.shootMinutes, pkg.editedPhotos, pkg.price, pkg.pricing, pkg.minHeadcount, pkg.maxHeadcount, pkg.includesMakeup],
+      `INSERT INTO packages (id, service_id, name, shoot_minutes, edited_photos, price, pricing, min_headcount, max_headcount, includes_makeup, position)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+      [pkg.id, pkg.serviceId, pkg.name, pkg.shootMinutes, pkg.editedPhotos, pkg.price, pkg.pricing, pkg.minHeadcount, pkg.maxHeadcount, pkg.includesMakeup, position],
     )
   }
-  for (const extra of data.extras) {
-    await client.query('INSERT INTO extras (id, name, price) VALUES ($1, $2, $3)', [extra.id, extra.name, extra.price])
+  for (const [position, extra] of data.extras.entries()) {
+    await client.query('INSERT INTO extras (id, name, price, position) VALUES ($1, $2, $3, $4)', [extra.id, extra.name, extra.price, position])
   }
-  for (const review of data.reviews) {
+  for (const [position, review] of data.reviews.entries()) {
     await client.query(
-      'INSERT INTO reviews (id, customer_name, rating, comment) VALUES ($1, $2, $3, $4)',
-      [review.id, review.customerName, review.rating, review.comment],
+      'INSERT INTO reviews (id, customer_name, rating, comment, position) VALUES ($1, $2, $3, $4, $5)',
+      [review.id, review.customerName, review.rating, review.comment, position],
     )
   }
-  for (const photo of data.samplePhotos) {
-    await client.query('INSERT INTO sample_photos (id, alt, url) VALUES ($1, $2, $3)', [photo.id, photo.alt, photo.url])
+  for (const [position, photo] of data.samplePhotos.entries()) {
+    await client.query('INSERT INTO sample_photos (id, alt, url, position) VALUES ($1, $2, $3, $4)', [photo.id, photo.alt, photo.url, position])
   }
 
   for (const conversation of data.conversations) {
