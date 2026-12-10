@@ -26,3 +26,16 @@ Mỗi dòng: ngày · ai · đổi gì · vì sao (PhanCongPA4 §6). Đọc trư
 - File PA#2/PA#3 ở gốc đã dời bằng `git mv` (không xóa): prototype `index.html`, `studio.html`, `booking.html`, `styles.css` → `docs/pa2/prototype/`; `checks/`, `screenshots/` → `docs/pa2/`; `FRONTEND.md`, `SELF_ASSESSMENT_REPORT.md` PA#3 và README cũ → `docs/pa3/`.
 - Gốc có `README.md` mới (PA#4) và khung `SELF_ASSESSMENT_REPORT.md` PA#4. `server/`, `client/src`, `mock/`, `docs/api/` **không đổi** — sau `git pull` không cần sửa gì trong phần việc của mình.
 - Muốn đọc hướng dẫn chạy mock/script hồi quy PA#3: `docs/pa3/README-goc-PA3.md`.
+
+## 10/12/2026 — Phúc (Mở khóa Ngày 2)
+
+- **Các hàm dùng chung TN §5.2 đã triển khai thật (giữ nguyên chữ ký, mở khóa Minh làm R7 và `bookings/view.js`):**
+  - `payments/service.assertNoPendingPayment(db, bookingId)`: tự động chuyển khoản quá hạn sang `Thất bại` rồi kiểm tra nếu còn khoản `Chờ thanh toán` chưa hết hạn thì ném `409` `"Khách đang thanh toán đến HH:MM."`.
+  - `payments/repo.listForBooking(db, bookingId, { viewer })`: trả `[{ id, kind, amount, status, expiresAt }]` (thêm `receivedLate`, `receivedAt` nếu `viewer.role === 'admin'`). Ngoài ra cung cấp `payments/repo.getPendingForBooking(db, bookingId)` (trả `{ paymentId, kind, amount, expiresAt, gatewayUrl } | null` để `view.js` dựng `pendingPayment`) và `payments/repo.listLateForBooking(db, bookingId)` (để `view.js` dựng `lateReceived`).
+  - `jobs/service.{createForBooking,syncSchedule,lockForBooking}`: tạo tối đa 3 việc `job-<num>-makeup|photo|edit` (`Chưa bắt đầu`), đồng bộ `staff_id` theo booking khi đổi lịch (không bao giờ xóa việc).
+  - `reminders/service.{createFor,rebuildFor,cancelFor,listForBooking}`: tính mốc `scheduledAt = studioInstant(day, earliest) - reminderHoursBefore`, tạo/cập nhật (đánh dấu `superseded = true` các dòng `Chờ gửi`, giữ dòng `Đã gửi`) và liệt kê nhắc lịch hiển thị cho booking.
+- **Lưu ý đang chờ Minh (nhắn qua kênh nhóm):**
+  1. `bookings/repo.setState(db, id, { status, paymentStatus })` cần đặt thêm `remaining_due = 0` khi `paymentStatus === 'Đã thanh toán đủ'`.
+  2. Thống nhất cách chuyển `conversations.status = 'Hoàn thành'` khi `POST /api/bookings/:id/receive` thành công.
+  3. Test R4 ca "lịch bị chiếm sau khi nhận cọc" (`R4-deposit-booking.test.js`) đang đợi Minh giao `scheduling.checkSlot` thật (điểm chờ W2).
+- **Host VNPay sandbox mới nhận qua email đăng ký:** `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` (đã cập nhật vào `server/.env` & `marking.env`; nhắc Tuấn cập nhật giá trị mẫu trong `.env.example` / `config.js` nếu cần).

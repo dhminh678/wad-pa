@@ -87,3 +87,22 @@ contract-first (tạo mới docs/api/07-payments.md, cập nhật đoạn jobs c
 Phạm vi file: docs/api/07-payments.md, đoạn jobs của docs/api/05-staff.md, server/test/helpers/vnpay.js, server/test/R8-payments.test.js, server/test/R4-deposit-booking.test.js, brief.md, AI-LOG.md.
 Thứ tự commit: docs(api) → test(R8) (đỏ) → test(R4) (đỏ). Không sửa file thuộc quyền Minh/Tuấn.
 ```
+
+---
+
+## Prompt 4 — Phúc — Ngày 2 PA#4 (10/12/2026)
+
+**Công cụ:** Antigravity (Google DeepMind).
+
+Yêu cầu nguyên văn:
+
+> triển khai luôn cho tôi ngày 2 của Phúc
+
+Phạm vi áp dụng theo `PhanCongPA4.md` §3.1, §4 (dòng N2 của Phúc) và Prompt khung ở mục 0:
+
+```text
+Nhiệm vụ: Ngày 2 của Phúc — triển khai payments/vnpay.js (HMAC-SHA512), payments/{repo,service,routes}.js (start deposit + confirm, R8/R3/S4)
+và bộ hàm dùng chung TN §5.2 trong jobs/{repo,service}.js và reminders/{repo,service}.js để mở khóa Minh và làm xanh R8, R4 (phần không lệ thuộc W2).
+Phạm vi file: server/src/payments/*, server/src/jobs/{repo,service}.js, server/src/reminders/{repo,service}.js, docs/pa4/CHANGELOG-NOI-BO.md, brief.md, AI-LOG.md.
+Ràng buộc: không sửa server/test/*, app.js, config.js hay file của Minh/Tuấn; không đọc process.env ngoài config.js; SQL tham số hóa $1, $2.
+```

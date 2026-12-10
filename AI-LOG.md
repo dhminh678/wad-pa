@@ -532,3 +532,19 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   - `npm ci --ignore-scripts` (104 packages, 0 vulnerabilities).
   - Trước khi thêm test mới: `npm test` trên `gradstudio_test` đạt **15/15 PASS**; `npm run seed` trên `gradstudio` thành công.
   - Sau khi thêm test `R8` và `R4`: `npm test` trên `gradstudio_test` chạy **26 test: 15 PASS (test nền), 11 FAIL (7 test R8/R3/S4 + 4 test R4 đều đỏ đúng lý do `404 !== 200/403`, không lỗi cú pháp/import)**.
+
+### 2026-12-10 — Ngày 2: VNPay HMAC-SHA512, thanh toán cọc/confirm (R8) & hàm dùng chung jobs/reminders (TN §5.2) — Phúc
+
+- **Tool:** Antigravity (Google DeepMind, model Gemini 4 Neon (High)); Node.js `v22.17.1`; PostgreSQL 17 (`gradstudio-pg17`).
+- **Request:** Prompt 4 trong `brief.md` — triển khai phần việc Ngày 2 của Phúc để làm xanh test R8 và giao các hàm dùng chung TN §5.2 cho Minh.
+- **Changed (theo thứ tự commit):**
+  - `e9eaabf` `feat(R8)`: tạo `server/src/payments/vnpay.js` (ký & xác minh `HMAC-SHA512` + `timingSafeEqual`, `vnp_TmnCode`, `vnp_ExpireDate` `+07:00`, `toGatewayAmount`); cập nhật `server/src/payments/{repo,service,routes}.js` cho `POST /api/bookings/:id/deposit/payment`, `POST /api/bookings/:id/payments/confirm`, `assertNoPendingPayment`, `listForBooking`, `getPendingForBooking`, `listLateForBooking` (lazy-expire quá hạn, `received_late`, idempotent `alreadyProcessed`, khóa giao dịch trả `409` ngoài `withTx` để không rollback `received_late` và `Đã nhận cọc, chờ đổi giờ`, chặn 2 tab song song qua unique index `payments_one_pending` / `23505`).
+  - `c7115a7` `feat(R4)`: tạo `server/src/jobs/repo.js` & `server/src/reminders/repo.js`; cập nhật `server/src/jobs/service.js` (`createForBooking`, `syncSchedule`, `lockForBooking`) và `server/src/reminders/service.js` (`createFor`, `rebuildFor`, `cancelFor`, `listForBooking`).
+- **Lỗi phát hiện trong lượt làm:**
+  - Trong bản nháp đầu của `server/src/payments/routes.js`, đã đọc `req.valid.params.id` thay vì `req.params.id` (trong khi middleware `checkIds('id')` ở `server/src/http/ids.js` kiểm `req.params` và không ghi vào `req.valid.params`). **Bắt bằng:** rà soát lại `server/src/http/ids.js` trước khi chạy test → sửa về `req.params.id` trước khi chạy `npm test`.
+- **Rejected:** `git diff -- server/test` hoàn toàn rỗng (không sửa bất kỳ test nào). Không sửa `server/src/app.js`, `config.js`, `bookings/`, `scheduling/`; giữ nguyên `runDueReminders()` stub để viết test đỏ `R9` trước vào Ngày 3.
+- **Checked:**
+  - `npm test` trên `gradstudio_test` (tuần tự): **25/26 PASS, 1/26 FAIL**:
+    - `APP`, `AUTH`, `S2`, `SEED`: **15/15 PASS** (xác nhận không đọc `process.env` ngoài `config.js`).
+    - `R8-payments.test.js` (`R3`, `R8`, `S4`): **7/7 PASS**.
+    - `R4-deposit-booking.test.js`: **3/4 PASS**; 1 test còn đỏ (`R4 deposit confirmed after slot was taken...`, `200 !== 409`) đúng như dự kiến ở điểm chờ **W2** do stub `scheduling/engine.js` của Minh đang trả `{ ok: true }`.
