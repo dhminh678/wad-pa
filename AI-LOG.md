@@ -456,3 +456,12 @@ Nhật ký này chỉ ghi các tác vụ AI thuộc PA#3. Chỉ ghi kết quả 
 - **Đã thay đổi:** Đối chiếu phần `What you hand in` và `How to submit` của rubric: AI-LOG giữ các mục PA#2 phía trên rồi thêm `## PA#3`; hồ sơ nộp cần một `SELF_ASSESSMENT_REPORT.md` gồm 9 tiêu chí, điểm nhóm tự chấm, minh chứng và phần ngắn về việc chưa hoàn thành. Cập nhật `docs/pa3/REPOSITORY_CLEANUP_REPORT.md`, index bằng chứng PA#3 và ghi chú trong self-assessment. Các báo cáo theo G hiện có được giữ làm minh chứng bổ sung.
 - **Không làm:** Không tạo báo cáo tổng hợp G1–G11 hoặc báo cáo riêng cho từng G; không tự quyết định điểm thay nhóm. Bản mẫu Classroom không có trong working tree, nên đối chiếu theo trường thông tin rubric nêu rõ.
 - **Đã xác minh:** Rubric không yêu cầu báo cáo kiểm thử riêng theo G; AI-LOG hiện giữ lịch sử PA#2 phía trên và các mục PA#3 bên dưới.
+
+### 2026-12-10 — Cài môi trường và hướng dẫn chạy PA#3
+
+- **Công cụ:** Codex desktop; Node.js 24.15.0; npm 11.12.1; Vite 8.3.8.
+- **Yêu cầu:** Đọc hồ sơ PA#3, cài môi trường cần thiết và hướng dẫn nhóm chạy ứng dụng; yêu cầu nguyên văn được lưu ở Prompt 20 trong `brief.md`.
+- **Đã thay đổi:** Cài dependency trong `client/` bằng `npm ci` theo lockfile; tạo `client/dist/` bằng build. Ghi nhận không có sửa đổi package, source, contract, mock hay seed; cập nhật `brief.md` và `AI-LOG.md` để lưu yêu cầu và kết quả task này.
+- **Đã kiểm chứng:** `npm ls --depth=0` thành công; `npm run build` thành công; chạy `node tools/contract-check.mjs` trên mock `normal` vừa khởi động đạt **57/57 ví dụ, 24 endpoint, 0 FAIL**.
+- **Ghi chú lần chạy:** Lần gọi checker từ một phiên lệnh tách biệt không kết nối được tới mock trong môi trường thực thi; chạy lại checker cùng phiên vừa khởi động mock đã PASS. Lần `npm ci` đầu bị npm thoát lỗi nội bộ khi môi trường chưa cho phép truy cập registry; lần chạy lại có quyền tải package hoàn tất với 30 gói.
+- **Cách chạy:** Hai terminal PowerShell: tại repo chạy `node mock/server.mjs`; terminal khác vào `client/`, chạy `npm ci` lần đầu rồi `npm run dev`, mở URL Vite in ra. Chi tiết các mode, demo accounts, build/preview và checker đã có trong `README.md` và `FRONTEND.md`.

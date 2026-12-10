@@ -219,3 +219,21 @@ Yêu cầu nguyên văn:
 > Sau cleanup, chạy `git status`, `git diff --check`, `npm run lint`, `npm run build`, `node --check mock/server.mjs`, `node tools/contract-check.mjs`; kiểm tra route, assets, mock, test scripts, evidence và import. Không làm yếu test để đạt PASS.
 >
 > Tạo `docs/pa3/REPOSITORY_CLEANUP_REPORT.md` với danh sách file giữ/cập nhật/xóa, lý do giữ prototype PA#2, kiểm tra sau cleanup và mục chưa xác định. Bắt đầu bằng audit/phân loại rồi mới cleanup an toàn.
+
+---
+
+## Prompt 20 — Cài môi trường và hướng dẫn chạy PA#3 (10/12/2026)
+
+Yêu cầu nguyên văn:
+
+> Đọc pj dùm tôi. Hiện tại nhóm tui đã xong giai đoạn pa3.
+>
+> Project milestone, teams of up to 3 (your PA#1 team), 7% of the course, 100 points. The rubric is attached — read it before you start; for PA#3 it is the brief.
+>
+> Build the whole main flow of GradStudio as a React app made with Vite, in client/: from the customer's first question to the photos delivered, all eleven steps G1–G11, for all four roles. Every piece of data comes from an API that is written down first: your team writes the endpoint contract in docs/api/, builds mock/server.mjs (Node's built-in modules only, four modes: normal, slow, error, empty) that answers exactly as the contract says, and only then has the assistant connect the screens to it. In PA#4 your Express server takes the mock's place without the front end changing. The flow and the Fix these list are in the GradStudio final project brief, attached.
+>
+> contract-check.mjs and its README are attached: it is the tool we run for criterion 5. Run it yourself on a freshly started mock before you hand in.
+>
+> Use your assistant. You are scored on what the app does in a browser, what the contract says, what you told the assistant, and how you checked what it wrote.
+>
+> Cài đặt dùm tui các môi trường và hướng dẫn tui chạy.
