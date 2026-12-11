@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useAuth } from '../../auth/useAuth.js'
+import useWorkspaceRequest from '../workspace/useWorkspaceRequest.js'
 import { EmptyState } from '../AsyncStates.jsx'
 import Field from '../workspace/Field.jsx'
 import { FormMessages, ResourceStatus, StatusBadge } from '../workspace/Feedback.jsx'
@@ -13,7 +13,7 @@ const TIME_RANGE_MESSAGE = 'Nhập khung giờ dạng HH:MM–HH:MM, giờ kết
 const validateSchedule = (values) => {
   const errors = {}
   if (!values.date) errors.date = 'Chọn ngày.'
-  if (!isTimeRange(values.makeup)) errors.makeup = TIME_RANGE_MESSAGE
+  if (values.makeup && !isTimeRange(values.makeup)) errors.makeup = TIME_RANGE_MESSAGE
   if (!isTimeRange(values.shoot)) errors.shoot = TIME_RANGE_MESSAGE
   if (!values.room.trim()) errors.room = 'Nhập phòng.'
   return errors
@@ -26,7 +26,7 @@ const validateLink = ({ finalFileLink }) => (
 )
 
 function useBookingPatch(booking, onSaved) {
-  const { request } = useAuth()
+  const request = useWorkspaceRequest()
   return async (body) => {
     const saved = await request(`/api/bookings/${booking.id}`, { method: 'PATCH', body })
     onSaved(saved)
@@ -43,7 +43,7 @@ function ScheduleForm({ booking, onSaved }) {
     onSubmit: async (values) => {
       const next = {
         date: values.date,
-        makeup: normalizeTimeRange(values.makeup),
+        makeup: values.makeup ? normalizeTimeRange(values.makeup) : null,
         shoot: normalizeTimeRange(values.shoot),
         room: values.room.trim(),
       }
@@ -109,7 +109,7 @@ function BookingCard({ booking, onSaved }) {
   const [cancelling, setCancelling] = useState(false)
   const [cancelError, setCancelError] = useState('')
   const closed = booking.cancelled || booking.status === 'Hoàn thành'
-  const canSaveFinalLink = !booking.cancelled && booking.paymentStatus === 'Đã thanh toán đủ' && booking.remaining === 0
+  const canSaveFinalLink = !closed && !booking.finalLinkBlockedReason
 
   async function cancelBooking() {
     setCancelling(true)
@@ -149,17 +149,23 @@ function BookingCard({ booking, onSaved }) {
 
       {canSaveFinalLink && <FinalLinkForm booking={booking} onSaved={onSaved} />}
       {!booking.cancelled && !canSaveFinalLink && (
-        <p className="gs-help">Có thể thêm link ảnh hoàn thiện sau khi khách thanh toán đủ.</p>
+        <p className="gs-help">{booking.finalLinkBlockedReason || 'Có thể thêm link khi đã thanh toán đủ và chỉnh ảnh hoàn thành.'}</p>
       )}
 
+      {booking.slotNotice && <p role="status" className="note note--conflict">{booking.slotNotice}</p>}
+      {(booking.rescheduleBlockedReason || booking.cancelBlockedReason) && <p className="gs-help">{booking.rescheduleBlockedReason || booking.cancelBlockedReason}</p>}
+      <section aria-label={`Thanh toán ${booking.id}`}><h4>Lịch sử thanh toán</h4>
+        {booking.payments?.length ? <ul>{booking.payments.map(payment => <li key={payment.id}>{payment.kind === 'deposit' ? 'Cọc' : 'Còn lại'}: {formatCurrency(payment.amount)} — {payment.status}</li>)}</ul> : <p className="gs-help">Chưa có giao dịch.</p>}
+        {(booking.lateReceived ?? []).map(payment => <p key={payment.paymentId} className="note note--conflict">Đã nhận sau hạn: {formatCurrency(payment.amount)} — hoàn tiền ngoài hệ thống ({payment.receivedAt}).</p>)}
+      </section>
       {closed ? (
         <p className="gs-help">Booking đã hoàn thành hoặc đã hủy nên không thể đổi hay hủy lịch.</p>
       ) : (
         <div className="ops-actions">
-          <button className="gs-btn gs-btn--secondary" type="button" aria-expanded={mode === 'change'} onClick={() => setMode(mode === 'change' ? '' : 'change')}>
+          <button className="gs-btn gs-btn--secondary" type="button" disabled={Boolean(booking.rescheduleBlockedReason)} aria-expanded={mode === 'change'} onClick={() => setMode(mode === 'change' ? '' : 'change')}>
             {mode === 'change' ? 'Đóng biểu mẫu đổi lịch' : 'Đổi lịch'}
           </button>
-          <button className="gs-btn gs-btn--ghost" type="button" aria-expanded={mode === 'cancel'} onClick={() => setMode(mode === 'cancel' ? '' : 'cancel')}>
+          <button className="gs-btn gs-btn--ghost" type="button" disabled={Boolean(booking.cancelBlockedReason)} aria-expanded={mode === 'cancel'} onClick={() => setMode(mode === 'cancel' ? '' : 'cancel')}>
             Hủy lịch
           </button>
         </div>
@@ -169,10 +175,10 @@ function BookingCard({ booking, onSaved }) {
       {!closed && mode === 'cancel' && (
         <div className="note note--conflict gs-stack">
           <strong>Hủy lịch {booking.id}?</strong>
-          <span>Lịch nhắc và công việc đã phân công của booking này sẽ bị gỡ. Thao tác không thể hoàn tác.</span>
+          <span>Lịch bận sẽ được nhả, nhắc chưa gửi ngừng gửi; công việc vẫn được giữ và khóa. Thao tác không thể hoàn tác.</span>
           {cancelError && <p className="gs-error-text" role="alert">{cancelError}</p>}
           <div className="ops-actions">
-            <button className="gs-btn gs-btn--danger" type="button" onClick={cancelBooking} disabled={cancelling}>
+            <button className="gs-btn gs-btn--danger" type="button" onClick={cancelBooking} disabled={cancelling || Boolean(booking.cancelBlockedReason)}>
               {cancelling ? 'Đang hủy…' : 'Xác nhận hủy lịch'}
             </button>
             <button className="gs-btn gs-btn--secondary" type="button" onClick={() => setMode('')}>Giữ lịch</button>

@@ -1,144 +1,75 @@
 import { useState } from 'react'
-import { useAuth } from '../../auth/useAuth.js'
+import useWorkspaceRequest from '../workspace/useWorkspaceRequest.js'
 import Field from '../workspace/Field.jsx'
 import { FormMessages } from '../workspace/Feedback.jsx'
-import { isTimeRange, normalizeTimeRange, splitNames } from '../workspace/format.js'
+import { isTimeRange, normalizeTimeRange } from '../workspace/format.js'
 import useSubmitForm from '../workspace/useSubmitForm.js'
 
-const TIME_RANGE_MESSAGE = 'Nhập khung giờ dạng HH:MM–HH:MM, giờ kết thúc sau giờ bắt đầu.'
-
-const validateCheck = (values) => {
-  const errors = {}
-  if (!values.date) errors.date = 'Chọn ngày.'
-  if (!isTimeRange(values.time)) errors.time = TIME_RANGE_MESSAGE
-  if (!values.room.trim()) errors.room = 'Chọn phòng.'
-  if (!splitNames(values.staff).length) errors.staff = 'Chọn ít nhất một nhân sự.'
-  return errors
-}
-
-function describeSlot(slot) {
-  return `Make-up ${slot.makeup} với ${slot.makeupArtist} · Chụp ${slot.shoot} với ${slot.photographer} · ${slot.room}`
-}
-
-/** G5 — clash check, written reason, free time slots and the proposal sent to the chat. */
-export default function SchedulePanel({ conversation, onProposal }) {
-  const { request } = useAuth()
+export default function SchedulePanel({ conversation, onProposal, packages = [] }) {
+  const request = useWorkspaceRequest()
   const [result, setResult] = useState(null)
-
-  const proposalForm = useSubmitForm({
-    initialValues: { makeup: '', shoot: '', room: conversation.proposal?.room ?? '' },
-    validate: (values) => {
+  const [checking, setChecking] = useState(false)
+  const [checkError, setCheckError] = useState('')
+  const blocked = Boolean(conversation.bookingId || conversation.status === 'Hoàn thành')
+  const form = useSubmitForm({
+    initialValues: { date: conversation.proposal?.date || conversation.date || conversation.request?.preferredDate || '',
+      makeup: conversation.proposal?.makeup || '', shoot: conversation.proposal?.shoot || '', room: conversation.proposal?.room || '',
+      makeupArtist: conversation.proposal?.makeupArtist || '', photographer: conversation.proposal?.photographer || '', packageId: conversation.request?.packageId || '' },
+    validate: values => {
       const errors = {}
-      if (!isTimeRange(values.makeup)) errors.makeup = TIME_RANGE_MESSAGE
-      if (!isTimeRange(values.shoot)) errors.shoot = TIME_RANGE_MESSAGE
-      if (!values.room.trim()) errors.room = 'Nhập phòng.'
+      if (!values.date) errors.date = 'Chọn ngày.'
+      if (values.makeup && !isTimeRange(values.makeup)) errors.makeup = 'Nhập HH:MM–HH:MM hợp lệ.'
+      if (!isTimeRange(values.shoot)) errors.shoot = 'Nhập HH:MM–HH:MM hợp lệ.'
+      if (!values.room.trim()) errors.room = 'Chọn phòng.'
+      if (!values.photographer.trim()) errors.photographer = 'Nhập tên thợ chụp.'
+      if (values.makeup && !values.makeupArtist.trim()) errors.makeupArtist = 'Nhập tên thợ makeup.'
       return errors
     },
-    onSubmit: async (values) => {
-      const proposal = await request(`/api/conversations/${conversation.id}/proposal`, {
-        method: 'POST',
-        body: {
-          makeup: normalizeTimeRange(values.makeup),
-          shoot: normalizeTimeRange(values.shoot),
-          room: values.room.trim(),
-        },
-      })
+    onSubmit: async values => {
+      if (blocked) return { formError: 'Hội thoại đã có booking hoặc đã hoàn thành.' }
+      const proposal = await request(`/api/conversations/${conversation.id}/proposal`, { method: 'POST', body: bodyFor(values) })
       onProposal(conversation.id, proposal)
-      return { notice: 'Đã gửi đề xuất vào hội thoại. Chờ khách đồng ý hoặc từ chối.' }
+      return { notice: 'Đã gửi đề xuất mới. Đề xuất cũ hết hiệu lực; chờ khách đồng ý lại.' }
     },
   })
-
-  const checkForm = useSubmitForm({
-    initialValues: {
-      date: conversation.date ?? '',
-      time: '',
-      room: conversation.proposal?.room ?? '',
-      staff: '',
-    },
-    validate: validateCheck,
-    onSubmit: async (values) => {
-      setResult(null)
-      const time = normalizeTimeRange(values.time)
-      const answer = await request('/api/clash-check', {
-        method: 'POST',
-        body: { date: values.date, time, room: values.room.trim(), staff: splitNames(values.staff) },
-      })
-      setResult({ ...answer, time })
-    },
-  })
-
-  // A result only describes the values that were sent.
-  const editCheck = {
-    ...checkForm,
-    setValue: (name, value) => {
-      setResult(null)
-      checkForm.setValue(name, value)
-    },
+  function bodyFor(values) {
+    return { date: values.date, makeup: values.makeup ? normalizeTimeRange(values.makeup) : null,
+      shoot: normalizeTimeRange(values.shoot), room: values.room.trim(),
+      ...(values.makeup ? { makeupArtist: values.makeupArtist.trim() } : {}), photographer: values.photographer.trim(),
+      ...(values.packageId ? { packageId: values.packageId } : {}) }
   }
-
-  function fillProposal(slot) {
-    proposalForm.setValue('makeup', slot.makeup)
-    proposalForm.setValue('shoot', slot.shoot)
-    proposalForm.setValue('room', slot.room)
-    document.getElementById('proposal-makeup')?.focus()
+  async function check() {
+    setChecking(true); setCheckError(''); setResult(null)
+    try { setResult(await request('/api/clash-check', { method: 'POST', body: bodyFor(form.values) })) }
+    catch (error) { setCheckError(error.message) }
+    finally { setChecking(false) }
   }
-
+  const editable = { ...form, setValue: (name, value) => { setResult(null); form.setValue(name, value) } }
   return (
-    <>
-      <form className="gs-card gs-stack" onSubmit={checkForm.handleSubmit} noValidate aria-labelledby="check-title">
-        <h3 id="check-title">Kiểm tra xung đột</h3>
-        <div className="form-grid">
-          <Field id="check-date" name="date" label="Ngày chụp" form={editCheck} type="date" />
-          <Field id="check-time" name="time" label="Khung giờ cần kiểm tra" form={editCheck} type="text" help="Ví dụ: 10:00–11:00." />
-          <Field id="check-room" name="room" label="Phòng" form={editCheck} type="text" full />
-          <Field id="check-staff" name="staff" label="Nhân sự" form={editCheck} type="text" help="Cách nhau bằng dấu phẩy." full />
-        </div>
-        <FormMessages form={checkForm} />
-        <button className="gs-btn gs-btn--secondary ops-action" type="submit" disabled={checkForm.submitting}>
-          {checkForm.submitting ? 'Đang kiểm tra…' : 'Kiểm tra lịch'}
-        </button>
-        <div aria-live="polite" className="gs-stack">
-          {result && (
-            <>
-              <div className={result.hasClash ? 'note note--conflict' : 'note'}>
-                <strong>
-                  <span aria-hidden="true">{result.hasClash ? '⚠ ' : '✓ '}</span>
-                  {result.hasClash ? `Có xung đột lúc ${result.time}` : `Không có xung đột lúc ${result.time}`}
-                </strong>
-                {result.reason}
-              </div>
-              {result.suggestions?.length > 0 && (
-                <>
-                  <h4>Khung giờ đề xuất thay thế</h4>
-                  <ul className="res-list gs-list-reset">
-                    {result.suggestions.map((slot) => (
-                      <li className="res res--plan" key={`${slot.makeup}-${slot.shoot}-${slot.room}`}>
-                        <p>{describeSlot(slot)}</p>
-                        <button className="gs-btn gs-btn--secondary ops-action" type="button" onClick={() => fillProposal(slot)}>
-                          Dùng khung giờ này
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </>
-          )}
-        </div>
-      </form>
-
-      <form className="gs-card gs-stack" onSubmit={proposalForm.handleSubmit} noValidate aria-labelledby="proposal-title">
-        <h3 id="proposal-title">Đề xuất giờ cho khách</h3>
-        <div className="form-grid">
-          <Field id="proposal-makeup" name="makeup" label="Giờ make-up" form={proposalForm} type="text" help="Ví dụ định dạng: 10:00–11:00." />
-          <Field id="proposal-shoot" name="shoot" label="Giờ chụp" form={proposalForm} type="text" help="Cùng định dạng với giờ make-up." />
-          <Field id="proposal-room" name="room" label="Phòng chụp" form={proposalForm} type="text" full />
-        </div>
-        <FormMessages form={proposalForm} />
-        <button className="gs-btn gs-btn--primary ops-action" type="submit" disabled={proposalForm.submitting}>
-          {proposalForm.submitting ? 'Đang gửi…' : 'Gửi đề xuất cho khách'}
-        </button>
-      </form>
-    </>
+    <form className="gs-card gs-stack" onSubmit={form.handleSubmit} noValidate aria-labelledby="proposal-title">
+      <h3 id="proposal-title">Kiểm tra lịch và đề xuất giờ cho khách</h3>
+      <div className="form-grid">
+        <Field id="proposal-date" name="date" label="Ngày chụp" form={editable} type="date" />
+        <Field id="proposal-packageId" name="packageId" label="Gói tư vấn" form={editable} as="select"><option value="">Chọn gói nếu đã thống nhất</option>{packages.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</Field>
+        <Field id="proposal-makeup" name="makeup" label="Giờ make-up" form={editable} help="Bỏ trống nếu không makeup; ví dụ 13:00–14:00." />
+        <Field id="proposal-makeupArtist" name="makeupArtist" label="Thợ makeup" form={editable} />
+        <Field id="proposal-shoot" name="shoot" label="Giờ chụp" form={editable} help="Ví dụ 14:00–16:00." />
+        <Field id="proposal-photographer" name="photographer" label="Thợ chụp" form={editable} />
+        <Field id="proposal-room" name="room" label="Phòng" form={editable} full />
+      </div>
+      <div className="ops-actions"><button className="gs-btn gs-btn--secondary ops-action" type="button" onClick={check} disabled={checking}>{checking ? 'Đang kiểm tra…' : 'Kiểm tra lịch'}</button>
+        <button className="gs-btn gs-btn--primary ops-action" type="submit" disabled={blocked || form.submitting}>{form.submitting ? 'Đang gửi…' : 'Gửi đề xuất cho khách'}</button></div>
+      {blocked && <p className="gs-help">Hội thoại đã có booking hoặc đã hoàn thành. Đổi lịch tại phần quản lý booking.</p>}
+      {checkError && <p role="alert" className="login-form-error">{checkError}</p>}
+      <FormMessages form={form} />
+      <div aria-live="polite">{result && <div className={result.hasClash ? 'note note--conflict' : 'note'}><strong>{result.hasClash ? 'Có xung đột: ' : 'Lịch trống: '}</strong>{result.reason}</div>}</div>
+      {Boolean(result?.suggestions?.length) && <ul className="res-list gs-list-reset">{result.suggestions.map(slot => <li className="res res--plan" key={`${slot.makeup}-${slot.shoot}-${slot.room}`}>
+        <p>{slot.makeup ? `Make-up ${slot.makeup} với ${slot.makeupArtist} · ` : ''}Chụp {slot.shoot} với {slot.photographer} · {slot.room}</p>
+        <button type="button" className="gs-btn gs-btn--secondary" onClick={() => {
+          for (const key of ['makeup', 'shoot', 'room', 'makeupArtist', 'photographer']) form.setValue(key, slot[key] ?? '')
+          setResult(null); document.getElementById('proposal-shoot')?.focus()
+        }}>Dùng khung giờ này</button>
+      </li>)}</ul>}
+    </form>
   )
 }

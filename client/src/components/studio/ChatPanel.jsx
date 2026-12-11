@@ -1,4 +1,4 @@
-import { useAuth } from '../../auth/useAuth.js'
+import useWorkspaceRequest from '../workspace/useWorkspaceRequest.js'
 import Field from '../workspace/Field.jsx'
 import { FormMessages, StatusBadge } from '../workspace/Feedback.jsx'
 import useSubmitForm from '../workspace/useSubmitForm.js'
@@ -7,6 +7,7 @@ const PROPOSAL_STATES = Object.freeze({
   pending: 'Đang chờ khách trả lời',
   agreed: 'Khách đã đồng ý',
   declined: 'Khách đã từ chối',
+  superseded: 'Đã được thay bằng đề xuất mới',
 })
 
 const MESSAGE_LIMIT = 2000
@@ -19,7 +20,7 @@ const validate = ({ text }) => {
 
 /** G4 — messages of the open conversation and the Admin reply. */
 export default function ChatPanel({ conversation, onMessage }) {
-  const { request } = useAuth()
+  const request = useWorkspaceRequest()
   const { proposal } = conversation
 
   const form = useSubmitForm({
@@ -58,9 +59,10 @@ export default function ChatPanel({ conversation, onMessage }) {
       {proposal && (
         <div className="note">
           <strong>Đề xuất giờ: {PROPOSAL_STATES[proposal.status] || proposal.status}</strong>
-          Make-up {proposal.makeup} · Chụp {proposal.shoot} · {proposal.room}
+          {proposal.makeup ? `Make-up ${proposal.makeup} · ` : ''}Chụp {proposal.shoot} · {proposal.room}
         </div>
       )}
+      {(conversation.proposals ?? []).filter(item => item.status === 'superseded').map(item => <p className="gs-help" key={item.proposalId}>Đề xuất {item.proposalId} ({item.shoot}) đã được thay bằng đề xuất mới.</p>)}
       <form className="composer" onSubmit={form.handleSubmit} noValidate>
         <Field id="admin-reply" name="text" label="Trả lời khách" form={form} as="textarea" rows={3} />
         <FormMessages form={form} />

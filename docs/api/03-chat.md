@@ -1,191 +1,73 @@
-# Chat and Clash Check
+# Hội thoại và kiểm tra lịch — PA#4
 
-## List conversations
+## Contract
 
-**GET** `/api/conversations`
+`GET /api/conversations` — customer chỉ thấy hội thoại của mình; admin thấy tất cả. `?status=` chấp nhận `Chưa trả lời`, `Đang tư vấn`, `Đã chốt lịch`, `Hoàn thành`; giá trị/trường query khác → `400`. Sắp theo tin nhắn/cập nhật mới nhất, tie-break bằng id. Mỗi item có `id,customerId,customerName,status,date,request,messages,proposal,proposals,canCreateBooking,createBookingBlockedReason,bookingId`. `proposal` là đề xuất mới nhất hoặc null; `proposals` giữ cả lịch sử `superseded`. Proposal có `proposalId,status,date,makeup,shoot,room,makeupArtist,photographer`; makeup không có trả `""`/artist null.
 
-Allowed roles: `customer`, `admin`.
+`POST /api/conversations/:id/messages` — customer/admin; body `{text}` trim, 1–2000 ký tự. Trả `200 {id,conversationId,text,sender}`. Admin gửi lần đầu → `Đang tư vấn`; không hạ trạng thái đã chốt/hoàn thành. Khách gửi vào hội thoại hoàn thành sẽ mở mới. Chỉ customer dùng `:id=current`: ưu tiên hội thoại chưa có booking và chưa hoàn thành, rồi chat nối vào hội thoại chưa hoàn thành có tin mới nhất; không có thì tạo mới. ID cụ thể của người khác → `403`, không tồn tại → `404`.
+
+`POST /api/conversations/:id/request` — customer; body `{shootType,preferredDate,preferredTime,extras?,packageId?,headcount?}`. Ngày thật YYYY-MM-DD, giờ HH:MM, extras chỉ `Makeup`/`Thuê trang phục`, không trùng. Package id phải tồn tại; gói theo người yêu cầu headcount nguyên 1–60. Có thể bỏ packageId cho client cũ; lúc đó Admin phải chọn gói/thời lượng trước tạo booking. Giờ mong muốn không bị giới hạn bởi giờ mở cửa. Nếu đã có proposal, kiểm tài nguyên đã tư vấn; hội thoại mới lấy nhân sự có kỹ năng theo thứ tự tên/id. Trùng người → `409` và không lưu. Hợp lệ → `201 {requestId,conversationId,...request,status}`, lưu request và thêm tin tóm tắt. Khách gửi yêu cầu mới vào hội thoại đã có booking/hoàn thành → mở mới. `current` ưu tiên hội thoại chưa có booking. Khác ngày/giờ/gói hoặc thêm Makeup sẽ supersede proposal hiện hành, về `Đang tư vấn`, khóa tạo booking với lý do `Khách đã gửi yêu cầu đổi giờ`. Chỉ thêm trang phục giữ đề xuất đã đồng ý.
+
+`POST /api/conversations/:id/proposal` — admin; body `{date?,makeup?,shoot,room,makeupArtist?,photographer?,packageId?}`. Date mặc định ngày request/hội thoại; tên nhân sự mặc định từ proposal hiện tại, nếu chưa có thì chọn nhân sự có kỹ năng theo thứ tự tên/id. Khoảng giờ dùng en dash; makeup có thì phải kết thúc trước hoặc đúng giờ chụp. Khi đã xác định gói, độ dài chụp và nhu cầu makeup phải đúng gói/request. Kiểm nhân sự/phòng và giờ mở cửa trước lưu. Đã có booking → `409`; supersede proposal cũ, tạo ID mới (`proposal-linh-2`, `-3`…), trạng thái `pending`, hội thoại `Đang tư vấn`. Trả `200` proposal mới; không sửa/xóa lịch sử.
+
+`POST /api/conversations/:id/agree` — chủ hội thoại; body `{proposalId,decision:'agree'|'decline'}`. Chỉ proposal mới nhất đang pending và hội thoại chưa có booking; proposal cũ/đã trả lời → `409`, id không tồn tại/không thuộc hội thoại → `404`. Agree → `Đã chốt lịch`, proposal agreed; decline → `Đang tư vấn`, proposal declined. Trả `{status,decision,proposalId,proposalStatus}`.
+
+`POST /api/clash-check` — admin. Body cũ `{date,time,room,staff,packageId?}`: time là HH:MM hoặc HH:MM–HH:MM, staff là mảng tên duy nhất. Point kiểm một phút tại thời điểm xin; range kiểm cả khoảng cho mọi người/phòng. Hoặc body chi tiết `{date,makeup?,shoot,room,makeupArtist?,photographer,packageId?}` dùng các khoảng riêng. Không trộn hai dạng. PackageId tùy chọn chỉ định độ dài chụp cho gợi ý (mặc định 2 giờ). Tài nguyên không tồn tại/sai kỹ năng → `400`. Chỉ booking `Đã đặt lịch`/`Hoàn thành` chặn; phòng chỉ trong giờ chụp, chỉnh ảnh không chặn, khoảng nửa mở; booking không makeup không kiểm makeup. `200 {hasClash,reason,suggestions}`; ngoài giờ mở cửa là hasClash true. Lý do gọi tên tài nguyên và khoảng bận. Gợi ý giữ đúng người/phòng, ứng viên đầu là cuối khoảng chặn +60 phút làm tròn lên giờ chẵn, tối đa 3 phương án trống đúng giờ mở cửa; makeup 1 giờ rồi chụp đúng thời lượng gói. `checkSlot` dùng bởi payments chỉ kiểm tài nguyên, không áp giờ mở cửa mới vào booking cũ.
+
+Mọi body strict, query của POST phải rỗng. Thứ tự lỗi TN §1.4: token → role → định dạng id → tồn tại → ownership → body/query → nghiệp vụ. Ghi trong transaction; khóa theo khách khi định tuyến `current`, khóa hội thoại khi gửi/agree/propose để không có hai proposal hiệu lực.
+
+## Examples (seed mới, độc lập)
+
+```http
+POST /api/auth/login
+Content-Type: application/json
+
+{"email":"thao@gradstudio.test","password":"thao-demo"}
+```
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"token":…,...}
+```
 
 ```http
 GET /api/conversations
 Authorization: Bearer {{token:thao}}
 ```
-
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"items":[{"id":"conv-linh","customerId":"u-linh","customerName":"Nguyễn Thùy Linh","status":"Đang tư vấn","date":"2026-10-24","messages":[{"id":"msg-1","text":"Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?","sender":"customer"}],"proposal":{"proposalId":"proposal-linh","status":"pending","makeup":"13:00–14:00","shoot":"14:00–16:00","room":"Phòng B"}}]}
+{"items":[{"id":…,"canCreateBooking":false,"createBookingBlockedReason":…,...}],...}
 ```
 
-- `401` missing or invalid token.
-- `403` role is not allowed.
+```http
+POST /api/clash-check
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
 
-Each item includes `customerId`; the Admin sends it back as `customerId` in `POST /api/bookings`.
+{"date":"2026-10-24","time":"09:00","room":"Phòng B","staff":["Mai","Tuấn"]}
+```
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
 
-## Send message
-
-**POST** `/api/conversations/:id/messages`
-
-Allowed roles: `customer`, `admin`.
-
-| Field | Type | Required | Limit |
-|---|---|---:|---|
-| text | string | yes | 1–2000 characters |
+{"hasClash":true,"reason":…,"suggestions":[{"makeup":"13:00–14:00","makeupArtist":"Mai","shoot":"14:00–16:00","photographer":"Tuấn","room":"Phòng B"},...]}
+```
 
 ```http
 POST /api/conversations/conv-linh/messages
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"text":"Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?"}
+{"text":"Mình muốn chốt lịch chiều 24/10."}
 ```
-
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"id":"msg-2","conversationId":"conv-linh","text":"Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?","sender":"customer"}
-```
-
-- `400` text is required or too long.
-- `404` conversation not found.
-
-## Send booking request
-
-**POST** `/api/conversations/:id/request`
-
-```http
-POST /api/conversations/conv-linh/request
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"shootType":"Tốt nghiệp cá nhân","preferredDate":"2026-10-24","preferredTime":"09:00","extras":["Makeup"]}
-```
-
-```http
-HTTP/1.1 409 Conflict
-Content-Type: application/json
-
-{"error":{"code":"CONFLICT","message":"Mai bận 08:00–12:00 nên khung giờ 09:00 không khả dụng.","fields":{"preferredTime":"Mai bận 08:00–12:00 nên không thể nhận make-up lúc 09:00."}}}
-```
-
-- `400` a field is missing or invalid.
-- `409` the preferred time is unavailable.
-
-## Check clash
-
-**POST** `/api/clash-check`
-
-Allowed role: `admin`.
-
-Required request fields: `date` (`YYYY-MM-DD`), `time` (`HH:MM–HH:MM` for a range or `HH:MM` for a point), `room`, and a non-empty `staff` array. Ranges include their start and exclude their end. Only paid, uncancelled bookings hold a slot. Staff unavailability is also checked.
-
-```http
-POST /api/clash-check
-Authorization: Bearer {{token:thao}}
-Content-Type: application/json
-
-{"date":"2026-10-24","time":"09:00","room":"Phòng B","staff":["Mai","Tuấn"]}
-```
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{"hasClash":true,"reason":"Mai bận 08:00–12:00 nên không thể nhận make-up lúc 09:00.","suggestions":[{"makeup":"13:00–14:00","makeupArtist":"Mai","shoot":"14:00–16:00","photographer":"Tuấn","room":"Phòng B"}]}
-```
-
-- `400` date, time or resources are missing.
-- `401` missing or invalid token.
-- `403` caller is not an Admin.
-- When no suggested slot is available, `suggestions` is empty.
-
-```http
-POST /api/clash-check
-Authorization: Bearer {{token:thao}}
-Content-Type: application/json
-
-{"date":"2026-10-24","time":"09:00"}
-```
-
-```http
-HTTP/1.1 400 Bad Request
-Content-Type: application/json
-
-{"error":{"code":"VALIDATION_ERROR","message":"Thiếu dữ liệu kiểm tra.","fields":{"room":"Chọn phòng.","staff":"Chọn ít nhất một nhân sự."}}}
-```
-
-```http
-POST /api/clash-check
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"date":"2026-10-24","time":"09:00","room":"Phòng B","staff":["Mai","Tuấn"]}
-```
-
-```http
-HTTP/1.1 403 Forbidden
-Content-Type: application/json
-
-{"error":{"code":"FORBIDDEN","message":"Không có quyền truy cập."}}
-```
-
-```http
-POST /api/clash-check
-Authorization: Bearer {{token:mai}}
-Content-Type: application/json
-
-{"date":"2026-10-24","time":"09:00","room":"Phòng B","staff":["Mai","Tuấn"]}
-```
-
-```http
-HTTP/1.1 403 Forbidden
-Content-Type: application/json
-
-{"error":{"code":"FORBIDDEN","message":"Không có quyền truy cập."}}
-```
-
-## Propose time
-
-**POST** `/api/conversations/:id/proposal`
-
-```http
-POST /api/conversations/conv-linh/proposal
-Authorization: Bearer {{token:thao}}
-Content-Type: application/json
-
-{"makeup":"13:00–14:00","shoot":"14:00–16:00","room":"Phòng B"}
-```
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{"proposalId":"proposal-linh","status":"pending","makeup":"13:00–14:00","shoot":"14:00–16:00","room":"Phòng B"}
-```
-
-- `400` invalid time range or room.
-- `404` conversation not found.
-- `409` staff or room conflicts with an existing schedule.
-
-## Agree to proposal
-
-**POST** `/api/conversations/:id/agree`
-
-```http
-POST /api/conversations/conv-linh/agree
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"proposalId":"proposal-linh","decision":"decline"}
-```
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{"status":"Đang tư vấn","decision":"decline","proposalId":"proposal-linh","proposalStatus":"declined"}
+{"id":"msg-2","conversationId":"conv-linh","text":"Mình muốn chốt lịch chiều 24/10.","sender":"customer"}
 ```
 
 ```http
@@ -193,14 +75,13 @@ POST /api/conversations/conv-linh/proposal
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{"makeup":"13:00–14:00","shoot":"14:00–16:00","room":"Phòng B"}
+{"date":"2026-10-24","makeup":"13:00–14:00","shoot":"14:00–16:00","room":"Phòng B","makeupArtist":"Mai","photographer":"Tuấn"}
 ```
-
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"proposalId":"proposal-linh","status":"pending","makeup":"13:00–14:00","shoot":"14:00–16:00","room":"Phòng B"}
+{"proposalId":"proposal-linh-2","status":"pending","makeup":"13:00–14:00","shoot":"14:00–16:00","room":"Phòng B",...}
 ```
 
 ```http
@@ -210,25 +91,41 @@ Content-Type: application/json
 
 {"proposalId":"proposal-linh","decision":"agree"}
 ```
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
 
+{"error":{"code":"CONFLICT","message":…}}
+```
+
+```http
+POST /api/conversations/conv-linh/agree
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"proposalId":"proposal-linh-2","decision":"agree"}
+```
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"status":"Đã chốt lịch","decision":"agree","proposalId":"proposal-linh","proposalStatus":"agreed"}
+{"status":"Đã chốt lịch","decision":"agree","proposalId":"proposal-linh-2","proposalStatus":"agreed"}
 ```
 
-- `400` decision is not agree or decline.
-- `404` proposal not found.
-- When `decision` is `agree`, the proposal status becomes `agreed` and the conversation status becomes `Đã chốt lịch`.
-- When `decision` is `decline`, the proposal status becomes `declined` and the conversation remains in `Đang tư vấn`.
+```http
+POST /api/conversations/current/request
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{"shootType":"Chân dung/CV","packageId":"pkg-portrait-basic","preferredDate":"2026-10-27","preferredTime":"09:00","extras":[]}
+```
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"conversationId":"conv-100","status":"Chưa trả lời",...}
+```
 
 ## Changes
 
-- 2026-11-23: Initial chat, booking-request and clash-check contract created.
-- 2026-11-24: Aligned the message response example with the mock identifier and retained the 09:00 conflict response.
-- 2026-11-24: Clarified that the conversation starts in consultation and transitions after the customer's agreement.
-- 2026-11-24: Documented full conversation messages/proposal and both decline-then-agree proposal outcomes.
-- 2026-11-24: Included `messages` and `proposal` in the conversation list response and documented the `decline` behavior keeping the conversation in `Đang tư vấn`.
-- 2026-11-26: Make `room` and non-empty `staff` required for clash checks; add missing-resource and non-Admin authorization examples.
-- 2026-11-27: Add `customerId` to conversation items. `POST /api/bookings` requires it and no other Admin endpoint returned it before a booking existed.
+- 2026-12-10 (PA#4, Minh): Contract-first cho định tuyến current/ID cụ thể, ownership, superseded, ID proposal tăng dần, request package/headcount, cờ khóa tạo booking, giờ mở cửa, kiểm lịch riêng từng tài nguyên và gợi ý TN §2.2–2.3. Các ví dụ tự chạy trên seed mới và có login example cho checker; không dùng payment gateway để sắp xếp trạng thái.

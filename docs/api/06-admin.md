@@ -1,106 +1,107 @@
 # Admin and Superadmin
 
-## Update or cancel booking
+## Update or cancel booking (PA#4)
 
-**PATCH** `/api/bookings/:id`
+`PATCH /api/bookings/:id`, chỉ admin. Body strict, ít nhất một trường: `date` (ngày thật), `makeup` (range hoặc null), `shoot` (range), `room`, `finalFileLink` (http/https, ≤2000 ký tự), `cancel:true` (phải là trường duy nhất). `status` hoặc `paymentStatus` luôn 409, trường tiền/khác 400. Không có query. Booking không tồn tại 404; role sai 403; định dạng id sai 400.
 
-Allowed role: `admin`.
+Đổi giờ/phòng khi `Chờ cọc 30%`/`Đã đặt lịch`, việc chụp chưa Đang làm/Hoàn thành. So sánh giá trị hiện tại trước: gửi giá trị không đổi không kích hoạt kiểm lịch/khóa. Thay đổi thật cần kiểm giờ mở cửa, thời lượng/nối tiếp makeup-shoot, R1; đang thanh toán còn hạn → 409 kèm giờ hết hạn. Gói/giá/nhân sự/extras giữ nguyên. Cọc đã nhận nhưng đang chờ đổi giờ: đổi sang lịch trống → Đã đặt lịch/Đã cọc 30%, tạo việc và nhắc; không yêu cầu khách agree lại. Booking đã hủy/hoàn thành không sửa được.
 
-Send at least one field. Unknown fields are rejected.
+Hủy khi chưa hoàn thành/đã hủy và không có giao dịch đang chờ còn hạn; đặt `status='Đã hủy'`, cancelled=true, nhả lịch, giữ nguyên các khoản đã thu và trạng thái hội thoại. Việc không bị xóa, được khóa theo trạng thái booking; nhắc chưa gửi bị supersede, response reminders=[]. Thêm link chỉ khi đủ tiền và việc chỉnh ảnh Hoàn thành, không cần mở khóa đổi giờ; khóa chỉnh ảnh sau có link. Trả 200 booking trực tiếp. Tất cả ghi trong transaction; lấy lock lịch trước lock booking (cùng thứ tự với payments).
 
-| Field | Type | Required | Limit |
-|---|---|---:|---|
-| date | string | no | a real date, `YYYY-MM-DD` |
-| makeup | string | no | `HH:MM–HH:MM` (en dash), end after start |
-| shoot | string | no | `HH:MM–HH:MM` (en dash), end after start |
-| room | string | no | 1–100 characters |
-| finalFileLink | string | no | `http` or `https` URL, at most 2000 characters; booking must be fully paid |
-| cancel | boolean | no | only `true`; must be the only field |
-
-A change of `date`, `makeup`, `shoot` or `room` is checked for clashes again. When it succeeds, the related staff jobs and the reminder time follow the new schedule. A successful cancellation keeps `status` unchanged, adds `"cancelled": true` to the booking, clears `reminders` and removes the related staff jobs. A booking without the `cancelled` field is not cancelled. Completed and cancelled bookings cannot be rescheduled or cancelled.
+### Examples (seed mới)
 
 ```http
-PATCH /api/bookings/GS-1024
-Authorization: Bearer {{token:thao}}
+POST /api/auth/login
 Content-Type: application/json
 
-{"date":"2026-10-24","shoot":"14:00–16:00","room":"Phòng B","finalFileLink":"https://example.test/GS-1024"}
+{"email":"thao@gradstudio.test","password":"thao-demo"}
 ```
-
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"id":"GS-1024","conversationId":"conv-linh","customerId":"u-linh","customerName":"Nguyễn Thùy Linh","packageId":"pkg-premium","packageName":"Gói Tốt nghiệp Premium","date":"2026-10-24","makeup":"13:00–14:00","shoot":"14:00–16:00","room":"Phòng B","status":"Đã đặt lịch","paymentStatus":"Đã thanh toán đủ","total":1800000,"deposit":540000,"remaining":0,"maxEditedPhotos":30,"previewPhotos":[{"id":"photo-1","bookingId":"GS-1024","title":"Ảnh tốt nghiệp mẫu 01","url":"/assets/images/TotNghiep.jpg"},{"id":"photo-2","bookingId":"GS-1024","title":"Preview","url":"/uploads/photo-2.jpg"}],"selectedPhotoIds":["photo-1"],"finalFileLink":"https://example.test/GS-1024","reminders":[{"id":"rem-1024-24h","title":"Nhắc lịch make-up và chụp trước 24 giờ","scheduledAt":"2026-10-23T13:00:00+07:00","channel":"Email","recipient":"linh@gradstudio.test","emailStatus":"Đã gửi"}]}
+{"token":…,...}
 ```
 
-- `400` field validation failed (one message per field).
-- `401` missing or invalid token.
-- `403` caller is not an Admin.
-- `404` booking not found.
-- `409` the new time clashes, the booking is completed or cancelled, or `finalFileLink` is sent before full payment.
-
 ```http
-PATCH /api/bookings/GS-1024
+PATCH /api/bookings/GS-1003
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{"date":"2026-10-24","makeup":"09:00–10:00","shoot":"14:00–16:00","room":"Phòng B"}
+{"shoot":"10:00–11:00"}
+```
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id":"GS-1003","shoot":"10:00–11:00","status":"Chờ cọc 30%",...}
 ```
 
+```http
+PATCH /api/bookings/GS-1003
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"status":"Đã đặt lịch"}
+```
 ```http
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error":{"code":"CONFLICT","message":"Mai bận 08:00–12:00 nên không thể nhận make-up lúc 09:00.","fields":{"makeup":"Mai bận 08:00–12:00 nên không thể nhận make-up lúc 09:00."}}}
+{"error":{"code":"CONFLICT","message":"Không được đặt trạng thái trực tiếp."}}
 ```
 
 ```http
-PATCH /api/bookings/GS-1024
+PATCH /api/bookings/GS-1002
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{"shoot":"16:00–14:00"}
+{"finalFileLink":"https://example.test/GS-1002"}
 ```
-
-```http
-HTTP/1.1 400 Bad Request
-Content-Type: application/json
-
-{"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu booking không hợp lệ.","fields":{"shoot":"Nhập khung giờ theo HH:MM–HH:MM, giờ kết thúc sau giờ bắt đầu."}}}
-```
-
-## Customer receives final photos
-
-The customer-only `POST /api/bookings/:id/receive` endpoint is documented in `04-bookings.md`. Its successful flow requires a fully paid booking and a non-empty `finalFileLink`:
-
-```http
-POST /api/bookings/GS-1024/receive
-Authorization: Bearer {{token:linh}}
-```
-
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"id":"GS-1024","conversationId":"conv-linh","customerId":"u-linh","customerName":"Nguyễn Thùy Linh","packageId":"pkg-premium","packageName":"Gói Tốt nghiệp Premium","date":"2026-10-24","makeup":"13:00–14:00","shoot":"14:00–16:00","room":"Phòng B","status":"Hoàn thành","paymentStatus":"Đã thanh toán đủ","total":1800000,"deposit":540000,"remaining":0,"maxEditedPhotos":30,"previewPhotos":[{"id":"photo-1","bookingId":"GS-1024","title":"Ảnh tốt nghiệp mẫu 01","url":"/assets/images/TotNghiep.jpg"},{"id":"photo-2","bookingId":"GS-1024","title":"Preview","url":"/uploads/photo-2.jpg"}],"selectedPhotoIds":["photo-1"],"finalFileLink":"https://example.test/GS-1024","reminders":[{"id":"rem-1024-24h","title":"Nhắc lịch make-up và chụp trước 24 giờ","scheduledAt":"2026-10-23T13:00:00+07:00","channel":"Email","recipient":"linh@gradstudio.test","emailStatus":"Đã gửi"}]}
+{"id":"GS-1002","finalFileLink":"https://example.test/GS-1002",...}
 ```
 
-A completed booking can no longer be cancelled:
+```http
+POST /api/bookings/GS-1002/receive
+Authorization: Bearer {{token:customer2}}
+```
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id":"GS-1002","status":"Hoàn thành",...}
+```
 
 ```http
-PATCH /api/bookings/GS-1024
+PATCH /api/bookings/GS-1002
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
 {"cancel":true}
 ```
-
 ```http
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
 {"error":{"code":"CONFLICT","message":"Booking đã hoàn thành hoặc đã hủy nên không thể đổi hay hủy lịch."}}
+```
+
+```http
+PATCH /api/bookings/GS-1003
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"cancel":true}
+```
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id":"GS-1003","status":"Đã hủy","cancelled":true,"reminders":[],...}
 ```
 
 ## List admin accounts
@@ -230,6 +231,8 @@ Content-Type: application/json
 - `409` setting value conflicts with an existing schedule.
 
 ## Changes
+
+- 2026-12-10 (PA#4, Minh): PATCH contract theo TN §2.3–2.4: Đã hủy, giữ việc, khóa thanh toán/chụp/chỉnh, no-op, cọc chờ đổi giờ, link cần đủ tiền + chỉnh xong; ví dụ trên GS-1002/1003 không cần gateway. Phần accounts/settings của Tuấn giữ nguyên.
 
 - 2026-11-23: Initial admin, superadmin, booking-update and settings contract created.
 - 2026-11-24: Documented the complete booking response shape returned by the mock.

@@ -53,3 +53,13 @@ Mỗi dòng: ngày · ai · đổi gì · vì sao (PhanCongPA4 §6). Đọc trư
 - Thay phần scaffold của `POST /api/bookings/:id/receive` bằng handler và `fulfilment.service.receivePhotos`: chỉ chủ booking là customer, kiểm input, khóa row, kiểm booking đã đặt lịch + trả đủ + link, gọi `setState` và `toView` trong `withTx`. Không cần Minh thêm hàm conversations hay Phúc UPDATE conversations trực tiếp.
 - `R6-receive.test.js`: 6 test HTTP mới chứng minh `200` đồng bộ booking/hội thoại, quyền truy cập, từ chối sai điều kiện/input, nhận lại/đồng thời và rollback khi UPDATE conversations lỗi. Test cũ giữ nguyên; toàn suite 40/41 (blocker R4 `checkSlot` stub vẫn như trước).
 - Phản hồi review mở rộng phạm vi lượt trước sang tích hợp endpoint của Phúc. Nội dung “router receive vẫn scaffold” ở mục bàn giao trước là tình trạng tại commit `50e41d6`, đã được xử lý trong lượt này. Chưa triển khai selection, remaining-payment start hay Admin PATCH link.
+
+
+## 11/12/2026 — Minh: hoàn thiện phần 3.2 trên base 9c69efb
+
+- R1: scheduling.checkSlot/hours thật, kiểm người + phòng + unavailability, khoảng nửa mở, không makeup, gợi ý tối đa ba đúng tài nguyên/thời lượng. Deposit recheck giữ chữ ký và không áp giờ mở cửa mới; R4 chờ Minh nay xanh.
+- Conversations: current/ID cụ thể, ownership, khóa định tuyến theo khách, superseded giữ history, canCreateBooking/lý do khóa; propose/agree/request có transaction và trạng thái tự động. Request mới đối chiếu proposal hiện hành, không chỉ request cũ.
+- Bookings: create sau agree duy nhất, snapshot tiền/headcount, filter/sort whitelist và SQL ownership; PATCH khóa lịch/booking, pending/job/no-op, hủy giữ việc và tiền, cọc chờ đổi giờ → booked, link cần đủ tiền + edit xong. View đủ assignments/unitPrice/khóa/payment; giữ setState/receive đã bàn giao.
+- Client của Minh nối API, gói/số người/nhân sự, gợi ý và proposal thay thế, current và history, payment/late receipt, các lý do khóa. Hỗ trợ 401 cần một dòng ProtectedRoute của Tuấn để truyền notice; không sửa AuthContext/apiClient/app.js.
+- Test mới theo docs → đỏ → code: tổng suite 68/68, không sửa test cũ. Contract 03 8/8, 04 7/7, đoạn PATCH/receive 06 7/7 HTTP examples pass; checker inventory --only và endpoints accounts/settings ngoài phạm vi vẫn báo lỗi. Client lint/build thành công, DOM functional + API thật pass; catalogue fixture chỉ dùng trong kiểm thử, Chromium thật chưa có do tải 403.
+- Tài liệu: docs/api/03-chat.md, 04-bookings.md, đoạn PATCH của 06-admin.md; docs/pa4/fragments/booking.md để Tuấn ghép BACKEND. Catalogue production vẫn chờ Tuấn; không thêm mock/fallback để che lỗi.

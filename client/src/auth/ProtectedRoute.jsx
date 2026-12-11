@@ -7,7 +7,7 @@ export default function ProtectedRoute({ allowedRoles, children }) {
   const location = useLocation()
 
   if (!user) {
-    return <Navigate to="/login" state={{ from: location }} replace />
+    return <Navigate to="/login" state={{ from: location, notice: location.state?.authExpiredNotice }} replace />
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {

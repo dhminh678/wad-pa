@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useAuth } from '../../auth/useAuth.js'
+import useWorkspaceRequest from './useWorkspaceRequest.js'
 import useResource from '../../hooks/useResource.js'
 
 /**
@@ -7,7 +8,8 @@ import useResource from '../../hooks/useResource.js'
  * answers of later requests without going back to the loading state.
  */
 export default function useApiList(path, field = 'items') {
-  const { request, user } = useAuth()
+  const { user } = useAuth()
+  const request = useWorkspaceRequest()
   const loader = useCallback(() => request(path), [request, path])
   const resource = useResource(`${user?.id}:${path}`, loader)
   const [local, setLocal] = useState(null)

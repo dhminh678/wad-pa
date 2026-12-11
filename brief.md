@@ -174,3 +174,32 @@ Nguồn: [`fulfilment/routes.js`](https://github.com/dhminh678/wad-pa/blob/50e41
 ````
 
 Phạm vi tiếp tục: hoàn thiện riêng `POST /api/bookings/:id/receive` trong `fulfilment/{routes,service}.js`, thêm test HTTP mới và cập nhật contract/nhật ký. Giữ chữ ký `setState` và `toView`, không sửa `app.js`, test cũ hoặc seed; không triển khai selection/remaining-payment start trong lượt này. Tạo patch bổ sung từ commit review `50e41d6`, không có metadata tác giả hoặc `Co-authored-by`.
+
+
+## Prompt 7 — Toàn bộ phần Minh PA#4 trên commit 9c69efb (10–11/12/2026)
+
+Yêu cầu của người dùng (chuẩn hóa escape Markdown từ chat, giữ nguyên nội dung):
+
+````text
+làm cho tôi phần ### 3.2. ĐẶNG HỒNG MINH — Hội thoại · trùng lịch · booking (nặng)
+
+**Sở hữu quy tắc:** R1, R2, R7 (và R3 ở phía giá booking). **S1** cho phần lọc/sắp xếp của mình, **S4** cho hội thoại + booking.
+
+**Endpoint:**
+| Endpoint | File chính |
+|---|---|
+| GET /api/conversations (+ ?status=) · POST …/messages · POST …/request · POST …/proposal · POST …/agree | conversations/* |
+| POST /api/clash-check | scheduling/routes.js, engine.js, suggest.js |
+| POST /api/bookings · GET /api/bookings (+ ?status=&sort=) · GET /api/bookings/:id · PATCH /api/bookings/:id | bookings/* |
+
+**Ưu tiên bên trong (để mở khóa Phúc):** (1) scheduling.checkSlot + R1 trước 12:00 Ngày 2; (2) bookings.view.toView đủ trường; (3) rồi mới đến máy trạng thái hội thoại, định tuyến current, đề xuất superseded, đổi giờ/hủy với khóa [TN §2.2–2.4].
+
+**Test:** R1 … (09:00 gọi tên Mai & 08:00–12:00 + có gợi ý 13:00–14:00/14:00–16:00; Đã đặt lịch chặn, Chờ cọc không chặn; kề nhau OK; ngoài giờ mở cửa; booking không makeup) · R2 … (pending → 409; agreed → 201; superseded → 409) · R3 … (giá/cọc/còn lại; body có price → 400; per_person × headcount) · R7 … (đổi giờ trùng → 409; hủy nhả người+phòng; đang có khoản chờ → 409; PATCH {status} → 409; đã hoàn thành → 409) · test chat: định tuyến current/id cụ thể/đã có booking → hội thoại mới · S4 … (linh tạo/đổi/hủy booking; customer2 đọc hội thoại của Linh).
+
+**Client:** StudioPage + components/studio/* (danh sách hội thoại có lọc, chat, canCreateBooking + lý do khóa, clash-check hiện lý do + gợi ý, gửi đề xuất thay thế, tạo booking có chọn nhân sự/số người, quản lý booking: đổi giờ/hủy/link, hiện payments, lateReceived) và CustomerChatSection (bí danh current, form yêu cầu có packageId/headcount, hiện đề xuất đã superseded).
+
+**Tài liệu của Minh:** docs/api/03-chat.md, 04-bookings.md, đoạn PATCH của 06-admin.md; docs/pa4/fragments/minh.md (các hàng R1, R2, R7, R3-giá + mô tả mô hình dữ liệu lịch/hội thoại cho §4).
+dựa trên commit 9c69efb763bfb2f4bab917a41a838bc535c0618d repo https://github.com/dhminh678/wad-pa.git
+````
+
+Phạm vi: dùng nhánh riêng feat/minh-pa4 từ đúng commit trên; tuân theo AGENTS.md và TN. Giữ app.js, schema, seed và module của Phúc/Tuấn. Ngoại lệ hỗ trợ client cần thiết: một dòng ProtectedRoute truyền authExpiredNotice sang LoginPage khi logout; không thay kiểm quyền, AuthContext hay apiClient. Test cũ không sửa, không skip/only/todo. Giao patch không có metadata tác giả/Co-authored-by như yêu cầu trước; không push.
