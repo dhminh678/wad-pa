@@ -11,6 +11,7 @@
 //   /api/staff          jobs/routes.js           requireAuth
 //   /api/bookings       bookings, payments, fulfilment, uploads routers (in that order), requireAuth
 import express from 'express'
+import { config } from './config.js'
 import { requireAuth } from './auth/middleware.js'
 import { router as authRouter } from './auth/routes.js'
 import { router as catalogueRouter } from './catalogue/routes.js'
@@ -24,13 +25,33 @@ import { router as fulfilmentRouter } from './fulfilment/routes.js'
 import { router as uploadsRouter } from './uploads/routes.js'
 import { errorHandler, notFoundHandler } from './http/errorHandler.js'
 
+// S3 — no `cors` package. CORS_ORIGIN empty → no CORS header at all (the built client
+// reaches /api through the same origin). CORS_ORIGIN set → only that exact origin is echoed
+// (never "*", never the caller's origin) and only its preflight is answered, before requireAuth.
+const CORS_METHODS = 'GET, POST, PUT, PATCH, DELETE'
+const CORS_HEADERS = 'Authorization, Content-Type'
+
+function corsExactOrigin(req, res, next) {
+  if (!config.corsOrigin) return next()
+  res.vary('Origin')
+  if (req.get('Origin') !== config.corsOrigin) return next()
+  res.set('Access-Control-Allow-Origin', config.corsOrigin)
+  if (req.method === 'OPTIONS' && req.get('Access-Control-Request-Method')) {
+    res.set('Access-Control-Allow-Methods', CORS_METHODS)
+    res.set('Access-Control-Allow-Headers', CORS_HEADERS)
+    res.set('Access-Control-Max-Age', '600')
+    return res.status(204).end()
+  }
+  next()
+}
+
 export function createApp() {
   const app = express()
   app.disable('x-powered-by')
   app.set('query parser', 'simple')
   app.set('trust proxy', false)
 
-  // No CORS middleware: without CORS_ORIGIN the server sends no CORS header at all (S3).
+  app.use(corsExactOrigin)
   app.use((req, res, next) => {
     res.set('X-Content-Type-Options', 'nosniff')
     res.set('Cache-Control', 'no-store')

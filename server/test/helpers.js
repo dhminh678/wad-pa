@@ -24,7 +24,7 @@ const TEST_ENV = Object.freeze({
   APP_NOW: TEST_APP_NOW,
   PAYMENT_TTL_MINUTES: '15',
   VNP_TMN_CODE: 'GSTEST01',
-  VNP_URL: 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html',
+  VNP_URL: 'https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html',
   VNP_RETURN_URL: 'http://localhost:4173/thanh-toan/ket-qua',
   SMTP_HOST: '127.0.0.1',
   SMTP_PORT: '2525',

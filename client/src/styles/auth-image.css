@@ -1,0 +1,18 @@
+/* AuthImage placeholder while a protected image loads or when it cannot be loaded. */
+.auth-image {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 6rem;
+  min-width: 6rem;
+  padding: 0.5rem;
+  border: 1px dashed currentColor;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  opacity: 0.8;
+  text-align: center;
+}
+
+.auth-image--failed {
+  border-style: solid;
+}

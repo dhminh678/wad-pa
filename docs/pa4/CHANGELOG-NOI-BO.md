@@ -27,6 +27,18 @@ Mỗi dòng: ngày · ai · đổi gì · vì sao (PhanCongPA4 §6). Đọc trư
 - Gốc có `README.md` mới (PA#4) và khung `SELF_ASSESSMENT_REPORT.md` PA#4. `server/`, `client/src`, `mock/`, `docs/api/` **không đổi** — sau `git pull` không cần sửa gì trong phần việc của mình.
 - Muốn đọc hướng dẫn chạy mock/script hồi quy PA#3: `docs/pa3/README-goc-PA3.md`.
 
+## 10/12/2026 — Tuấn (làm sớm giai đoạn A: T4–T8 phần của Tuấn)
+
+- **Endpoint mới dùng được:** `GET /api/catalogue` (đọc DB), `GET/POST /api/admin/accounts`, `GET/PUT /api/admin/settings` (có `weekendOpeningTime`/`weekendClosingTime`; thiếu khi PUT = giữ nguyên), `POST /api/bookings/:id/photos/preview`, `GET /api/bookings/:id/photos/:photoId/file`. CORS theo `CORS_ORIGIN` đã bật trong `app.js`.
+- **Schema thêm cột `position`** (`services`, `packages`, `extras`, `reviews`, `sample_photos`) để catalogue giữ đúng thứ tự contract. Không đổi tên cột cũ. **Chạy lại `npm run seed`** sau khi pull.
+- **`validate({ body, query, params, message })`**: thêm tùy chọn `message` cho câu 400 chung của endpoint (mặc định vẫn như cũ).
+- **Phúc:** upload kiểm "nhân viên được gán" bằng một câu `SELECT 1 FROM jobs WHERE booking_id=$1 AND staff_id=$2` **chỉ đọc** trong `uploads/repo.isAssignedStaff`. Upload chỉ nhận booking `Đã đặt lịch`. Nếu Phúc đổi cột `jobs` hoặc muốn tự cung cấp `jobs/repo.isAssigned`, báo Tuấn để đổi một dòng gọi.
+- **Phúc, Minh — ảnh upload phải hiện bằng `AuthImage`:** `import AuthImage from '../components/AuthImage.jsx'` rồi `<AuthImage src={photo.url} alt={photo.title} className="…" />`. Link `/api/...` được tải kèm token; `/assets/...` vẫn là `<img>` thường. `<img src="/api/...">` sẽ luôn `401`. Chỗ cần đổi: `BookingPhotoGallery.jsx` (dòng `<img src={photo.url || …}>`) và danh sách "Ảnh vừa tải lên" trong `StaffPage.jsx` (hiện dùng `localUrl`).
+- **Client:** request qua `useAuth().request` mà gặp `401` thì phiên bị xóa và người dùng về `/login` kèm thông báo, sau đó quay lại trang cũ. Có thêm `describeApiError(error)` trong `api/apiClient.js` (câu của server + lý do từng trường) cho chỗ chỉ hiện một dòng lỗi.
+- **`VNP_URL` mẫu** trong `config.js`, `.env.example`, `test/helpers.js` và TN §1.3 đã đổi sang `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` (theo e-mail VNPay của Phúc).
+- **`tools/contract-check.mjs --only <file>`**: file không có ví dụ đăng nhập nay mượn ví dụ `POST …/login` của file khác, nên `{{token:…}}` chạy được khi kiểm từng file.
+- **Còn chờ:** route `/thanh-toan/ket-qua` và gỡ `/payments/test/:id` trong `App.jsx` khi Phúc push `client/src/pages/PaymentResultPage.jsx` (export default).
+
 ## 10/12/2026 — Phúc (Mở khóa Ngày 2)
 
 - **Các hàm dùng chung TN §5.2 đã triển khai thật (giữ nguyên chữ ký, mở khóa Minh làm R7 và `bookings/view.js`):**

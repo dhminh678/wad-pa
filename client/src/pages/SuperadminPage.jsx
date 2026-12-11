@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ApiError } from '../api/apiClient.js'
+import { ApiError, describeApiError } from '../api/apiClient.js'
 import { useAuth } from '../auth/useAuth.js'
 import { EmptyState, LoadingState } from '../components/AsyncStates.jsx'
 import { SiteFooter, SiteHeader } from '../components/SiteChrome.jsx'
@@ -60,19 +60,27 @@ function validateAdminForm(form) {
   else if (!EMAIL_PATTERN.test(email)) errors.email = 'Email chưa đúng định dạng.'
 
   if (!form.password) errors.password = 'Nhập mật khẩu.'
-  else if (form.password.length < 8) errors.password = 'Mật khẩu phải có ít nhất 8 ký tự.'
+  else if (form.password.length < 8 || form.password.length > 72) errors.password = 'Mật khẩu từ 8 đến 72 ký tự.'
 
   return errors
 }
 
 function validateSettings(values) {
   const errors = {}
-  if (!TIME_PATTERN.test(values.openingTime || '')) errors.openingTime = 'Nhập giờ theo định dạng HH:MM.'
-  if (!TIME_PATTERN.test(values.closingTime || '')) errors.closingTime = 'Nhập giờ theo định dạng HH:MM.'
+  const pairs = [
+    ['openingTime', 'closingTime', 'Giờ đóng cửa phải sau giờ mở cửa.'],
+    ['weekendOpeningTime', 'weekendClosingTime', 'Giờ đóng cửa cuối tuần phải sau giờ mở cửa cuối tuần.'],
+  ]
+  for (const [opening, closing, message] of pairs) {
+    if (!TIME_PATTERN.test(values[opening] || '')) errors[opening] = 'Nhập giờ theo định dạng HH:MM.'
+    if (!TIME_PATTERN.test(values[closing] || '')) errors[closing] = 'Nhập giờ theo định dạng HH:MM.'
+    // HH:MM strings compare in time order.
+    if (!errors[opening] && !errors[closing] && values[closing] <= values[opening]) errors[closing] = message
+  }
 
   const reminder = Number(values.reminderHoursBefore)
-  if (!Number.isInteger(reminder) || reminder < 1) {
-    errors.reminderHoursBefore = 'Nhập số giờ nguyên dương.'
+  if (!Number.isInteger(reminder) || reminder < 1 || reminder > 168) {
+    errors.reminderHoursBefore = 'Nhập số giờ nguyên từ 1 đến 168.'
   }
 
   return errors
@@ -162,9 +170,13 @@ export default function SuperadminPage() {
         setAdminErrors(error.fields || {})
         if (!Object.keys(error.fields || {}).length) setAdminFormError(error.message)
       } else if (error instanceof ApiError && error.status === 409) {
-        setAdminFormError(error.message || 'Email này đã được sử dụng.')
+        // The server names the field already in use (email and/or name).
+        setAdminErrors(error.fields || {})
+        if (!Object.keys(error.fields || {}).length) {
+          setAdminFormError(error.message || 'E-mail hoặc tên đã được dùng cho một tài khoản khác.')
+        }
       } else {
-        setAdminFormError(error.message || 'Không thể tạo tài khoản Admin. Vui lòng thử lại.')
+        setAdminFormError(describeApiError(error, 'Không thể tạo tài khoản Admin. Vui lòng thử lại.'))
       }
     } finally {
       createLock.current = false
@@ -211,6 +223,8 @@ export default function SuperadminPage() {
     const payload = {
       openingTime: settingsValues.openingTime,
       closingTime: settingsValues.closingTime,
+      weekendOpeningTime: settingsValues.weekendOpeningTime,
+      weekendClosingTime: settingsValues.weekendClosingTime,
       reminderHoursBefore: Number(settingsValues.reminderHoursBefore),
     }
 
@@ -228,10 +242,8 @@ export default function SuperadminPage() {
       if (error instanceof ApiError && error.status === 400) {
         setSettingsErrors(error.fields || {})
         if (!Object.keys(error.fields || {}).length) setSettingsFormError(error.message)
-      } else if (error instanceof ApiError && error.status === 409) {
-        setSettingsFormError(error.message || 'Cài đặt xung đột với lịch hiện có. Dữ liệu bạn nhập vẫn được giữ lại.')
       } else {
-        setSettingsFormError(error.message || 'Không thể cập nhật cài đặt. Dữ liệu bạn nhập vẫn được giữ lại.')
+        setSettingsFormError(describeApiError(error, 'Không thể cập nhật cài đặt. Dữ liệu bạn nhập vẫn được giữ lại.'))
       }
     } finally {
       settingsLock.current = false
@@ -244,7 +256,7 @@ export default function SuperadminPage() {
       <SiteHeader current="superadmin" />
       <main className="site-main gs-stack superadmin-page" id="main-content">
         <section className="superadmin-intro" aria-labelledby="superadmin-title">
-          <p className="meta">GradStudio · PA#3</p>
+          <p className="meta">GradStudio</p>
           <h1 id="superadmin-title">Quản trị hệ thống</h1>
           <p className="lead">Quản lý tài khoản Admin và cấu hình vận hành của GradStudio.</p>
           <div className="gs-card superadmin-identity" role="group" aria-label="Tài khoản đang đăng nhập">
@@ -311,7 +323,7 @@ export default function SuperadminPage() {
                   required
                 />
                 <FieldError id="admin-password-error">{adminErrors.password}</FieldError>
-                <p className="gs-help" id="admin-password-help">Tối thiểu 8 ký tự. Mật khẩu không xuất hiện trong danh sách.</p>
+                <p className="gs-help" id="admin-password-help">Từ 8 đến 72 ký tự. Mật khẩu không xuất hiện trong danh sách.</p>
               </div>
               {adminFormError && <p className="login-form-error" role="alert">{adminFormError}</p>}
               {adminSuccess && <p className="superadmin-success" role="status">{adminSuccess}</p>}
@@ -381,36 +393,73 @@ export default function SuperadminPage() {
                   </div>
                 )}
                 <form className="gs-stack" onSubmit={handleSaveSettings} noValidate>
-                  <div className="field">
-                    <label className="gs-label" htmlFor="settings-opening-time">Giờ mở cửa</label>
-                    <input
-                      className="gs-input"
-                      id="settings-opening-time"
-                      name="openingTime"
-                      type="time"
-                      value={settingsValues.openingTime || ''}
-                      onChange={(event) => handleSettingsFieldChange('openingTime', event.target.value)}
-                      aria-invalid={Boolean(settingsErrors.openingTime)}
-                      aria-describedby={settingsErrors.openingTime ? 'settings-opening-error' : undefined}
-                      required
-                    />
-                    <FieldError id="settings-opening-error">{settingsErrors.openingTime}</FieldError>
-                  </div>
-                  <div className="field">
-                    <label className="gs-label" htmlFor="settings-closing-time">Giờ đóng cửa</label>
-                    <input
-                      className="gs-input"
-                      id="settings-closing-time"
-                      name="closingTime"
-                      type="time"
-                      value={settingsValues.closingTime || ''}
-                      onChange={(event) => handleSettingsFieldChange('closingTime', event.target.value)}
-                      aria-invalid={Boolean(settingsErrors.closingTime)}
-                      aria-describedby={settingsErrors.closingTime ? 'settings-closing-error' : undefined}
-                      required
-                    />
-                    <FieldError id="settings-closing-error">{settingsErrors.closingTime}</FieldError>
-                  </div>
+                  <fieldset className="gs-stack">
+                    <legend className="gs-label">Ngày thường (Thứ Hai – Thứ Sáu)</legend>
+                    <div className="field">
+                      <label className="gs-label" htmlFor="settings-opening-time">Giờ mở cửa</label>
+                      <input
+                        className="gs-input"
+                        id="settings-opening-time"
+                        name="openingTime"
+                        type="time"
+                        value={settingsValues.openingTime || ''}
+                        onChange={(event) => handleSettingsFieldChange('openingTime', event.target.value)}
+                        aria-invalid={Boolean(settingsErrors.openingTime)}
+                        aria-describedby={settingsErrors.openingTime ? 'settings-opening-error' : undefined}
+                        required
+                      />
+                      <FieldError id="settings-opening-error">{settingsErrors.openingTime}</FieldError>
+                    </div>
+                    <div className="field">
+                      <label className="gs-label" htmlFor="settings-closing-time">Giờ đóng cửa</label>
+                      <input
+                        className="gs-input"
+                        id="settings-closing-time"
+                        name="closingTime"
+                        type="time"
+                        value={settingsValues.closingTime || ''}
+                        onChange={(event) => handleSettingsFieldChange('closingTime', event.target.value)}
+                        aria-invalid={Boolean(settingsErrors.closingTime)}
+                        aria-describedby={settingsErrors.closingTime ? 'settings-closing-error' : undefined}
+                        required
+                      />
+                      <FieldError id="settings-closing-error">{settingsErrors.closingTime}</FieldError>
+                    </div>
+                  </fieldset>
+                  <fieldset className="gs-stack">
+                    <legend className="gs-label">Cuối tuần (Thứ Bảy, Chủ nhật)</legend>
+                    <div className="field">
+                      <label className="gs-label" htmlFor="settings-weekend-opening-time">Giờ mở cửa cuối tuần</label>
+                      <input
+                        className="gs-input"
+                        id="settings-weekend-opening-time"
+                        name="weekendOpeningTime"
+                        type="time"
+                        value={settingsValues.weekendOpeningTime || ''}
+                        onChange={(event) => handleSettingsFieldChange('weekendOpeningTime', event.target.value)}
+                        aria-invalid={Boolean(settingsErrors.weekendOpeningTime)}
+                        aria-describedby={settingsErrors.weekendOpeningTime ? 'settings-weekend-opening-error' : undefined}
+                        required
+                      />
+                      <FieldError id="settings-weekend-opening-error">{settingsErrors.weekendOpeningTime}</FieldError>
+                    </div>
+                    <div className="field">
+                      <label className="gs-label" htmlFor="settings-weekend-closing-time">Giờ đóng cửa cuối tuần</label>
+                      <input
+                        className="gs-input"
+                        id="settings-weekend-closing-time"
+                        name="weekendClosingTime"
+                        type="time"
+                        value={settingsValues.weekendClosingTime || ''}
+                        onChange={(event) => handleSettingsFieldChange('weekendClosingTime', event.target.value)}
+                        aria-invalid={Boolean(settingsErrors.weekendClosingTime)}
+                        aria-describedby={settingsErrors.weekendClosingTime ? 'settings-weekend-closing-error' : undefined}
+                        required
+                      />
+                      <FieldError id="settings-weekend-closing-error">{settingsErrors.weekendClosingTime}</FieldError>
+                    </div>
+                  </fieldset>
+                  <p className="meta">Giờ mới áp dụng cho đề xuất, booking mới và lần đổi giờ sau này; booking đã có giữ nguyên giờ.</p>
                   <div className="field">
                     <label className="gs-label" htmlFor="settings-reminder-hours">Nhắc lịch trước (giờ)</label>
                     <input

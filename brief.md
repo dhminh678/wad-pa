@@ -107,8 +107,31 @@ Phạm vi file: server/src/payments/*, server/src/jobs/{repo,service}.js, server
 Ràng buộc: không sửa server/test/*, app.js, config.js hay file của Minh/Tuấn; không đọc process.env ngoài config.js; SQL tham số hóa $1, $2.
 ```
 
+---
 
-## Prompt 5 — Tích hợp booking state và payment view (10/12/2026)
+## Prompt 5 — Tuấn — làm sớm phần việc không phải chờ (10/12/2026)
+
+**Công cụ:** Claude Code (desktop), model Claude Opus 5.5.
+
+Yêu cầu nguyên văn (hai tin nhắn liên tiếp):
+
+> đọc dùm tui Project hiện tại, Tui là tuấn tui định làm nhanh nhất có thể không cần đợi ngày á á, bạn xem thử có cần đợi phần nào của ai không ngoài ra hiện tại Phúc đã đăng ký xong sandbox vnpay […] file mark env đã đươck để trong repo bạn lên plan cho Phần của Tuấn làm trước nếu phần nào cần đợi thì cứ dừng ở đó oke. chưa thực hiện code hay gì hết nhen chỉ là lên plan thôi coi có khả thi cho tuấn làm trước hay không thoi
+
+> oke làm lun đi
+
+Phạm vi áp dụng theo `PhanCongPA4.md` (T4–T8 của Tuấn) và Prompt khung ở mục 0:
+
+```text
+Nhiệm vụ: giai đoạn A — mọi phần của Tuấn không phải chờ người khác: T5 catalogue + admin accounts/settings, T4 ma trận 403 cho endpoint Superadmin,
+S3 CORS, S5 upload + file bảo vệ, T8 client (apiClient 401, AuthImage, Superadmin giờ cuối tuần, Home 6 gói, PreviewUploadForm), BACKEND.md §4 §6 §7 và hàng S.
+Phạm vi file: thư mục của Tuấn (auth, catalogue, admin, uploads, app.js, config.js, http/validate.js, db/schema.sql + seed), docs/api 06-admin và đoạn upload của 05-staff,
+client của Tuấn, tools/contract-check.mjs, BACKEND.md, CHANGELOG-NOI-BO, brief.md, AI-LOG.md.
+Thứ tự commit: docs(api) → test (đỏ) → feat cho từng phần. Dừng ở phần cần file của Phúc/Minh (App.jsx route /thanh-toan/ket-qua, ma trận S1/S4 trên endpoint của bạn khác).
+```
+
+---
+
+## Prompt 6 — Tích hợp booking state và payment view (10/12/2026)
 
 Yêu cầu nguyên văn:
 
@@ -121,8 +144,9 @@ Thống nhất đầu ra của payments.repo.listForBooking(db, bookingId, { vie
 
 Phạm vi thực hiện: `server/src/bookings/{repo,view}.js`, test tích hợp mới, contract `04-bookings`/ghi chú bàn giao `07-payments`, TN §5.2, changelog và nhật ký. Giữ nguyên các chữ ký dùng chung và đầu ra mảng của `payments.repo.listForBooking`; không triển khai thay router fulfilment của Phúc. `setState` được gọi trong `withTx` sau kiểm quyền, điều kiện nghiệp vụ và khóa booking. Không sửa test cũ hoặc seed để làm xanh; ghi rõ các stub và giới hạn contract-check còn tồn tại.
 
+---
 
-## Prompt 6 — Tích hợp endpoint nhận ảnh sau phản hồi review (10/12/2026)
+## Prompt 7 — Tích hợp endpoint nhận ảnh sau phản hồi review (10/12/2026)
 
 Phản hồi nguyên văn:
 
@@ -169,14 +193,13 @@ Tức là chưa có handler `POST /:id/receive`.
 `app.js` đã mount fulfilment router, nhưng router hiện rỗng. Vì vậy, endpoint nhận ảnh chưa thực sự gọi `setState()`.
 
 Test mới chỉ kiểm tra trực tiếp `setState()` bằng `withTx`, chưa gọi HTTP `POST /api/bookings/:id/receive` thành công.
-
-Nguồn: [`fulfilment/routes.js`](https://github.com/dhminh678/wad-pa/blob/50e41d6956a17fe25e56df044e52f6f3017d7286/server/src/fulfilment/routes.js?utm_source=chatgpt.com) · [`R6-booking-payment-integration.test.js`](https://github.com/dhminh678/wad-pa/blob/50e41d6956a17fe25e56df044e52f6f3017d7286/server/test/R6-booking-payment-integration.test.js?utm_source=chatgpt.com)
 ````
 
-Phạm vi tiếp tục: hoàn thiện riêng `POST /api/bookings/:id/receive` trong `fulfilment/{routes,service}.js`, thêm test HTTP mới và cập nhật contract/nhật ký. Giữ chữ ký `setState` và `toView`, không sửa `app.js`, test cũ hoặc seed; không triển khai selection/remaining-payment start trong lượt này. Tạo patch bổ sung từ commit review `50e41d6`, không có metadata tác giả hoặc `Co-authored-by`.
+Phạm vi tiếp tục: hoàn thiện riêng `POST /api/bookings/:id/receive` trong `fulfilment/{routes,service}.js`, thêm test HTTP mới và cập nhật contract/nhật ký. Giữ chữ ký `setState` và `toView`, không sửa `app.js`, test cũ hoặc seed; không triển khai selection/remaining-payment start trong lượt này.
 
+---
 
-## Prompt 7 — Toàn bộ phần Minh PA#4 trên commit 9c69efb (10–11/12/2026)
+## Prompt 8 — Toàn bộ phần Minh PA#4 trên commit 9c69efb (10–11/12/2026)
 
 Yêu cầu của người dùng (chuẩn hóa escape Markdown từ chat, giữ nguyên nội dung):
 
@@ -199,7 +222,6 @@ làm cho tôi phần ### 3.2. ĐẶNG HỒNG MINH — Hội thoại · trùng l�
 **Client:** StudioPage + components/studio/* (danh sách hội thoại có lọc, chat, canCreateBooking + lý do khóa, clash-check hiện lý do + gợi ý, gửi đề xuất thay thế, tạo booking có chọn nhân sự/số người, quản lý booking: đổi giờ/hủy/link, hiện payments, lateReceived) và CustomerChatSection (bí danh current, form yêu cầu có packageId/headcount, hiện đề xuất đã superseded).
 
 **Tài liệu của Minh:** docs/api/03-chat.md, 04-bookings.md, đoạn PATCH của 06-admin.md; docs/pa4/fragments/minh.md (các hàng R1, R2, R7, R3-giá + mô tả mô hình dữ liệu lịch/hội thoại cho §4).
-dựa trên commit 9c69efb763bfb2f4bab917a41a838bc535c0618d repo https://github.com/dhminh678/wad-pa.git
 ````
 
-Phạm vi: dùng nhánh riêng feat/minh-pa4 từ đúng commit trên; tuân theo AGENTS.md và TN. Giữ app.js, schema, seed và module của Phúc/Tuấn. Ngoại lệ hỗ trợ client cần thiết: một dòng ProtectedRoute truyền authExpiredNotice sang LoginPage khi logout; không thay kiểm quyền, AuthContext hay apiClient. Test cũ không sửa, không skip/only/todo. Giao patch không có metadata tác giả/Co-authored-by như yêu cầu trước; không push.
+Phạm vi: tuân theo AGENTS.md và TN. Giữ app.js, schema, seed và module của Phúc/Tuấn. Ngoại lệ hỗ trợ client cần thiết: một dòng ProtectedRoute truyền authExpiredNotice sang LoginPage khi logout; không thay kiểm quyền, AuthContext hay apiClient.

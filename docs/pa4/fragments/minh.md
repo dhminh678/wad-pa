@@ -1,6 +1,6 @@
-# Minh — Hội thoại, lịch và booking (PA#4)
+# Hội thoại, lịch và booking (PA#4)
 
-Cơ sở: commit `9c69efb763bfb2f4bab917a41a838bc535c0618d`. Phần này cung cấp nội dung ghép vào BACKEND.md §4–5 và §9–10; không thay phần accounts/settings/upload/payments của Tuấn/Phúc.
+Phần này cung cấp nội dung ghép vào BACKEND.md §4–5 và §9–10; không thay phần accounts/settings/upload/payments của Tuấn/Phúc.
 
 ## §4 — Mô hình dữ liệu và transaction
 

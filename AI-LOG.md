@@ -513,6 +513,34 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   - `client`: `npm run lint` exit 0 (1 cảnh báo `resultFor` có từ PA#3), `npm run build` OK.
 - **Chưa làm:** điểm và minh chứng trong `SELF_ASSESSMENT_REPORT.md` (T12, Ngày 6–7); chưa mở `docs/pa2/prototype/index.html` trên trình duyệt (chỉ kiểm đường dẫn ảnh tồn tại).
 
+### 2026-12-10 — Làm sớm giai đoạn A: T5 catalogue/admin, ma trận 403, S3 CORS, S5 upload, T8 client, BACKEND.md — Tuấn
+
+- **Tool:** Claude Code (desktop), model Claude Opus 5.5; PostgreSQL 17 trong Docker (`gradstudio-pg17`); khung xem trước của app để thử client với API thật.
+- **Request:** Prompt 5 trong `brief.md` — lên kế hoạch phần nào của Tuấn làm trước được không cần chờ, rồi "oke làm lun đi".
+- **Changed (theo thứ tự commit):**
+  - `8facb71` `docs(api)` `06-admin.md`: tạo Admin chỉ Superadmin, `role` trong body → `400`, e-mail/tên trùng → `409` kèm `fields`, mật khẩu 8–72; settings có giờ cuối tuần (thiếu khi PUT = giữ nguyên), nhắc 1–168 giờ, bỏ ví dụ `409`. Hai dòng `## Changes`.
+  - `1e26488` `chore(server)`: `VNP_URL` mẫu → `sandbox.vnpaytest.vn` (theo e-mail VNPay của Phúc) ở `config.js`, `.env.example`, `test/helpers.js`, TN §1.3.
+  - `5bc0a2e` **test(admin) đỏ** 0/8 (CAT 2, ADMIN 6) → `da418d5` **feat(admin)**: cột `position` cho catalogue, `admin/repo` + `admin/routes` (zod, `withTx`, `SELECT … FOR UPDATE` cho settings, `23505` → `409`), tùy chọn `message` cho `validate()` → 8/8.
+  - `d8ea98e` **test(auth)** ma trận `403` cho endpoint Superadmin (4 test).
+  - `1134c4b` **test(S3) đỏ** 2/5 → `2526a78` **feat(S3)** `corsExactOrigin` trong `app.js` (không gói `cors`, không `*`, `Vary: Origin`, preflight chỉ cho origin cấu hình) → 5/5.
+  - `46fd4c0` `docs(api)` đoạn upload của `05-staff.md` + endpoint `GET …/photos/:photoId/file`, fixture `docs/api/fixtures/html-named-photo.jpg`.
+  - `a5dd288` **test(S5) đỏ** 0/6 → `9d54d6b` **feat(S5)**: `uploads/sniff.js` (byte đầu), `uploads/storage.js` (UUID, cờ `wx`), `uploads/repo.js` (`isAssignedStaff` chỉ đọc `jobs`), `uploads/routes.js` (multer `limits`, `413`, xóa file nếu lỗi, phục vụ `image/*`) → 6/6.
+  - `ae2f29c` `fix(tools)`: `contract-check --only` mượn ví dụ đăng nhập của file khác.
+  - `965a1f4` `feat(T8)` client: `401` → xóa phiên, về `/login` kèm thông báo; `describeApiError`; `AuthImage.jsx`; Superadmin giờ cuối tuần; Home 6 gói theo người; `PreviewUploadForm` hiện bản lưu qua `AuthImage`.
+  - Commit tài liệu: `BACKEND.md` §4, §6, §7, hàng S1–S5 của §5; `CHANGELOG-NOI-BO.md`; mục này và Prompt 5.
+- **Lỗi trợ lý đã làm và cách bắt được:**
+  1. Test `AUTH-roles` **xanh ngay** khi viết (code `requireRole` đã có từ Ngày 1), nên không chứng minh được test bắt lỗi. **Xử lý:** thử đột biến — tạm bỏ `requireRole` ở `admin/routes.js` và phép so role trong `requireAuth` → 0/4 đỏ; khôi phục bằng `git checkout`, ghi vào thông điệp commit `d8ea98e`.
+  2. `contract-check --only 06-admin.md` báo mọi ví dụ có `{{token:…}}` là "no sign-in request example" vì file đó không có ví dụ login. Không sửa contract để né; sửa công cụ (`ae2f29c`) và giữ nguyên hành vi khi chạy toàn bộ.
+  3. Bản client đầu tiên hiện lỗi `409` "E-mail đã được dùng…" **hai lần** (dưới ô Email và cuối form). **Bắt bằng:** thử trên trình duyệt với API thật. **Sửa:** khi server trả `fields` thì chỉ hiện dưới trường.
+- **Rejected:** không có thay đổi test nào ngoài các test mới của Tuấn; `git diff -- server/test` rỗng trước mỗi commit `feat`. Không sửa file của Phúc/Minh (`StaffPage.jsx`, `BookingPhotoGallery.jsx` vẫn dùng `<img>` — đã ghi CHANGELOG-NOI-BO để hai bạn đổi sang `AuthImage`). Không gắn route `/thanh-toan/ket-qua` khi chưa có `PaymentResultPage.jsx`.
+- **Checked:**
+  - Mỗi test mới đỏ đúng lý do trước `feat` (CAT/ADMIN 0/8 do `404`, S3 2/5, S5 0/6 do `404`), trừ AUTH-roles (xem lỗi 1).
+  - `npm test` trên `gradstudio_test`: **48/49 pass**. Test đỏ duy nhất là của Phúc: `R4 deposit confirmed after slot was taken…` (`R4-deposit-booking.test.js:148`, `200 !== 409`), chờ `checkSlot` thật của Minh (điểm chờ W2), không thuộc phần Tuấn.
+  - S2 lịch sử: `git log --all --name-only` không có `.env`/`marking.env`; so giá trị thật của `JWT_SECRET`, `VNP_HASH_SECRET`, `VNP_TMN_CODE`, mật khẩu DB với toàn bộ `git log -p --all`: 0 lần xuất hiện (không in giá trị ra).
+  - `contract-check --only` trên seed mới: `01-auth` 23 PASS, `02-catalogue` 1 PASS, `06-admin` 14 PASS (mọi ví dụ của Tuấn), `05-staff` 10 PASS (mọi ví dụ upload/file). FAIL còn lại là `PATCH`/`receive` của Minh và `/api/staff/jobs` của Phúc (chưa làm), cùng dòng kiểm kê README.
+  - Client với API thật (seed mới): trang chủ 6 gói đúng giá/người; Superadmin tải giờ cuối tuần, chặn giờ đóng ≤ giờ mở, lưu được; e-mail trùng → `409` hiện một lần; token hỏng → về `/login` kèm thông báo; `AuthImage` hiện ảnh vừa upload (blob), hiện ô "chưa tải được ảnh" cho ảnh booking khác (`403`), ảnh `/assets` hiện thẳng. `npm run lint` (1 cảnh báo cũ `resultFor` của PA#3), `npm run build` OK.
+- **Chưa làm / chưa kiểm:** form upload chưa thử qua giao diện `StaffPage` vì `/api/staff/jobs` (Phúc) chưa có — đã thử `AuthImage` và API upload trực tiếp; chưa chạy `test:*` PA#3 của client (chạy với mock). Giai đoạn B: ma trận S1/S4 trên endpoint của Phúc/Minh, route `/thanh-toan/ket-qua`, thử `marking.env` với cổng thật.
+
 ### 2026-12-10 — Ngày 1: Môi trường cục bộ, contract `07-payments` & `05-staff` (jobs), test đỏ R8 & R4 — Phúc
 
 - **Tool:** Antigravity (Google DeepMind, model Gemini 4 Neon (High)); Node.js `v22.17.1`; Docker Desktop (`postgres:17-alpine`, `axllent/mailpit`).
@@ -594,14 +622,8 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
 ### 2026-12-10–11 — Phần Minh: hội thoại, lịch, booking, client và tài liệu
 
 - **Tool:** Codex (ChatGPT Work Mode), Git identity Codex hiện có; Node 22.22.0, PostgreSQL 17.9. Không giả danh thành viên nhóm.
-- **Request:** Prompt 7 trong brief.md; triển khai trọn phần 3.2 của Minh trên commit 9c69efb, thay cho lượt review đang dở khi người dùng chuyển nhiệm vụ.
+- **Request:** Prompt 7 trong brief.md; triển khai trọn phần 3.2, thay cho lượt review đang dở khi người dùng chuyển nhiệm vụ.
 - **Changed (theo thứ tự thực hiện, không xây lại lịch sử):**
-  - Nhánh feat/minh-pa4 tạo từ đúng 9c69efb, giữ các commit trước ở nhánh cũ.
-  - `02b1441` docs(api) trước code: 03-chat/04-bookings và riêng đoạn PATCH của 06-admin theo TN §2.2–2.5, chuyển payment examples cũ khỏi 04 vì đã có 07. Login example được thêm vào mỗi file của Minh để --only xử lý token; không sửa phần accounts/settings của Tuấn.
-  - `711f0d1` test(R1), đỏ 0/7 vì route còn khung; `93c61ca` feat(R1) engine/hours/suggest/validation/routes. R1 + R4 hiện có xanh 11/11, gồm ca R4 từng chờ stub checkSlot. Giữ chữ ký checkSlot/checkOpeningHours; engine không áp giờ mở cửa cho deposit recheck.
-  - `1bfa064` test(R2), đỏ 0/10 trước code. `e525f59` feat(R2): repo/service/routes conversations + bookings, khóa current theo khách, máy trạng thái proposal, canCreateBooking, ownership, filter/sort, tạo booking duy nhất sau agree, tiền từ money.js, view đủ assignments/headcount/unitPrice/payment/khóa. Xanh 10/10.
-  - `5f5edf9` test(R7), đỏ 0/8 trước PATCH. `a20f226` feat(R7): lockSchedule trước booking row lock; chặn pending, kiểm R1/giờ/chụp, no-op, hủy giữ việc/tiền, nhắc chưa gửi supersede, cọc chờ đổi giờ tự booked/gán việc/nhắc, link cần đủ tiền + chỉnh xong. Xanh 8/8.
-  - `888ea96` test(R2) thêm hai ca review, đỏ 0/2, rồi `55fdcef` fix so yêu cầu mới với proposal mới nhất. Không sửa test để qua.
   - Client: StudioPage/forms giữ layout/CSS, nối API thật, proposal thay thế, gói/số người/staff/editor, filter/sort booking, payment/late receipt, server reason; customer current/ID/thread mới, package/headcount/extras và superseded. useWorkspaceRequest xử lý 401. Một dòng ProtectedRoute (file của Tuấn) truyền notice để không mất thông báo khi redirect; đã giải thích trong tiến trình, cần Tuấn đọc khi ghép. Không sửa app.js, AuthContext/apiClient, server config/catalogue/admin/upload hay module Phúc.
   - docs/pa4/fragments/minh.md: mô hình dữ liệu, khóa, bảng Rule→file→test→request, hướng dẫn kiểm và điểm phụ thuộc; brief/AI-LOG/changelog cập nhật ngay cuối tác vụ.
 - **Lỗi trợ lý được bắt và sửa:**
@@ -617,3 +639,14 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   - Playwright không có browser binary; thử tải Chromium bị CDN trả 403. Không bỏ qua kiểm chức năng: dùng DOM như trên, nhưng chưa xác minh responsive/keyboard layout trong Chromium thật. Không thêm jsdom/Playwright dependency vào project: công cụ tạm ở scratch, project lock không đổi.
   - git diff --check sạch; test S2 tiếp tục pass (env chỉ config, không secret fallback). Không gọi gateway thật, không gửi mail hay thông báo ra ngoài.
 - **Giới hạn bàn giao:** catalogue production và accounts/settings/upload của Tuấn, selection/remaining-payment start/jobs/reminder sending của Phúc còn scaffold ở base. Catalogue thiếu làm Studio hiện lỗi/thử lại danh sách gói; không tuyên bố UI production chạy trọn G1–G11. ProtectedRoute có một dòng tích hợp notice cần Tuấn review. Minh fragment mô tả đầy đủ những phần đã làm và điểm chờ còn lại.
+
+### 2026-12-11 — Giải quyết xung đột merge hai phía
+
+- **Tool:** Copilot SDK trong VS Code.
+- **Request:** Xử lý các conflict markers còn lại trong `brief.md` và `client/src/auth/ProtectedRoute.jsx`.
+- **Changed:**
+  - Giữ đồng thời nội dung Prompt 5–7 của Minh và phần Prompt 5 của Tuấn; phần Tuấn được đổi thành Prompt 8 để tránh trùng số thứ tự.
+  - ProtectedRoute giữ cả thông báo 401 từ `sessionNotice` và thông báo được truyền qua `location.state.authExpiredNotice`, với `sessionNotice` ưu tiên trước.
+  - Không thay đổi nội dung nghiệp vụ hoặc test trong lượt giải quyết này.
+- **Checked:** Không còn marker `<<<<<<<`, `=======`, `>>>>>>>` trong hai file; `git diff --check` không báo lỗi whitespace.
+- **Rejected:** Không xóa nội dung prompt của một phía; không thêm commit hoặc commit merge trong lượt xử lý này.

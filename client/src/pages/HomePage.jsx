@@ -36,6 +36,15 @@ function formatPrice(value) {
   return `${new Intl.NumberFormat('vi-VN').format(value)}đ`
 }
 
+function formatHours(value) {
+  return typeof value === 'number' ? new Intl.NumberFormat('vi-VN').format(value) : value
+}
+
+// per_person packages: price is per person, total = price × headcount (docs/api/02-catalogue.md).
+function packagePrice(item) {
+  return item.pricing === 'per_person' ? `${formatPrice(item.price)}/người` : formatPrice(item.price)
+}
+
 function CatalogueSections({ catalogue, onSelectPackage }) {
   const services = Array.isArray(catalogue.services) ? catalogue.services : []
   const packages = Array.isArray(catalogue.packages) ? catalogue.packages : []
@@ -68,7 +77,10 @@ function CatalogueSections({ catalogue, onSelectPackage }) {
                 )}
                 <h3>{service.name}</h3>
                 {servicePresentation[service.id] && <p>{servicePresentation[service.id].description}</p>}
-                <p className="price">Từ {formatPrice(service.fromPrice)}</p>
+                <p className="price">
+                  Từ {formatPrice(service.fromPrice)}
+                  {packages.some((item) => item.serviceId === service.id && item.pricing === 'per_person' && item.price === service.fromPrice) && '/người'}
+                </p>
                 <a className="gs-btn gs-btn--secondary catalogue-inquiry" href="#chat" onClick={() => onSelectPackage(service.name)}>
                   Hỏi về gói này
                 </a>
@@ -85,8 +97,14 @@ function CatalogueSections({ catalogue, onSelectPackage }) {
             {packages.map((item) => (
               <article className="gs-card catalogue-card" key={item.id}>
                 <h3>{item.name}</h3>
-                <p>{item.shootHours} giờ chụp · {item.editedPhotos} ảnh chỉnh</p>
-                <p className="price">{formatPrice(item.price)}</p>
+                <p>{formatHours(item.shootHours)} giờ chụp · {item.editedPhotos} ảnh chỉnh{item.includesMakeup ? ' · đã gồm makeup' : ''}</p>
+                {item.pricing === 'per_person' && (
+                  <p className="meta">
+                    Tính theo số người ({item.minHeadcount}–{item.maxHeadcount} người): tổng tiền = giá mỗi người × số người.
+                    Số ảnh chỉnh không đổi theo số người.
+                  </p>
+                )}
+                <p className="price">{packagePrice(item)}</p>
                 <a className="gs-btn gs-btn--secondary catalogue-inquiry" href="#chat" onClick={() => onSelectPackage(item.name)}>
                   Hỏi về gói này
                 </a>
@@ -103,7 +121,8 @@ function CatalogueSections({ catalogue, onSelectPackage }) {
             {extras.map((extra) => (
               <li className="gs-card catalogue-list__item" key={extra.id}>
                 <h3>{extra.name}</h3>
-                <p className="price">{formatPrice(extra.price)}</p>
+                <p className="price">{extra.price ? formatPrice(extra.price) : 'Không tính thêm phí'}</p>
+                {!extra.price && <p className="meta">Studio ghi nhận yêu cầu này trên booking; giá booking là giá gói.</p>}
               </li>
             ))}
           </ul>

@@ -24,16 +24,18 @@ CREATE TABLE staff_unavailability (
   id serial PRIMARY KEY, staff_id text NOT NULL REFERENCES users(id),
   day date NOT NULL, start_min smallint NOT NULL, end_min smallint NOT NULL, reason text
 );
-CREATE TABLE services (id text PRIMARY KEY, name text NOT NULL, from_price integer NOT NULL);
+-- position: display order in the catalogue (added column, TN Phụ lục A allows new columns)
+CREATE TABLE services (id text PRIMARY KEY, name text NOT NULL, from_price integer NOT NULL, position smallint NOT NULL DEFAULT 0);
 CREATE TABLE packages (
   id text PRIMARY KEY, service_id text NOT NULL REFERENCES services(id), name text NOT NULL,
   shoot_minutes smallint NOT NULL, edited_photos smallint NOT NULL,
   price integer NOT NULL, pricing text NOT NULL CHECK (pricing IN ('fixed','per_person')),
-  min_headcount smallint, max_headcount smallint, includes_makeup boolean NOT NULL DEFAULT false
+  min_headcount smallint, max_headcount smallint, includes_makeup boolean NOT NULL DEFAULT false,
+  position smallint NOT NULL DEFAULT 0
 );
-CREATE TABLE extras  (id text PRIMARY KEY, name text NOT NULL, price integer NOT NULL DEFAULT 0);
-CREATE TABLE reviews (id text PRIMARY KEY, customer_name text NOT NULL, rating smallint NOT NULL, comment text NOT NULL);
-CREATE TABLE sample_photos (id text PRIMARY KEY, alt text NOT NULL, url text NOT NULL);
+CREATE TABLE extras  (id text PRIMARY KEY, name text NOT NULL, price integer NOT NULL DEFAULT 0, position smallint NOT NULL DEFAULT 0);
+CREATE TABLE reviews (id text PRIMARY KEY, customer_name text NOT NULL, rating smallint NOT NULL, comment text NOT NULL, position smallint NOT NULL DEFAULT 0);
+CREATE TABLE sample_photos (id text PRIMARY KEY, alt text NOT NULL, url text NOT NULL, position smallint NOT NULL DEFAULT 0);
 
 CREATE TABLE conversations (
   id text PRIMARY KEY, customer_id text NOT NULL REFERENCES users(id),

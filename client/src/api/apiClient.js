@@ -6,6 +6,23 @@ export class ApiError extends Error {
     this.code = code
     this.fields = fields ?? {}
   }
+
+  /** The server's per-field reasons, e.g. ["Nhập e-mail hợp lệ.", …]. */
+  fieldMessages() {
+    return [...new Set(Object.values(this.fields).filter((value) => typeof value === 'string' && value))]
+  }
+}
+
+/**
+ * One line for places that show a single message (banners, alerts): the server's message
+ * followed by its field reasons, so the user always sees why the server refused.
+ */
+export function describeApiError(error, fallback = 'Đã có lỗi khi kết nối tới máy chủ.') {
+  if (!error) return fallback
+  const message = error.message || fallback
+  if (!(error instanceof ApiError)) return message
+  const details = error.fieldMessages().filter((item) => item !== message)
+  return details.length ? `${message} ${details.join(' ')}` : message
 }
 
 export async function apiRequest(path, { method = 'GET', token, body, headers, signal } = {}) {
@@ -27,12 +44,18 @@ export async function apiRequest(path, { method = 'GET', token, body, headers, s
     }
   }
 
-  const response = await fetch(path, {
-    method,
-    headers: requestHeaders,
-    body: requestBody,
-    signal,
-  })
+  let response
+  try {
+    response = await fetch(path, {
+      method,
+      headers: requestHeaders,
+      body: requestBody,
+      signal,
+    })
+  } catch (cause) {
+    if (cause?.name === 'AbortError') throw cause
+    throw new ApiError('Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.', { status: 0, code: 'NETWORK_ERROR' })
+  }
 
   let payload = null
   try {
