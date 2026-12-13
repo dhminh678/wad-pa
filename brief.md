@@ -353,80 +353,100 @@ Phạm vi file: `client/src/pages/PaymentResultPage.jsx`, `brief.md`, `AI-LOG.md
 ```
 
 
-## Prompt 17 — Kiểm tra thứ tự commit PA#4 (13/12/2026)
+## Prompt 17 — Minh — Kiểm tra thứ tự commit PA#4 (13/12/2026)
 
-Repo áp dụng: `https://github.com/nguyenanhtuan2702/gradstudio-pa2-repo.git` theo chỉ định nguồn làm việc chính của người dùng. Yêu cầu thực tế trong chat:
+**Công cụ:** ChatGPT Work Mode.
 
-```plaintext
-Kiểm tra lỗi thứ tự commit PA#4:
+Yêu cầu nguyên văn:
 
-Đọc AGENTS.md, docs/pa4/PhanCongPA4.md và phần quy trình Git/test trong docs/pa4/ThongNhatKyThuatPA4.md trước khi làm.
+> Kiểm tra lỗi thứ tự commit PA#4:
+>
+> Đọc AGENTS.md, docs/pa4/PhanCongPA4.md và phần quy trình Git/test trong docs/pa4/ThongNhatKyThuatPA4.md trước khi làm.
+>
+> Vấn đề cần xác minh:
+> Commit e611471 có dấu hiệu gộp contract, test và implementation vào cùng một commit, trong khi quy định yêu cầu:
+> docs(api) → test chạy đỏ đúng lý do → code làm test xanh.
+>
+> Yêu cầu:
+> 1. Fetch lịch sử mới nhất, kiểm tra các nhánh và nội dung commit thực tế. Nếu clone shallow thì tải đủ lịch sử cần thiết.
+> 2. Chỉ rõ nhóm file nào được thêm/sửa cùng commit, và lịch sử hiện có chứng minh được hay chưa chứng minh được quy trình test-first.
+> 3. Kiểm tra xem có các commit gốc tách riêng trên nhánh khác không; nếu có, dẫn hash và nhánh làm bằng chứng.
+> 4. Cập nhật AI-LOG.md trung thực về phần bằng chứng còn thiếu. Không ghi rằng đã test đỏ nếu chưa có kết quả xác minh.
+> 5. Với các sửa lỗi tiếp theo, thực hiện thật theo thứ tự: viết test → chạy đỏ → commit test → sửa code → chạy xanh → commit code.
+>
+> Ràng buộc:
+> - Không rebase, reset, amend, force-push hoặc viết lại lịch sử đã chia sẻ.
+> - Không tách lại code đã hoàn thành để giả lập lịch sử test-first.
+> - Không đổi tác giả hoặc thời gian commit.
+> - Không sửa, nới hoặc bỏ test để làm xanh.
+> - Không thay đổi chức năng ngoài phạm vi kiểm tra này.
+>
+> Báo cáo rõ: phát hiện, bằng chứng commit, tài liệu đã cập nhật và những điểm không thể khắc phục bằng lịch sử hiện có.
 
-Vấn đề cần xác minh:
-Commit e611471 có dấu hiệu gộp contract, test và implementation vào cùng một commit, trong khi quy định yêu cầu:
-docs(api) → test chạy đỏ đúng lý do → code làm test xanh.
+Phạm vi trợ lý tự rút ra từ rubric PA#4 (Tests, AI-LOG.md, Commit history), `AGENTS.md` và quy trình Git/test trong TN:
 
-Yêu cầu:
-1. Fetch lịch sử mới nhất, kiểm tra các nhánh và nội dung commit thực tế. Nếu clone shallow thì tải đủ lịch sử cần thiết.
-2. Chỉ rõ nhóm file nào được thêm/sửa cùng commit, và lịch sử hiện có chứng minh được hay chưa chứng minh được quy trình test-first.
-3. Kiểm tra xem có các commit gốc tách riêng trên nhánh khác không; nếu có, dẫn hash và nhánh làm bằng chứng.
-4. Cập nhật AI-LOG.md trung thực về phần bằng chứng còn thiếu. Không ghi rằng đã test đỏ nếu chưa có kết quả xác minh.
-5. Với các sửa lỗi tiếp theo, thực hiện thật theo thứ tự: viết test → chạy đỏ → commit test → sửa code → chạy xanh → commit code.
-
-Ràng buộc:
-- Không rebase, reset, amend, force-push hoặc viết lại lịch sử đã chia sẻ.
-- Không tách lại code đã hoàn thành để giả lập lịch sử test-first.
-- Không đổi tác giả hoặc thời gian commit.
-- Không sửa, nới hoặc bỏ test để làm xanh.
-- Không thay đổi chức năng ngoài phạm vi kiểm tra này.
-
-Báo cáo rõ: phát hiện, bằng chứng commit, tài liệu đã cập nhật và những điểm không thể khắc phục bằng lịch sử hiện có.
+```text
+Nhiệm vụ: kiểm tra nội dung và lịch sử commit e611471; đối chiếu contract, test và implementation, tìm bằng chứng các commit tách riêng nếu có; cập nhật AI-LOG.md về giới hạn bằng chứng.
+Ràng buộc: chỉ kiểm chứng và sửa tài liệu; không viết lại lịch sử, không đổi tác giả/thời gian, không tách lại code để giả lập test-first, không sửa hoặc nới test. Không ghi đã chạy đỏ nếu chưa xác minh được.
+Kiểm tra: đối chiếu các nhánh/commit và phạm vi diff, kiểm git diff --check; báo rõ điều đã chứng minh, điều còn thiếu và các lệnh thực sự đã chạy.
 ```
 
 ---
 
-## Prompt 18 — Ngăn deadlock giữa chat và tạo booking (13/12/2026)
+## Prompt 18 — Minh — Sửa deadlock giữa chat và tạo booking (13/12/2026)
 
 **Công cụ:** ChatGPT Work Mode.
 
-**Chỉ dẫn triển khai do trợ lý soạn cho tác vụ này; không phải yêu cầu nguyên văn:**
+Yêu cầu triển khai (do trợ lý soạn, không phải nguyên văn người dùng):
+
+> Sửa deadlock khi khách gửi tin nhắn đồng thời với Admin tạo booking trên cùng hội thoại. Hai thao tác hợp lệ phải thành công, vẫn giữ kiểm quyền, transaction và quy tắc hai tin đầu của cùng khách dùng một hội thoại.
+
+Phạm vi trợ lý tự rút ra từ rubric PA#4 (R2, Tests, Commit history), `AGENTS.md` và TN §2.2, §5.2, §8:
 
 ```text
-Đọc AGENTS.md, rubric PA#4, PhanCongPA4 §3.2 và ThongNhatKyThuatPA4 §2.2, §5.2, §8 trước khi sửa. Kiểm tra luồng resolveForWrite trong conversations/repo.js và createBooking/insert trong bookings: chat giữ khóa users rồi đợi conversation, còn create giữ conversation rồi INSERT cần khóa ngoại users. Sửa đúng tranh chấp này, giữ transaction, ownership và việc hai tin đầu cùng khách dùng một thread.
-
-Thực hiện docs → test đỏ → code thật: bổ sung bảo đảm chat 200 và create 201 khi cùng hội thoại vào docs/api/03-chat.md, 04-bookings.md, thêm Changes và commit docs(api). Viết test R2 gửi HTTP thật tới Express/PostgreSQL riêng, điều phối tại các khóa thực để tái hiện ổn định, không giả kết quả SQL/HTTP. Chạy thấy đỏ vì một request 500/deadlock; lưu kết quả thật và commit test(R2) trước khi sửa production. Sau đó chọn khóa tương thích với kiểm khóa ngoại mà vẫn tuần tự hóa định tuyến theo khách; không bắt rồi nuốt deadlock, không bỏ khóa/kiểm quyền và không sửa module của thành viên khác.
-
-Chạy lại test mới cùng các test R2 về current, hai tin đầu và hai create đồng thời; kiểm dữ liệu chat/booking chỉ ghi một lần. Chạy git diff -- server/test sau sửa để chứng minh test đã commit không bị đổi. Ghi lệnh và kết quả đỏ/xanh thật vào AI-LOG.md, không viết lại lịch sử, không thêm Co-authored-by và chỉ commit bằng user.name/user.email đã được cung cấp.
+Nhiệm vụ: kiểm tra resolveForWrite trong conversations/repo.js và createBooking/insert trong bookings; loại bỏ vòng chờ users → conversation và conversation → khóa ngoại users.
+Phạm vi file: docs/api/03-chat.md, docs/api/04-bookings.md, server/src/conversations/repo.js, server/test/R2-chat-booking-concurrency.test.js, brief.md, AI-LOG.md.
+Ràng buộc: dùng Node 22, Express 5 và PostgreSQL 17; giữ chữ ký helper, ownership và khóa tuần tự theo khách; chọn khóa tương thích kiểm khóa ngoại; không bắt/nuốt deadlock, không bỏ khóa hoặc sửa module của thành viên khác; không đổi schema, seed hay dependency server.
+Quy trình: bổ sung bảo đảm chat 200/create 201 và Changes, commit docs(api); viết test R2 gửi HTTP thật, điều phối sau các khóa PostgreSQL thật, không giả kết quả SQL/HTTP; chạy đỏ vì 500/deadlock rồi commit test; sửa production và chạy xanh sau đó. Không sửa/nới/bỏ test, không viết lại lịch sử.
+Kiểm tra: chạy test mới cùng R2 current, hai tin đầu và hai create đồng thời; xác nhận chat/booking được lưu đúng một lần; kiểm git diff -- server/test sau sửa; ghi lệnh và kết quả đỏ/xanh thật vào AI-LOG.md. Không thêm Co-authored-by; dùng user.name/user.email đã cung cấp.
 ```
 
 ---
 
-## Prompt 19 — Đồng bộ hội thoại current giữa màn hình và đích gửi (13/12/2026)
+## Prompt 19 — Minh — Đồng bộ hội thoại `current` giữa hiển thị và gửi tin (13/12/2026)
 
 **Công cụ:** ChatGPT Work Mode.
 
-**Chỉ dẫn triển khai do trợ lý soạn cho tác vụ này; không phải yêu cầu nguyên văn:**
+Yêu cầu triển khai (do trợ lý soạn, không phải nguyên văn người dùng):
+
+> Đồng bộ hội thoại current để nội dung đang hiển thị và đích gửi chat/yêu cầu luôn khớp nhau. Gửi đề xuất vào hội thoại có tin cũ không được khiến màn hình chọn sai hội thoại; tin mới từ tab khác không được âm thầm đổi đích gửi.
+
+Phạm vi trợ lý tự rút ra từ rubric PA#4 (R2, S4, luồng client dùng API thật), `AGENTS.md` và TN §2.2:
 
 ```text
-Đọc AGENTS.md, rubric PA#4 và TN §2.2; kiểm tra GET conversations, resolveForWrite(current) và CustomerChatSection. Tái hiện hai hội thoại chưa có booking: A có tin cũ, B có tin mới, Admin đề xuất vào A làm updated_at của A mới hơn. Màn hình current phải hiển thị B theo tiêu chí tin nhắn mới nhất và gửi đúng thread đang thấy; không được hiển thị A rồi lưu tin vào B.
-
-Commit docs(api) trước: mô tả rõ thời điểm tin nhắn mới nhất, chỉ fallback updated_at nếu thread chưa có tin, id làm tie-break; bổ sung Changes và quy tắc client ghim id đang hiển thị khi gửi, giữ current khi chưa có thread. Viết test R2 gửi HTTP thật để so danh sách với định tuyến sau đề xuất, cùng test DOM chạy client thật trên API/PostgreSQL. Test DOM cần cả tình huống B đang hiển thị nhưng A có tin mới từ nơi khác trước khi gửi chat/yêu cầu. Chạy các test đỏ vì sai thứ tự/sai đích; ghi lỗi thực tế và commit test trước code.
-
-Sau đó đồng bộ thứ tự SQL và ghim thread hiển thị cho thao tác gửi; giữ scope customer từ token, lọc status và các quy tắc thread đã có booking/hoàn thành, không thêm mock vào production. Chạy lại test mới, test R2/S4 liên quan, lint/build. Không sửa assert để xanh; kiểm git diff -- server/test và client/tests sau sửa. Ghi bằng chứng đỏ/xanh, dependency kiểm thử nếu có và giới hạn DOM khác trình duyệt thực vào AI-LOG.md; không sửa lịch sử hay chức năng ngoài lỗi này.
+Nhiệm vụ: kiểm tra GET conversations, resolveForWrite(current) và CustomerChatSection; tái hiện A có tin cũ, B có tin mới, Admin gửi proposal vào A làm updated_at của A mới hơn.
+Phạm vi file: docs/api/03-chat.md, server/src/conversations/repo.js, client/src/components/CustomerChatSection.jsx, server/test/R2-current-display.test.js, client/tests/pa4-current.test.mjs, helper/dependency kiểm thử client, brief.md, AI-LOG.md.
+Ràng buộc: sắp theo thời điểm tin nhắn mới nhất, chỉ fallback updated_at nếu chưa có tin, tie-break bằng id; giữ scope customer từ token, lọc status và quy tắc thread đã có booking/hoàn thành. Client ghim id đang hiển thị khi gửi, vẫn dùng current nếu chưa có thread. Không thêm field API, mock production hoặc mở rộng quyền truy cập.
+Quy trình: cập nhật contract và Changes rồi commit docs(api); viết test R2 HTTP thật và test DOM chạy client thật với API/PostgreSQL; kiểm cả trường hợp A nhận tin mới sau khi B đã hiển thị nhưng trước khi gửi chat/request. Chạy đỏ do sai thứ tự/đích gửi, ghi kết quả và commit test trước code; sau đó đồng bộ SQL và đích gửi cho xanh.
+Kiểm tra: chạy test mới, R2/S4 liên quan, lint/build; kiểm git diff -- server/test client/tests để giữ nguyên test đã commit. Dependency mới không có preinstall/install/postinstall và phải cài được bằng npm ci --ignore-scripts. Ghi kết quả thật, dependency và giới hạn DOM so với browser vào AI-LOG.md; không viết lại lịch sử hoặc sửa ngoài phạm vi.
 ```
 
 ---
 
-## Prompt 20 — Đồng bộ gói và số người khi tạo booking (13/12/2026)
+## Prompt 20 — Minh — Đồng bộ gói và số người khi tạo booking (13/12/2026)
 
 **Công cụ:** ChatGPT Work Mode.
 
-**Chỉ dẫn triển khai do trợ lý soạn cho tác vụ này; không phải yêu cầu nguyên văn:**
+Yêu cầu triển khai (do trợ lý soạn, không phải nguyên văn người dùng):
+
+> Sửa form tạo booking giữ gói hoặc số người cũ sau khi tư vấn thay đổi. Sau đề xuất đổi gói, khách đồng ý và Admin cập nhật hội thoại, form phải tạo được booking bằng đúng gói đã tư vấn; dữ liệu nguồn không đổi thì refresh vẫn giữ bản nháp đang nhập.
+
+Phạm vi trợ lý tự rút ra từ rubric PA#4 (R2, R3, luồng client dùng API thật), `AGENTS.md`, TN §2.2, §2.4, §2.5 và contract chat/booking:
 
 ```text
-Đọc AGENTS.md, rubric PA#4, TN §2.2/§2.4/§2.5 và contract chat/booking. Kiểm tra SchedulePanel, callback onProposal của StudioPage, BookingForm và useSubmitForm: server cập nhật request.packageId khi gửi đề xuất đổi gói, nhưng client chỉ thay proposal, còn initialValues của form chỉ được dùng lần đầu. Sửa việc giữ gói/số người cũ, không bỏ kiểm tra 409 gói không khớp ở server.
-
-Làm docs → test đỏ → code: cập nhật docs/api/03-chat.md, 04-bookings.md và Changes để ghi rõ cách client đồng bộ gói/headcount, giữ proposal response hiện có; commit docs(api). Thêm test DOM chạy bundle React thật với API/PostgreSQL thật: request Premium → Admin đổi sang Chân dung → pending khóa tạo booking → khách agree → cập nhật hội thoại → POST booking 201 bằng đúng gói và tiền server. Thêm tình huống headcount đổi nhưng proposalId giữ nguyên: form phải nhận số người mới; refresh không đổi request phải giữ giá trị đang nhập. Chạy đỏ vì form vẫn dùng dữ liệu cũ, lưu kết quả và commit test(R2) trước production.
-
-Sau đó đồng bộ request.packageId khi nhận đề xuất thành công và đồng bộ form theo dữ liệu gói/headcount thay đổi có chủ đích; không reset form ở mọi render, không can thiệp useSubmitForm dùng chung nếu không cần. Giữ lựa chọn nhân sự, khóa canCreateBooking, cách hiển thị lỗi và giá tính phía server; không gửi trường tiền/status. Chạy test mới, toàn bộ server npm test, client test:pa4/lint/build và contract liên quan trên seed mới. Giữ nguyên test đã commit, ghi lệnh/đỏ/xanh và giới hạn kiểm thử vào AI-LOG.md; không sửa lịch sử hay các phần ngoài ba lỗi được giao.
+Nhiệm vụ: kiểm tra SchedulePanel, callback onProposal trong StudioPage, BookingForm và useSubmitForm; đồng bộ request.packageId sau proposal thành công và khởi tạo lại form khi nguồn packageId/headcount thực sự thay đổi, kể cả proposalId giữ nguyên.
+Phạm vi file: docs/api/03-chat.md, docs/api/04-bookings.md, client/src/components/studio/SchedulePanel.jsx, client/src/pages/StudioPage.jsx, client/tests/pa4-booking-package.test.mjs, docs/pa4/fragments/minh.md, brief.md, AI-LOG.md.
+Ràng buộc: giữ proposal response, lựa chọn nhân sự, canCreateBooking/lý do khóa và lỗi server; không bỏ kiểm tra 409 gói không khớp, không gửi tiền/status từ client; giá vẫn do server quyết định. Không reset form ở mọi render, không sửa helper form dùng chung/seed/test để che lỗi.
+Quy trình: làm rõ contract và Changes rồi commit docs(api); viết test DOM với bundle React, HTTP và PostgreSQL thật: Premium → Chân dung → pending khóa tạo → agree → cập nhật → create 201 đúng gói/tiền; thêm headcount đổi với cùng proposalId và refresh nguồn không đổi giữ draft. Chạy đỏ do dữ liệu cũ, ghi kết quả và commit test trước khi sửa production; sửa code rồi chạy xanh, giữ nguyên assert.
+Kiểm tra: test mới, server npm test, client test:pa4/lint/build và contract liên quan trên seed/start mới cho từng file; kiểm git diff -- server/test client/tests. Ghi lệnh, kết quả đỏ/xanh và giới hạn vào AI-LOG.md; không rebase/reset/amend/force-push hoặc thay đổi chức năng ngoài ba lỗi được giao.
 ```

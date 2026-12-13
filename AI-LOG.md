@@ -777,7 +777,7 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
 - **Chưa kiểm:** Chưa chạy lại `npm test` phía server vì sửa đổi chỉ nằm trong `client/src/pages/PaymentResultPage.jsx`.
 
 
-### 2026-12-13 — Audit commit PA4 e611471
+### 2026-12-13 — Kiểm tra thứ tự commit PA#4 e611471 — Minh
 
 - **Tool:** Codex (ChatGPT Work Mode), Git CLI; chỉ đọc lịch sử và cập nhật tài liệu.
 - **Request:** Prompt 17 trong `brief.md` — xác minh thứ tự contract → test đỏ → implementation của `e611471`, tìm commit gốc trên các nhánh origin và ghi trung thực bằng chứng còn thiếu; không viết lại lịch sử hoặc thay đổi chức năng.
@@ -811,7 +811,7 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
 - **Giới hạn không thể khắc phục bằng audit:** không thể phục hồi bằng chứng test-first của phần cũ chỉ bằng commit tài liệu hoặc việc tách lại commit hiện tại. Nếu tìm được nhánh/bundle/commit gốc có thật từ người giữ workspace cũ thì phải kiểm lại khả năng đọc commit, quan hệ tổ tiên và log chạy test trước khi bổ sung kết luận. Việc không thấy trên refs công khai không chứng minh các object không reachable hoặc nhánh riêng chưa push không tồn tại.
 - **Validation:** `git diff --check` và kiểm phạm vi diff; chỉ `AI-LOG.md` và `brief.md` thay đổi. Các kết quả Git ở trên được đọc trực tiếp trong lượt audit, không lấy số test trước đây làm bằng chứng đỏ/xanh mới.
 
-### 2026-12-13 — R2: chat đồng thời tạo booking — chuẩn bị contract
+### 2026-12-13 — Sửa deadlock giữa chat và tạo booking — Minh
 
 - **Tool:** ChatGPT Work Mode.
 - **Phạm vi:** Bảo đảm chat và tạo booking hợp lệ trên cùng hội thoại không deadlock; chỉ sửa phần hội thoại/booking được giao.
@@ -826,7 +826,7 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
 - **Rejected:** Không bắt/nuốt deadlock, không bỏ khóa theo khách, không sửa assert để xanh; không sửa modules ngoài phạm vi.
 - **Xanh (R2):** Cùng test mới cộng R2-conversations-bookings và R2-request-revision → **13/13 pass**, không skip. `FOR NO KEY UPDATE` giữ tuần tự hóa các yêu cầu cùng khách nhưng tương thích `KEY SHARE` của FK khi tạo booking. `git diff -- server/test` rỗng sau sửa; test đỏ được giữ nguyên.
 
-### 2026-12-13 — R2: thống nhất current — chuẩn bị contract
+### 2026-12-13 — Đồng bộ hội thoại `current` giữa hiển thị và gửi tin — Minh
 
 - **Tool:** ChatGPT Work Mode; chỉ dẫn triển khai do trợ lý soạn tại Prompt 19, không phải yêu cầu nguyên văn.
 - **Contract trước:** GET dùng thứ tự tin nhắn như current; thao tác trên UI ghim thread đang hiển thị để tránh đổi đích khi thread khác có tin mới. Chưa thêm test/code ở commit này.
@@ -837,7 +837,7 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
 - **Rejected:** Không thêm timestamp/field API để che lệch thứ tự, không mở rộng quyền customer, không sửa test đã commit.
 - **Xanh:** R2-current-display + concurrency + conversations-bookings + request-revision → **14/14 pass**. `cd client && npm run test:pa4` → **2/2 pass**, chat 200 và request 201 cùng lưu vào B đang xem dù A mới có tin. Danh sách và current cùng chọn thời điểm tin nhắn, không thêm field; client ghim id hiển thị, vẫn dùng current khi chưa có thread. `git diff -- server/test client/tests` rỗng sau sửa code; giữ nguyên test đỏ.
 
-### 2026-12-13 — R2/R3: đồng bộ gói/số người trong form booking — chuẩn bị contract
+### 2026-12-13 — Đồng bộ gói và số người khi tạo booking — Minh
 
 - **Tool:** ChatGPT Work Mode; Prompt 20 là chỉ dẫn triển khai do trợ lý soạn, không phải yêu cầu nguyên văn.
 - **Contract trước:** Làm rõ request.packageId sau proposal và việc form đồng bộ theo gói/headcount đã thay đổi; proposal response và kiểm giá phía server giữ nguyên. Chưa thêm test/code ở commit này.
@@ -858,3 +858,11 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
 - Chuỗi commit gốc: deadlock `9323002 → cbf8ce7 → 7ceb168`; current `cadc674 → 12cbc79 → 71dda77`; gói/số người `05ef67f → 44bc704 → commit code chứa mục này`. Khi git am, hash có thể khác vì committer/date tại máy áp dụng; các thay đổi/test và thứ tự vẫn giữ nguyên.
 - Giới hạn: DOM chạy bundle React với HTTP/PostgreSQL thật, không coi là kiểm Chromium/responsive/keyboard layout. Build local đã kiểm; client/dist thuộc phần đóng gói chung, không thêm generated assets vào patch. Chưa gọi gateway thật hoặc gửi thư ra ngoài; chưa push.
 - Các Prompt 18–20 là chỉ dẫn được trợ lý soạn trước khi triển khai từng phần, được gắn nhãn rõ; không thay thế hay giả làm yêu cầu nguyên văn của người dùng. Chúng không chứa địa chỉ repo. Không tự nhận đã đáp ứng toàn bộ tiêu chí brief nguyên văn của rubric khi thiếu nội dung đó.
+
+### 2026-12-13 — Chuẩn hóa brief và tiêu đề AI-LOG — Minh
+
+- **Tool:** ChatGPT Work Mode.
+- **Request:** Định dạng Prompt 17–20 theo mẫu công cụ, yêu cầu và phạm vi; bổ sung tên Minh vào tựa đề nhật ký tương ứng; chuẩn bị patch trên nền 84553ea gồm cả ba bản sửa chức năng.
+- **Changed:** brief.md dùng tựa đề có Minh, yêu cầu dạng trích dẫn và khối phạm vi theo mẫu; tựa đề audit và ba bản sửa trong AI-LOG nêu công việc, kết thúc bằng — Minh. Bỏ dòng địa chỉ/phạm vi repo ở Prompt 17; giữ nguyên yêu cầu thật của mục này. Giữ nhãn chỉ dẫn do trợ lý soạn, không biến chúng thành yêu cầu nguyên văn.
+- **Rejected:** Không đổi công cụ đã sử dụng thành Claude Code theo ví dụ; không sửa số liệu kiểm thử, nguồn gốc prompt, code, test hoặc kết luận/bằng chứng kiểm chứng lịch sử trong audit/Prompt 17.
+- **Checked:** Kiểm định dạng bốn mục, nguồn gốc prompt và phạm vi diff; git diff --check sạch, git diff -- server/test client/tests rỗng. Chỉ sửa tài liệu nên không chạy lại test/build; không nhận kết quả cũ là vừa chạy mới.
