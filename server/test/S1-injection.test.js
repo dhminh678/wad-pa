@@ -84,6 +84,8 @@ test('S1 every path id refuses quotes, spaces and SQL text with 400 before any q
       ['POST /api/bookings/:id/deposit/payment', customer2.post(`/api/bookings/${id}/deposit/payment`, {})],
       ['POST /api/bookings/:id/payments/confirm', customer2.post(`/api/bookings/${id}/payments/confirm`, { params: {} })],
       ['POST /api/bookings/:id/receive', customer2.post(`/api/bookings/${id}/receive`, {})],
+      ['PUT /api/bookings/:id/selection', customer2.put(`/api/bookings/${id}/selection`, { selectedPhotoIds: ['photo-1001-1'] })],
+      ['POST /api/bookings/:id/payments/remaining', customer2.post(`/api/bookings/${id}/payments/remaining`, {})],
       ['PATCH /api/staff/jobs/:id', tuan.patch(`/api/staff/jobs/${id}`, { status: 'Đang làm' })],
       ['POST /api/bookings/:id/photos/preview', tuan.postForm(`/api/bookings/${id}/photos/preview`, { title: 'x', file: { data: jpeg, filename: 'a.jpg', type: 'image/jpeg' } })],
       ['GET /api/bookings/:id/photos/:photoId/file (id)', customer2.get(`/api/bookings/${id}/photos/photo-1001-1/file`)],
