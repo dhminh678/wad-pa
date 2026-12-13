@@ -706,3 +706,16 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   - Trình duyệt, seed mới: chưa đăng nhập mở `/bookings/GS-1003` → `/login` → đăng nhập `customer2` → về `/bookings/GS-1003`. Chưa đăng nhập mở `/thanh-toan/ket-qua?vnp_…` (kết quả ký bằng `test/helpers/vnpay.js` cho khoản cọc GS-1003) → `/login` → đăng nhập → về trang kết quả, đủ `vnp_*`, `confirm` được gửi. `confirm` trả `400 INVALID_SIGNATURE` vì `server/.env` trên máy Tuấn chưa có `VNP_TMN_CODE`/`VNP_HASH_SECRET` (đúng hành vi; cần chép từ `marking.env`).
   - `client`: lint (1 cảnh báo cũ `resultFor`), build OK.
 - **Chưa kiểm / ghi nhận:** một lần server dev thoát với mã `3221226505` (`0xC0000409`) sau khoảng 1 phút khi đang thử; khởi động lại chạy ổn hơn 2 phút, chưa tái hiện được. Chưa thử cổng sandbox thật (N5, cần `server/.env` có thông tin VNPay). S1 cho `selection`/`remaining` thêm khi Phúc làm xong.
+
+### 2026-12-13 — Sửa lỗi StrictMode ở `PaymentResultPage.jsx` và luồng cọc VNPay ở `BookingPage.jsx` — Phúc
+
+- **Tool:** Antigravity (Google DeepMind, model Gemini 4 Neon (High)).
+- **Request:** Prompt 12 trong `brief.md` — sửa lỗi `PaymentResultPage.jsx` kẹt trạng thái `"Đang xác minh chữ ký VNPay"` khi chạy `npm run dev` và sửa `BookingPage.jsx` hết gửi `scenario` / hết dùng `navigate()` cho URL cổng VNPay.
+- **Lỗi trợ lý ở lượt trước đã được bắt trong kiểm thử thật (`npm run dev`) và cách sửa:**
+  1. **`PaymentResultPage.jsx` kẹt `"Đang xác minh"` dưới React StrictMode (`npm run dev`):** Bản trước dùng `confirmedKeyRef` để chặn gọi lại ở lần chạy `useEffect` thứ 2 của StrictMode, nhưng lần dọn dẹp (cleanup) của lần mount 1 đã đặt `active = false` nên bỏ qua `.then/.catch/.finally` của promise đầu tiên, còn lần mount 2 lại `return` sớm nên `isConfirming` kẹt mãi ở `true`. **Cách sửa:** đổi sang `pendingConfirmRef = useRef({ key: '', promise: null })` để tái sử dụng chính promise đang chạy (hoặc đã xong) ở lần mount 2 — vẫn chỉ gửi **1** HTTP `POST /api/bookings/:id/payments/confirm` nhưng lần mount hiển thị nhận đủ kết quả và tắt `isConfirming`.
+  2. **`BookingPage.jsx` còn luồng PA#3 khi bắt đầu cọc:** Gửi `{ scenario: depositScenario }` (bị server `400 VALIDATION_ERROR` vì schema `.strict()`) và gọi `navigate(session.gatewayUrl)` của React Router thay vì chuyển hướng trình duyệt sang URL ngoài VNPay. **Cách sửa:** bỏ `<select>` `depositScenario`, gửi `{}` cho `POST /api/bookings/:id/deposit/payment`, chuyển hướng bằng `window.location.assign(session.gatewayUrl)`, dùng `describeApiError` hiển thị lỗi server, hỗ trợ nút `"Tiếp tục giao dịch đang chờ"` (`booking.pendingPayment`) và thông báo `"Đã nhận cọc … nhưng lịch vừa bị trùng"` (`booking.depositReceived` / `slotNotice`).
+- **Changed:** `1323b7c` `fix(client)`: cập nhật `client/src/pages/PaymentResultPage.jsx` và `client/src/pages/BookingPage.jsx`.
+- **Rejected:** Không sửa `App.jsx`, `TestPaymentPage.jsx`, `server/src/*` hay `server/test/*` (`git diff -- server/test` rỗng).
+- **Checked:**
+  - `client`: `npm run lint` thoát `0` (**0 errors**, 2 warnings: `resultFor` có sẵn từ PA#3 và `react(set-state-in-effect)` tại `setIsConfirming(true)` trong `PaymentResultPage.jsx`); `npm run build` thành công (61 modules, 450 ms).
+  - Chưa mở trình duyệt kiểm tra thủ công lại sau khi sửa.

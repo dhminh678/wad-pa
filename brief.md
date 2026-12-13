@@ -275,3 +275,17 @@ Nhiệm vụ: T7 (S1) và phần còn lại của T8 — test S1 trước (thử
 Phạm vi file: server/test/S1-injection.test.js, client/src/App.jsx, client/src/auth/roles.js, client/src/pages/LoginPage.jsx, BACKEND.md, CHANGELOG-NOI-BO, brief.md, AI-LOG.md.
 Không sửa file của Phúc/Minh (PaymentResultPage, BookingPage, TestPaymentPage, route của module khác).
 ```
+
+---
+
+## Prompt 12 — Phúc — Sửa lỗi client PaymentResultPage (StrictMode) & BookingPage (cọc VNPay) (13/12/2026)
+
+**Công cụ:** Antigravity (Google DeepMind).
+
+Yêu cầu nguyên văn:
+
+> fix các lỗi sau:
+> PaymentResultPage.jsx bị kẹt ở "Đang xác minh" khi chạy npm run dev, do React StrictMode chạy effect hai lần.
+> BookingPage.jsx vẫn gửi scenario khi bắt đầu cọc (server trả 400) và dùng navigate() để sang cổng thanh toán, nên khách vẫn chưa trả cọc được từ giao diện.
+
+Phạm vi file: `client/src/pages/PaymentResultPage.jsx`, `client/src/pages/BookingPage.jsx`, `brief.md`, `AI-LOG.md`. Không sửa test hay file của thành viên khác.
