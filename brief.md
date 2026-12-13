@@ -414,3 +414,19 @@ Commit docs(api) trước: mô tả rõ thời điểm tin nhắn mới nhất, 
 
 Sau đó đồng bộ thứ tự SQL và ghim thread hiển thị cho thao tác gửi; giữ scope customer từ token, lọc status và các quy tắc thread đã có booking/hoàn thành, không thêm mock vào production. Chạy lại test mới, test R2/S4 liên quan, lint/build. Không sửa assert để xanh; kiểm git diff -- server/test và client/tests sau sửa. Ghi bằng chứng đỏ/xanh, dependency kiểm thử nếu có và giới hạn DOM khác trình duyệt thực vào AI-LOG.md; không sửa lịch sử hay chức năng ngoài lỗi này.
 ```
+
+---
+
+## Prompt 20 — Đồng bộ gói và số người khi tạo booking (13/12/2026)
+
+**Công cụ:** ChatGPT Work Mode.
+
+**Chỉ dẫn triển khai do trợ lý soạn cho tác vụ này; không phải yêu cầu nguyên văn:**
+
+```text
+Đọc AGENTS.md, rubric PA#4, TN §2.2/§2.4/§2.5 và contract chat/booking. Kiểm tra SchedulePanel, callback onProposal của StudioPage, BookingForm và useSubmitForm: server cập nhật request.packageId khi gửi đề xuất đổi gói, nhưng client chỉ thay proposal, còn initialValues của form chỉ được dùng lần đầu. Sửa việc giữ gói/số người cũ, không bỏ kiểm tra 409 gói không khớp ở server.
+
+Làm docs → test đỏ → code: cập nhật docs/api/03-chat.md, 04-bookings.md và Changes để ghi rõ cách client đồng bộ gói/headcount, giữ proposal response hiện có; commit docs(api). Thêm test DOM chạy bundle React thật với API/PostgreSQL thật: request Premium → Admin đổi sang Chân dung → pending khóa tạo booking → khách agree → cập nhật hội thoại → POST booking 201 bằng đúng gói và tiền server. Thêm tình huống headcount đổi nhưng proposalId giữ nguyên: form phải nhận số người mới; refresh không đổi request phải giữ giá trị đang nhập. Chạy đỏ vì form vẫn dùng dữ liệu cũ, lưu kết quả và commit test(R2) trước production.
+
+Sau đó đồng bộ request.packageId khi nhận đề xuất thành công và đồng bộ form theo dữ liệu gói/headcount thay đổi có chủ đích; không reset form ở mọi render, không can thiệp useSubmitForm dùng chung nếu không cần. Giữ lựa chọn nhân sự, khóa canCreateBooking, cách hiển thị lỗi và giá tính phía server; không gửi trường tiền/status. Chạy test mới, toàn bộ server npm test, client test:pa4/lint/build và contract liên quan trên seed mới. Giữ nguyên test đã commit, ghi lệnh/đỏ/xanh và giới hạn kiểm thử vào AI-LOG.md; không sửa lịch sử hay các phần ngoài ba lỗi được giao.
+```

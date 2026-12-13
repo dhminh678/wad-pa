@@ -8,7 +8,7 @@
 
 `POST /api/conversations/:id/request` — customer; body `{shootType,preferredDate,preferredTime,extras?,packageId?,headcount?}`. Ngày thật YYYY-MM-DD, giờ HH:MM, extras chỉ `Makeup`/`Thuê trang phục`, không trùng. Package id phải tồn tại; gói theo người yêu cầu headcount nguyên 1–60. Có thể bỏ packageId cho client cũ; lúc đó Admin phải chọn gói/thời lượng trước tạo booking. Giờ mong muốn không bị giới hạn bởi giờ mở cửa. Nếu đã có proposal, kiểm tài nguyên đã tư vấn; hội thoại mới lấy nhân sự có kỹ năng theo thứ tự tên/id. Trùng người → `409` và không lưu. Hợp lệ → `201 {requestId,conversationId,...request,status}`, lưu request và thêm tin tóm tắt. Khách gửi yêu cầu mới vào hội thoại đã có booking/hoàn thành → mở mới. `current` ưu tiên hội thoại chưa có booking. Khác ngày/giờ/gói hoặc thêm Makeup sẽ supersede proposal hiện hành, về `Đang tư vấn`, khóa tạo booking với lý do `Khách đã gửi yêu cầu đổi giờ`. Chỉ thêm trang phục giữ đề xuất đã đồng ý.
 
-`POST /api/conversations/:id/proposal` — admin; body `{date?,makeup?,shoot,room,makeupArtist?,photographer?,packageId?}`. Date mặc định ngày request/hội thoại; tên nhân sự mặc định từ proposal hiện tại, nếu chưa có thì chọn nhân sự có kỹ năng theo thứ tự tên/id. Khoảng giờ dùng en dash; makeup có thì phải kết thúc trước hoặc đúng giờ chụp. Khi đã xác định gói, độ dài chụp và nhu cầu makeup phải đúng gói/request. Kiểm nhân sự/phòng và giờ mở cửa trước lưu. Đã có booking → `409`; supersede proposal cũ, tạo ID mới (`proposal-linh-2`, `-3`…), trạng thái `pending`, hội thoại `Đang tư vấn`. Trả `200` proposal mới; không sửa/xóa lịch sử.
+`POST /api/conversations/:id/proposal` — admin; body `{date?,makeup?,shoot,room,makeupArtist?,photographer?,packageId?}`. Date mặc định ngày request/hội thoại; tên nhân sự mặc định từ proposal hiện tại, nếu chưa có thì chọn nhân sự có kỹ năng theo thứ tự tên/id. Khoảng giờ dùng en dash; makeup có thì phải kết thúc trước hoặc đúng giờ chụp. Khi đã xác định gói, độ dài chụp và nhu cầu makeup phải đúng gói/request. Kiểm nhân sự/phòng và giờ mở cửa trước lưu. Đã có booking → `409`; supersede proposal cũ, tạo ID mới (`proposal-linh-2`, `-3`…), trạng thái `pending`, hội thoại `Đang tư vấn`. Trả `200` proposal mới; không sửa/xóa lịch sử. Nếu gửi packageId, request.packageId của hội thoại được cập nhật theo gói đã tư vấn; response proposal giữ nguyên shape, client dùng packageId vừa gửi để cập nhật form hoặc đọc lại GET conversations.
 
 `POST /api/conversations/:id/agree` — chủ hội thoại; body `{proposalId,decision:'agree'|'decline'}`. Chỉ proposal mới nhất đang pending và hội thoại chưa có booking; proposal cũ/đã trả lời → `409`, id không tồn tại/không thuộc hội thoại → `404`. Agree → `Đã chốt lịch`, proposal agreed; decline → `Đang tư vấn`, proposal declined. Trả `{status,decision,proposalId,proposalStatus}`.
 
@@ -127,6 +127,8 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+- 2026-12-13 (R2/R3): Làm rõ request.packageId đổi cùng đề xuất có packageId, proposal response không thêm field. Form tạo booking và form đề xuất phải đồng bộ gói/số người từ dữ liệu mới; cập nhật hội thoại không đổi request thì giữ giá trị người dùng đang nhập.
 
 - 2026-12-13 (R2/current): Làm rõ thứ tự GET theo tin nhắn mới nhất như định tuyến current, không theo cập nhật proposal. Client ghim id hội thoại đang hiển thị khi gửi chat/yêu cầu để dữ liệu mới ở thread khác không đổi đích gửi âm thầm; khi chưa có hội thoại vẫn gửi current. Không thêm trường JSON.
 
