@@ -11,7 +11,8 @@
     "test:mock-modes": "node tests/mock-mode-regression.mjs",
     "test:responsive-supplement": "node tests/responsive-supplement.mjs",
     "test:negative-business": "node tests/negative-business.mjs",
-    "test:w3c-validation": "node tests/w3c-validation.mjs"
+    "test:w3c-validation": "node tests/w3c-validation.mjs",
+    "test:pa4": "node --test --test-concurrency=1 tests/pa4-*.test.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -22,6 +23,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "jsdom": "29.0.1",
     "oxlint": "^1.90.0",
     "playwright": "^1.65.1",
     "vite": "^8.3.6"
