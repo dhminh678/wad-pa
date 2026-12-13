@@ -1,7 +1,7 @@
-import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext.jsx'
 import ProtectedRoute from './auth/ProtectedRoute.jsx'
-import { getRoleHomePath } from './auth/roles.js'
+import { getRoleHomePath, pathAfterLogin } from './auth/roles.js'
 import { useAuth } from './auth/useAuth.js'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
@@ -9,7 +9,7 @@ import BookingPage from './pages/BookingPage.jsx'
 import StaffPage from './pages/StaffPage.jsx'
 import StudioPage from './pages/StudioPage.jsx'
 import SuperadminPage from './pages/SuperadminPage.jsx'
-import TestPaymentPage from './pages/TestPaymentPage.jsx'
+import PaymentResultPage from './pages/PaymentResultPage.jsx'
 import { SiteFooter, SiteHeader } from './components/SiteChrome.jsx'
 
 function HomeRoute() {
@@ -22,7 +22,10 @@ function HomeRoute() {
 
 function LoginRoute() {
   const { user } = useAuth()
-  if (user) return <Navigate to={getRoleHomePath(user.role)} replace />
+  const location = useLocation()
+  // Right after signing in this renders before LoginPage's own navigation lands (router updates
+  // run as transitions), so it must send the user to the same place: the page they came from.
+  if (user) return <Navigate to={pathAfterLogin(user, location.state?.from)} replace />
   return <LoginPage />
 }
 
@@ -55,9 +58,11 @@ function AppRoutes() {
           <BookingPage />
         </ProtectedRoute>
       )} />
-      <Route path="/payments/test/:id" element={(
+      {/* VNPay return URL (VNP_RETURN_URL). A customer whose session ended while paying signs in
+          and comes back here with the vnp_* parameters, so the payment is still confirmed. */}
+      <Route path="/thanh-toan/ket-qua" element={(
         <ProtectedRoute allowedRoles={['customer']}>
-          <TestPaymentPage />
+          <PaymentResultPage />
         </ProtectedRoute>
       )} />
       <Route path="/staff" element={(

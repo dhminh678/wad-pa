@@ -2,16 +2,8 @@ import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ApiError } from '../api/apiClient.js'
 import { useAuth } from '../auth/useAuth.js'
-import { getRoleHomePath, roleCanVisitPath } from '../auth/roles.js'
+import { pathAfterLogin } from '../auth/roles.js'
 import { SiteFooter, SiteHeader } from '../components/SiteChrome.jsx'
-
-function pathAfterLogin(user, previousLocation) {
-  const requestedPath = previousLocation?.pathname
-  if (requestedPath && roleCanVisitPath(user.role, requestedPath)) {
-    return `${requestedPath}${previousLocation.search || ''}${previousLocation.hash || ''}`
-  }
-  return getRoleHomePath(user.role)
-}
 
 export default function LoginPage() {
   const { login } = useAuth()
