@@ -820,3 +820,5 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
 - **Trạng thái kiểm tra:** Chưa thêm/chạy regression mới tại commit tài liệu này. Kết quả đỏ/xanh sẽ ghi sau từng lần chạy thực tế.
 
 - **Nền áp dụng điều chỉnh:** 84553ea. Giữ nguyên audit đã có và Prompt 17; ba chỉ dẫn mới dùng số 18–20. Đây là chuyển chuỗi bản sửa đã triển khai trước sang nền chỉ khác tài liệu, không viết lại commit đã chia sẻ hoặc nhận các test cũ là vừa phát triển mới. Bằng chứng đỏ/xanh dưới đây là kết quả thật của lượt triển khai gốc; code/test giữ nguyên.
+
+- **Đỏ (R2, trước code):** `cd server && node --test --test-concurrency=1 test/R2-chat-booking-concurrency.test.js` → 0/1 pass, 1 fail; agreement 200, create 201, chat thực tế 500 thay vì 200; log PostgreSQL `40P01`. Điều phối sau khóa thật qua driver pg, không giả dữ liệu. Commit test ở trạng thái đỏ, chưa sửa production.
