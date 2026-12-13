@@ -838,3 +838,4 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
 - **Tool:** ChatGPT Work Mode; Prompt 20 là chỉ dẫn triển khai do trợ lý soạn, không phải yêu cầu nguyên văn.
 - **Contract trước:** Làm rõ request.packageId sau proposal và việc form đồng bộ theo gói/headcount đã thay đổi; proposal response và kiểm giá phía server giữ nguyên. Chưa thêm test/code ở commit này.
 - **Phạm vi:** SchedulePanel, StudioPage, test DOM mới; không chỉnh test cũ, seed, giá hay helper form dùng chung chỉ để che lỗi.
+- **Đỏ trước code:** `cd client && node --test --test-concurrency=1 tests/pa4-booking-package.test.mjs` → **0/2 pass**. Test 1: request 201, proposal 200, server đã lưu portrait nhưng form giữ premium. Test 2: refresh không đổi request giữ draft 11 đúng, sau request headcount=12 (201, proposal vẫn agreed/id cũ) form vẫn 11 thay vì 12. Không lỗi kết nối/404, không sửa assert hay test cũ.
