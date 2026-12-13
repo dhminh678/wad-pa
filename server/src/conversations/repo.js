@@ -62,8 +62,10 @@ export async function newConversation(db, customerId) {
 }
 export async function resolveForWrite(db, id, viewer, isRequest = false) {
   if (viewer.role !== 'customer') return accessible(db, id, viewer, { forUpdate: true })
-  // Serialize routing for this customer: parallel first messages must share one thread.
-  await db.query('SELECT id FROM users WHERE id=$1 FOR UPDATE', [viewer.id])
+  // Serialize routing for this customer while allowing the KEY SHARE lock used
+  // by a concurrent booking INSERT's users FK. FOR UPDATE deadlocks with that
+  // INSERT when it already owns the conversation row.
+  await db.query('SELECT id FROM users WHERE id=$1 FOR NO KEY UPDATE', [viewer.id])
   if (id !== 'current') {
     const row = await accessible(db, id, viewer, { forUpdate: true })
     return row.status === 'Hoàn thành' || (isRequest && await hasBooking(db, row.id)) ? newConversation(db, viewer.id) : row
