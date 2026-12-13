@@ -29,7 +29,7 @@ function CustomerConversation({ defaultConversationId, selectedPackageName, pack
     initialValues: { text: '' },
     validate: values => !values.text.trim() || values.text.trim().length > 2000 ? { text: 'Nhập tin nhắn từ 1 đến 2000 ký tự.' } : {},
     onSubmit: async values => {
-      const created = await request(`/api/conversations/${target}/messages`, { method: 'POST', body: { text: values.text.trim() } })
+      const created = await request(`/api/conversations/${conversation?.id ?? target}/messages`, { method: 'POST', body: { text: values.text.trim() } })
       setTarget(created.conversationId)
       await threads.refresh()
       return { reset: { text: '' }, notice: 'Đã gửi tin nhắn đến studio.' }
@@ -47,7 +47,7 @@ function CustomerConversation({ defaultConversationId, selectedPackageName, pack
     },
     onSubmit: async values => {
       const pkg = packages.find(item => item.id === values.packageId)
-      const result = await request(`/api/conversations/${target}/request`, { method: 'POST', body: {
+      const result = await request(`/api/conversations/${conversation?.id ?? target}/request`, { method: 'POST', body: {
         shootType: values.shootType.trim(), preferredDate: values.preferredDate, preferredTime: values.preferredTime,
         extras: extraNames, ...(values.packageId ? { packageId: values.packageId } : {}),
         ...(pkg?.pricing === 'per_person' ? { headcount: Number(values.headcount) } : {}),

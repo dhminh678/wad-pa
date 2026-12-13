@@ -39,8 +39,9 @@ export async function toView(db, row) {
 }
 export async function list(db, viewer, status = null) {
   const { rows } = await db.query(
-    `SELECT * FROM conversations WHERE ($1::text IS NULL OR customer_id=$1)
-      AND ($2::text IS NULL OR status=$2) ORDER BY updated_at DESC, id`,
+    `SELECT c.* FROM conversations c WHERE ($1::text IS NULL OR c.customer_id=$1)
+      AND ($2::text IS NULL OR c.status=$2)
+      ORDER BY COALESCE((SELECT max(m.created_at) FROM messages m WHERE m.conversation_id=c.id),c.updated_at) DESC, c.id`,
     [viewer.role === 'customer' ? viewer.id : null, status])
   const items = []
   for (const row of rows) items.push(await toView(db, row))
