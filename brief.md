@@ -398,3 +398,19 @@ Thực hiện docs → test đỏ → code thật: bổ sung bảo đảm chat 2
 
 Chạy lại test mới cùng các test R2 về current, hai tin đầu và hai create đồng thời; kiểm dữ liệu chat/booking chỉ ghi một lần. Chạy git diff -- server/test sau sửa để chứng minh test đã commit không bị đổi. Ghi lệnh và kết quả đỏ/xanh thật vào AI-LOG.md, không viết lại lịch sử, không thêm Co-authored-by và chỉ commit bằng user.name/user.email đã được cung cấp.
 ```
+
+---
+
+## Prompt 19 — Đồng bộ hội thoại current giữa màn hình và đích gửi (13/12/2026)
+
+**Công cụ:** ChatGPT Work Mode.
+
+**Chỉ dẫn triển khai do trợ lý soạn cho tác vụ này; không phải yêu cầu nguyên văn:**
+
+```text
+Đọc AGENTS.md, rubric PA#4 và TN §2.2; kiểm tra GET conversations, resolveForWrite(current) và CustomerChatSection. Tái hiện hai hội thoại chưa có booking: A có tin cũ, B có tin mới, Admin đề xuất vào A làm updated_at của A mới hơn. Màn hình current phải hiển thị B theo tiêu chí tin nhắn mới nhất và gửi đúng thread đang thấy; không được hiển thị A rồi lưu tin vào B.
+
+Commit docs(api) trước: mô tả rõ thời điểm tin nhắn mới nhất, chỉ fallback updated_at nếu thread chưa có tin, id làm tie-break; bổ sung Changes và quy tắc client ghim id đang hiển thị khi gửi, giữ current khi chưa có thread. Viết test R2 gửi HTTP thật để so danh sách với định tuyến sau đề xuất, cùng test DOM chạy client thật trên API/PostgreSQL. Test DOM cần cả tình huống B đang hiển thị nhưng A có tin mới từ nơi khác trước khi gửi chat/yêu cầu. Chạy các test đỏ vì sai thứ tự/sai đích; ghi lỗi thực tế và commit test trước code.
+
+Sau đó đồng bộ thứ tự SQL và ghim thread hiển thị cho thao tác gửi; giữ scope customer từ token, lọc status và các quy tắc thread đã có booking/hoàn thành, không thêm mock vào production. Chạy lại test mới, test R2/S4 liên quan, lint/build. Không sửa assert để xanh; kiểm git diff -- server/test và client/tests sau sửa. Ghi bằng chứng đỏ/xanh, dependency kiểm thử nếu có và giới hạn DOM khác trình duyệt thực vào AI-LOG.md; không sửa lịch sử hay chức năng ngoài lỗi này.
+```

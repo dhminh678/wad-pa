@@ -823,3 +823,9 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
 
 - **Đỏ (R2, trước code):** `cd server && node --test --test-concurrency=1 test/R2-chat-booking-concurrency.test.js` → 0/1 pass, 1 fail; agreement 200, create 201, chat thực tế 500 thay vì 200; log PostgreSQL `40P01`. Điều phối sau khóa thật qua driver pg, không giả dữ liệu. Commit test ở trạng thái đỏ, chưa sửa production.
 - **Xanh (R2):** Cùng test mới cộng R2-conversations-bookings và R2-request-revision → **13/13 pass**, không skip. `FOR NO KEY UPDATE` giữ tuần tự hóa các yêu cầu cùng khách nhưng tương thích `KEY SHARE` của FK khi tạo booking. `git diff -- server/test` rỗng sau sửa; test đỏ được giữ nguyên.
+
+### 2026-12-13 — R2: thống nhất current — chuẩn bị contract
+
+- **Tool:** ChatGPT Work Mode; chỉ dẫn triển khai do trợ lý soạn tại Prompt 19, không phải yêu cầu nguyên văn.
+- **Contract trước:** GET dùng thứ tự tin nhắn như current; thao tác trên UI ghim thread đang hiển thị để tránh đổi đích khi thread khác có tin mới. Chưa thêm test/code ở commit này.
+- **Phạm vi:** docs/api/03-chat.md, conversations/repo.js, CustomerChatSection và test mới; giữ API shape/ownership/status filter.

@@ -2,7 +2,7 @@
 
 ## Contract
 
-`GET /api/conversations` — customer chỉ thấy hội thoại của mình; admin thấy tất cả. `?status=` chấp nhận `Chưa trả lời`, `Đang tư vấn`, `Đã chốt lịch`, `Hoàn thành`; giá trị/trường query khác → `400`. Sắp theo tin nhắn/cập nhật mới nhất, tie-break bằng id. Mỗi item có `id,customerId,customerName,status,date,request,messages,proposal,proposals,canCreateBooking,createBookingBlockedReason,bookingId`. `proposal` là đề xuất mới nhất hoặc null; `proposals` giữ cả lịch sử `superseded`. Proposal có `proposalId,status,date,makeup,shoot,room,makeupArtist,photographer`; makeup không có trả `""`/artist null.
+`GET /api/conversations` — customer chỉ thấy hội thoại của mình; admin thấy tất cả. `?status=` chấp nhận `Chưa trả lời`, `Đang tư vấn`, `Đã chốt lịch`, `Hoàn thành`; giá trị/trường query khác → `400`. Sắp giảm dần theo thời điểm tin nhắn mới nhất của mỗi hội thoại; chỉ dùng updated_at nếu chưa có tin, tie-break bằng id tăng dần. Cùng tiêu chí với định tuyến current; gửi đề xuất/agree không làm hội thoại có tin cũ nhảy lên trước hội thoại có tin mới hơn. Mỗi item có `id,customerId,customerName,status,date,request,messages,proposal,proposals,canCreateBooking,createBookingBlockedReason,bookingId`. `proposal` là đề xuất mới nhất hoặc null; `proposals` giữ cả lịch sử `superseded`. Proposal có `proposalId,status,date,makeup,shoot,room,makeupArtist,photographer`; makeup không có trả `""`/artist null.
 
 `POST /api/conversations/:id/messages` — customer/admin; body `{text}` trim, 1–2000 ký tự. Trả `200 {id,conversationId,text,sender}`. Admin gửi lần đầu → `Đang tư vấn`; không hạ trạng thái đã chốt/hoàn thành. Khách gửi vào hội thoại hoàn thành sẽ mở mới. Chỉ customer dùng `:id=current`: ưu tiên hội thoại chưa có booking và chưa hoàn thành, rồi chat nối vào hội thoại chưa hoàn thành có tin mới nhất; không có thì tạo mới. ID cụ thể của người khác → `403`, không tồn tại → `404`.
 
@@ -127,6 +127,8 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+- 2026-12-13 (R2/current): Làm rõ thứ tự GET theo tin nhắn mới nhất như định tuyến current, không theo cập nhật proposal. Client ghim id hội thoại đang hiển thị khi gửi chat/yêu cầu để dữ liệu mới ở thread khác không đổi đích gửi âm thầm; khi chưa có hội thoại vẫn gửi current. Không thêm trường JSON.
 
 - 2026-12-13 (R2): Chat hợp lệ gửi đồng thời với tạo booking trên cùng hội thoại phải được lưu thành công; không trả 500 do tranh chấp khóa. Giữ định tuyến theo khách và kiểm quyền hiện có, không mở thêm thread khi hai tin đầu đến đồng thời. Không đổi body/response.
 
