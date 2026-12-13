@@ -334,3 +334,20 @@ Yêu cầu nguyên văn:
 > Giờ Tuấn làm tiếp được chưa đâu còn đợi phần ai nữa đâu phải khôn
 
 > Làm luôn
+
+---
+
+## Prompt 16 — Phúc — Sửa cảnh báo lint `set-state-in-effect` ở `PaymentResultPage.jsx` (13/12/2026)
+
+**Công cụ:** Antigravity IDE.
+
+Yêu cầu nguyên văn:
+
+> sửa lỗi sau: lint có một cảnh báo mới (không phải lỗi) ở PaymentResultPage.jsx:68, set-state-in-effect, vì gọi setState ngay trong effect. Build không bị ảnh hưởng.
+
+Phạm vi áp dụng:
+
+```text
+Nhiệm vụ: Loại bỏ cảnh báo `react(set-state-in-effect)` trong `client/src/pages/PaymentResultPage.jsx` mà vẫn giữ nguyên cơ chế tái sử dụng promise đang chạy (`pendingConfirmRef`) dưới React StrictMode (`npm run dev`).
+Phạm vi file: `client/src/pages/PaymentResultPage.jsx`, `brief.md`, `AI-LOG.md`. Không sửa `server/test/*`, `App.jsx` hay file của thành viên khác.
+```

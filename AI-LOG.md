@@ -761,3 +761,15 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   - Contract-check 7 file (seed lại trước mỗi file): 97 PASS, 0 FAIL.
   - `npm test` 109/109 trên `gradstudio_test`; client build OK.
 - **Chưa kiểm:** Mailpit trong hướng dẫn (chưa tải image). Một lần API nền tắt không rõ lý do khi chạy thử hướng dẫn; theo dõi lại 2 phút không tái hiện.
+
+### 2026-12-13 — Sửa cảnh báo lint `set-state-in-effect` ở `PaymentResultPage.jsx` — Phúc
+
+- **Tool:** Antigravity IDE.
+- **Request:** Prompt 16 trong `brief.md`.
+- **Changed:**
+  - `eeceda6` **fix(client)** `client/src/pages/PaymentResultPage.jsx`: thay 3 state `isConfirming`/`confirmResult`/`confirmError` bằng một state `outcome` gắn theo `requestKey` (`{ key, result, error }`), suy xuất `matchedOutcome`, `confirmResult`, `confirmError` và `isConfirming = Boolean(canConfirm && !matchedOutcome)` khi render; trong `useEffect` giữ nguyên `pendingConfirmRef` cho React StrictMode và chỉ gọi `setOutcome(...)` bên trong `.then(...)` / `.catch(...)` (không còn gọi `setState` đồng bộ trong thân `useEffect`).
+- **Rejected:** Không có. `git diff -- server/test` rỗng; không sửa `App.jsx`, file server hay file của Minh/Tuấn.
+- **Checked:**
+  - `cd client; npm run lint` (`oxlint`): thoát `0`, `Found 1 warning and 0 errors.` (42 files, 134ms) — hết cảnh báo tại `PaymentResultPage.jsx`, chỉ còn 1 warning `resultFor` có sẵn ở `tests/mock-mode-regression.mjs`.
+  - `cd client; npm run build` (`vite build`): thành công, `61 modules transformed`, `482ms`.
+- **Chưa kiểm:** Chưa chạy lại `npm test` phía server vì sửa đổi chỉ nằm trong `client/src/pages/PaymentResultPage.jsx`.
