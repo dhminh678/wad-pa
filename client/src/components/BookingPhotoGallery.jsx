@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { ApiError } from '../api/apiClient.js'
+import { ApiError, describeApiError } from '../api/apiClient.js'
 import { CUSTOMER_API_ENDPOINTS } from '../api/customerEndpoints.js'
 import { useAuth } from '../auth/useAuth.js'
 import AuthImage from './AuthImage.jsx'
@@ -12,22 +11,36 @@ function formatCurrency(value) {
   return `${new Intl.NumberFormat('vi-VN').format(value)}đ`
 }
 
+function formatExpiryTime(value) {
+  if (!value) return ''
+  const parsed = new Date(value)
+  if (Number.isNaN(parsed.getTime())) return String(value)
+  return new Intl.DateTimeFormat('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Asia/Ho_Chi_Minh',
+  }).format(parsed)
+}
+
 export default function BookingPhotoGallery({
   bookingId = 'GS-1024',
   bookingStatus = 'Chờ cọc 30%',
   isCancelled = false,
   canAct = false,
-  packageName = '',
   previewPhotos = [],
   selectedPhotoIds = [],
   maxEditedPhotos = 30,
   remainingAmount = 1260000,
   paymentStatus = 'Chờ cọc',
+  pendingPayment = null,
   finalFileLink = '',
   onBookingUpdated,
   onRefreshBooking,
 }) {
-  const navigate = useNavigate()
   const { request } = useAuth()
 
   const safePreviewPhotos = Array.isArray(previewPhotos) ? previewPhotos : []
@@ -38,13 +51,16 @@ export default function BookingPhotoGallery({
 
   const [selectedIds, setSelectedIds] = useState(() => normalizedPropIds)
   const [prevPropSelectionKey, setPrevPropSelectionKey] = useState(propSelectionKey)
-  const [remainingScenario, setRemainingScenario] = useState('success')
+  const [savingSelection, setSavingSelection] = useState(false)
+  const [selectionError, setSelectionError] = useState('')
+  const [selectionNotice, setSelectionNotice] = useState('')
   const [remainingSubmitting, setRemainingSubmitting] = useState(false)
   const [remainingError, setRemainingError] = useState('')
   const [receiving, setReceiving] = useState(false)
   const [receiveError, setReceiveError] = useState('')
   const [receiveNotice, setReceiveNotice] = useState('')
 
+  const selectionSubmitRef = useRef(false)
   const remainingSubmitRef = useRef(false)
   const receivingRef = useRef(false)
 
@@ -61,7 +77,10 @@ export default function BookingPhotoGallery({
   const isFullyPaid = !isCancelled && remainingAmount === 0 && paymentStatus === 'Đã thanh toán đủ'
   const isDepositPaid = !isCancelled && (paymentStatus === 'Đã cọc 30%' || isFullyPaid)
   const canPayRemaining = canAct && !isCancelled && !isCompleted && paymentStatus === 'Đã cọc 30%' && remainingAmount > 0
-  const canEditSelection = canPayRemaining && !remainingSubmitting
+  const canEditSelection = canPayRemaining && !remainingSubmitting && !savingSelection
+  const pendingRemainingPayment = pendingPayment?.kind === 'remaining' && pendingPayment.gatewayUrl
+    ? pendingPayment
+    : null
 
   const trimmedFinalLink = typeof finalFileLink === 'string' ? finalFileLink.trim() : ''
   const hasFinalFileLink = Boolean(trimmedFinalLink)
@@ -71,6 +90,8 @@ export default function BookingPhotoGallery({
   function handleTogglePhoto(photoId) {
     if (!canEditSelection) return
     setRemainingError('')
+    setSelectionError('')
+    setSelectionNotice('')
     setSelectedIds((current) => {
       const validCurrent = current.filter((id) => validPhotoIds.has(id))
       if (validCurrent.includes(photoId)) {
@@ -86,13 +107,56 @@ export default function BookingPhotoGallery({
   function handleClearSelection() {
     if (!canEditSelection) return
     setRemainingError('')
+    setSelectionError('')
+    setSelectionNotice('')
     setSelectedIds([])
+  }
+
+  async function handleSaveSelection() {
+    if (!canEditSelection || selectionSubmitRef.current) return
+
+    setSelectionError('')
+    setSelectionNotice('')
+    setRemainingError('')
+    if (effectiveSelectedIds.length < 1) {
+      setSelectionError(
+        safePreviewPhotos.length
+          ? `Vui lòng chọn ít nhất 1 ảnh preview (tối đa ${maxEditedPhotos} ảnh) trước khi lưu.`
+          : 'Chưa có ảnh preview trong thư viện để lưu lựa chọn.',
+      )
+      return
+    }
+    if (effectiveSelectedIds.length > maxEditedPhotos) {
+      setSelectionError(`Chỉ được chọn tối đa ${maxEditedPhotos} ảnh chỉnh sửa theo gói.`)
+      return
+    }
+
+    selectionSubmitRef.current = true
+    setSavingSelection(true)
+
+    try {
+      const updatedBooking = await request(CUSTOMER_API_ENDPOINTS.savePhotoSelection(bookingId), {
+        method: 'PUT',
+        body: { selectedPhotoIds: effectiveSelectedIds },
+      })
+      onBookingUpdated?.(updatedBooking)
+      setSelectionNotice(`Đã lưu ${effectiveSelectedIds.length} ảnh đã chọn.`)
+    } catch (error) {
+      setSelectionError(describeApiError(error, 'Không thể lưu danh sách ảnh đã chọn.'))
+      if (error instanceof ApiError && error.status === 409) {
+        onRefreshBooking?.()
+      }
+    } finally {
+      selectionSubmitRef.current = false
+      setSavingSelection(false)
+    }
   }
 
   async function handleStartRemainingPayment() {
     if (!canPayRemaining || remainingSubmitRef.current) return
 
     setRemainingError('')
+    setSelectionError('')
     if (effectiveSelectedIds.length < 1) {
       setRemainingError(
         safePreviewPhotos.length
@@ -113,7 +177,6 @@ export default function BookingPhotoGallery({
       const session = await request(CUSTOMER_API_ENDPOINTS.startRemainingPayment(bookingId), {
         method: 'POST',
         body: {
-          scenario: remainingScenario,
           selectedPhotoIds: effectiveSelectedIds,
         },
       })
@@ -122,19 +185,9 @@ export default function BookingPhotoGallery({
         throw new Error('Phản hồi khởi tạo thanh toán 70% không có đường dẫn cổng thanh toán.')
       }
 
-      navigate(session.gatewayUrl, {
-        state: {
-          bookingId,
-          amount: typeof session.remaining === 'number' ? session.remaining : remainingAmount,
-          packageName,
-          returnTo: `/bookings/${bookingId}`,
-        },
-      })
+      window.location.assign(session.gatewayUrl)
     } catch (error) {
-      const fieldMsg = error instanceof ApiError
-        ? (error.fields?.selectedPhotoIds || error.fields?.scenario || '')
-        : ''
-      setRemainingError(fieldMsg || error?.message || 'Không thể khởi tạo phiên thanh toán 70% còn lại.')
+      setRemainingError(describeApiError(error, 'Không thể khởi tạo phiên thanh toán 70% còn lại.'))
       if (error instanceof ApiError && error.status === 409) {
         onRefreshBooking?.()
       }
@@ -159,7 +212,7 @@ export default function BookingPhotoGallery({
       onBookingUpdated?.(updatedBooking)
       setReceiveNotice('Đã xác nhận nhận ảnh hoàn thiện. Booking và hội thoại đã chuyển sang trạng thái Hoàn thành.')
     } catch (error) {
-      setReceiveError(error?.message || 'Chưa thể hoàn tất thao tác nhận ảnh. Vui lòng thử lại.')
+      setReceiveError(describeApiError(error, 'Chưa thể hoàn tất thao tác nhận ảnh. Vui lòng thử lại.'))
       if (error instanceof ApiError && error.status === 409) {
         onRefreshBooking?.()
       }
@@ -309,28 +362,26 @@ export default function BookingPhotoGallery({
             </div>
           ) : (
             <>
-              <div className="field">
-                <label className="gs-label" htmlFor="remaining-payment-scenario">
-                  Kịch bản cổng thanh toán thử nghiệm (70% còn lại)
-                </label>
-                <select
-                  className="gs-select"
-                  id="remaining-payment-scenario"
-                  value={remainingScenario}
-                  disabled={!canPayRemaining || remainingSubmitting}
-                  onChange={(event) => {
-                    setRemainingScenario(event.target.value)
-                    setRemainingError('')
-                  }}
-                  aria-describedby="remaining-scenario-help"
-                >
-                  <option value="success">Kịch bản: Thanh toán thành công</option>
-                  <option value="failure">Kịch bản: Thanh toán thất bại</option>
-                </select>
-                <p className="gs-help" id="remaining-scenario-help">
-                  Khởi tạo thanh toán sẽ lưu danh sách ảnh đã chọn; trạng thái chỉ chuyển sang <strong>Đã thanh toán đủ</strong> sau khi xác nhận thành công trên cổng thử nghiệm.
-                </p>
-              </div>
+              {selectionError && (
+                <div className="chat-feedback-error" role="alert">
+                  {selectionError}
+                </div>
+              )}
+
+              {selectionNotice && (
+                <div className="chat-feedback-ok" role="status">
+                  {selectionNotice}
+                </div>
+              )}
+
+              <button
+                className="gs-btn gs-btn--secondary gs-btn--block"
+                type="button"
+                disabled={!canEditSelection || savingSelection}
+                onClick={handleSaveSelection}
+              >
+                {savingSelection ? 'Đang lưu danh sách ảnh…' : 'Lưu danh sách ảnh đã chọn'}
+              </button>
 
               {remainingError && (
                 <div className="chat-feedback-error" role="alert">
@@ -338,24 +389,42 @@ export default function BookingPhotoGallery({
                 </div>
               )}
 
-              <button
-                className="gs-btn gs-btn--primary gs-btn--block"
-                type="button"
-                disabled={!canPayRemaining || remainingSubmitting}
-                aria-describedby="remaining-pay-note"
-                onClick={handleStartRemainingPayment}
-              >
-                {remainingSubmitting
-                  ? 'Đang mở cổng thanh toán thử nghiệm…'
-                  : `Thanh toán 70% còn lại (${formatCurrency(remainingAmount)})`}
-              </button>
+              {pendingRemainingPayment ? (
+                <>
+                  <p className="gs-help" id="pending-remaining-help">
+                    Giao dịch 70% đang chờ thanh toán đến{' '}
+                    <strong>{formatExpiryTime(pendingRemainingPayment.expiresAt)}</strong>.
+                  </p>
+                  <button
+                    className="gs-btn gs-btn--primary gs-btn--block"
+                    type="button"
+                    disabled={!canAct}
+                    aria-describedby="pending-remaining-help"
+                    onClick={() => window.location.assign(pendingRemainingPayment.gatewayUrl)}
+                  >
+                    {`Tiếp tục giao dịch 70% đang chờ (${formatCurrency(pendingRemainingPayment.amount ?? remainingAmount)})`}
+                  </button>
+                </>
+              ) : (
+                <button
+                  className="gs-btn gs-btn--primary gs-btn--block"
+                  type="button"
+                  disabled={!canPayRemaining || remainingSubmitting}
+                  aria-describedby="remaining-pay-note"
+                  onClick={handleStartRemainingPayment}
+                >
+                  {remainingSubmitting
+                    ? 'Đang chuyển tới cổng VNPay…'
+                    : `Thanh toán 70% còn lại (${formatCurrency(remainingAmount)})`}
+                </button>
+              )}
 
               <p className="note" id="remaining-pay-note">
                 {!canAct
                   ? 'Chỉ tài khoản Khách hàng sở hữu booking mới có quyền chọn ảnh và thực hiện thanh toán.'
                   : !isDepositPaid
                     ? 'Cần hoàn tất thanh toán cọc 30% trước khi chọn ảnh và thanh toán 70% còn lại.'
-                    : 'Chọn từ 1 đến tối đa 30 ảnh preview ở danh sách bên cạnh rồi bấm thanh toán 70% còn lại.'}
+                    : `Chọn từ 1 đến tối đa ${maxEditedPhotos} ảnh preview, có thể lưu nhiều lần trước khi thanh toán 70% qua VNPay sandbox.`}
               </p>
             </>
           )}

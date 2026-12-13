@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useAuth } from '../auth/useAuth.js'
 import { EmptyState } from '../components/AsyncStates.jsx'
+import AuthImage from '../components/AuthImage.jsx'
 import { SiteFooter, SiteHeader } from '../components/SiteChrome.jsx'
 import JobCard from '../components/staff/JobCard.jsx'
 import PreviewUploadForm from '../components/staff/PreviewUploadForm.jsx'
@@ -15,17 +16,17 @@ export default function StaffPage() {
   const [uploads, setUploads] = useState([])
   const [refreshing, setRefreshing] = useState(false)
   const [refreshError, setRefreshError] = useState('')
-  const localUrls = useRef([])
 
-  useEffect(() => () => localUrls.current.forEach((url) => URL.revokeObjectURL(url)), [])
+  const uploadBookingIds = [
+    ...new Set(
+      jobs.items
+        .filter((job) => job.bookingStatus === 'Đã đặt lịch')
+        .map((job) => job.bookingId),
+    ),
+  ]
 
-  const bookingIds = [...new Set(jobs.items.map((job) => job.bookingId))]
-
-  function addUpload(photo, file) {
-    // The mock does not store file contents, so show the copy chosen on this device.
-    const localUrl = URL.createObjectURL(file)
-    localUrls.current.push(localUrl)
-    setUploads((current) => [...current, { ...photo, localUrl }])
+  function addUpload(photo) {
+    setUploads((current) => [...current, photo])
   }
 
   async function refresh() {
@@ -66,6 +67,7 @@ export default function StaffPage() {
                       key={job.id}
                       job={job}
                       onUpdated={(saved) => jobs.update((items) => items.map((item) => (item.id === saved.id ? { ...item, ...saved } : item)))}
+                      onRefresh={refresh}
                     />
                   ))}
                 </ul>
@@ -76,11 +78,11 @@ export default function StaffPage() {
           )}
         </section>
 
-        {jobs.status === 'success' && bookingIds.length > 0 && (
+        {jobs.status === 'success' && uploadBookingIds.length > 0 && (
           <section aria-labelledby="previews-title">
             <h2 id="previews-title">Thêm ảnh xem trước</h2>
             <div className="ops-cards">
-              {bookingIds.map((bookingId) => {
+              {uploadBookingIds.map((bookingId) => {
                 const added = uploads.filter((photo) => photo.bookingId === bookingId)
                 return (
                   <article className="gs-card gs-stack" key={bookingId}>
@@ -93,7 +95,7 @@ export default function StaffPage() {
                           {added.map((photo) => (
                             <li key={photo.id}>
                               <figure className="sample-photo">
-                                <img className="ops-preview" src={photo.localUrl} alt={photo.title} />
+                                <AuthImage className="ops-preview" src={photo.url} alt={photo.title} />
                                 <figcaption>{photo.title} · mã {photo.id}</figcaption>
                               </figure>
                             </li>

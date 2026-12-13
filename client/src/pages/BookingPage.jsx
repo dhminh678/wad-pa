@@ -559,6 +559,7 @@ export default function BookingPage() {
               maxEditedPhotos={booking.maxEditedPhotos}
               remainingAmount={booking.remaining}
               paymentStatus={booking.paymentStatus}
+              pendingPayment={booking.pendingPayment}
               finalFileLink={booking.finalFileLink}
               onBookingUpdated={handleBookingUpdated}
               onRefreshBooking={handleSilentRefresh}
