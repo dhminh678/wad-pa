@@ -41,18 +41,23 @@ export default function PaymentResultPage() {
   const amountFromQuery = parseVnpAmount(vnpParams.vnp_Amount)
   const kindLabel = /remaining/i.test(vnpParams.vnp_OrderInfo || '') ? 'Thanh toán 70% còn lại' : 'Đặt cọc 30%'
 
-  const [isConfirming, setIsConfirming] = useState(false)
-  const [confirmResult, setConfirmResult] = useState(null)
-  const [confirmError, setConfirmError] = useState(null)
+  const canConfirm = isCustomer && hasVnpParams && Boolean(bookingId)
+  const requestKey = canConfirm ? `${bookingId}|${vnpParams.vnp_TxnRef || ''}|${vnpParams.vnp_SecureHash || ''}` : ''
+
+  const [outcome, setOutcome] = useState({ key: '', result: null, error: null })
   const pendingConfirmRef = useRef({ key: '', promise: null })
 
+  const matchedOutcome = canConfirm && outcome.key === requestKey ? outcome : null
+  const confirmResult = matchedOutcome?.result ?? null
+  const confirmError = matchedOutcome?.error ?? null
+  const isConfirming = Boolean(canConfirm && !matchedOutcome)
+
   useEffect(() => {
-    if (!isCustomer || !hasVnpParams || !bookingId) return undefined
-    const requestKey = `${bookingId}|${vnpParams.vnp_TxnRef || ''}|${vnpParams.vnp_SecureHash || ''}`
+    if (!canConfirm) return undefined
 
     // In React StrictMode (npm run dev), the first effect mount is cleaned up before the
     // request settles. Reuse the in-flight promise on the second mount so confirm runs once
-    // and the visible mount still receives the result and clears isConfirming.
+    // and the visible mount still receives the result and updates derived confirming state.
     let promise
     if (pendingConfirmRef.current.key === requestKey && pendingConfirmRef.current.promise) {
       promise = pendingConfirmRef.current.promise
@@ -65,30 +70,29 @@ export default function PaymentResultPage() {
     }
 
     let active = true
-    setIsConfirming(true)
-    setConfirmError(null)
 
     promise
       .then((result) => {
         if (!active) return
-        setConfirmResult(result)
+        setOutcome({ key: requestKey, result, error: null })
       })
       .catch((error) => {
         if (!active) return
-        setConfirmError({
-          status: error instanceof ApiError ? error.status : null,
-          code: error instanceof ApiError ? error.code : null,
-          message: describeApiError(error, 'Không thể xác nhận kết quả thanh toán với máy chủ.'),
+        setOutcome({
+          key: requestKey,
+          result: null,
+          error: {
+            status: error instanceof ApiError ? error.status : null,
+            code: error instanceof ApiError ? error.code : null,
+            message: describeApiError(error, 'Không thể xác nhận kết quả thanh toán với máy chủ.'),
+          },
         })
-      })
-      .finally(() => {
-        if (active) setIsConfirming(false)
       })
 
     return () => {
       active = false
     }
-  }, [bookingId, hasVnpParams, isCustomer, request, vnpParams])
+  }, [bookingId, canConfirm, request, requestKey, vnpParams])
 
   const badgeProps = isConfirming
     ? { className: 'badge badge--wait', symbol: '◷', text: 'Đang xác minh chữ ký VNPay' }
