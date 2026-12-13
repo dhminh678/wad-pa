@@ -257,3 +257,21 @@ Nhiệm vụ: Ngày 3 của Phúc — (1) G8/S4 GET/PATCH /api/staff/jobs (3 tr�
 Phạm vi file: server/test/G8-staff-jobs.test.js, server/test/R9-reminders.test.js, server/src/jobs/*, server/src/reminders/*, client/src/pages/PaymentResultPage.jsx, brief.md, AI-LOG.md.
 Thứ tự commit: test(G8) (đỏ) → feat(G8) (xanh) → test(R9) (đỏ) → feat(R9) (xanh) → feat(client). Không sửa app.js, config.js, App.jsx, hay test/file của Minh/Tuấn.
 ```
+
+---
+
+## Prompt 11 — Tuấn — hoàn tất N4 (13/12/2026)
+
+**Công cụ:** Claude Code (desktop), model Claude Opus 5.5.
+
+Yêu cầu nguyên văn:
+
+> àm hai việc này bây giờ
+
+(hai việc là 1. route `/thanh-toan/ket-qua` và gỡ `/payments/test/:id` trong `App.jsx`; 2. test S1 riêng của Tuấn cho mọi `:id` và `?status=`/`?sort=`.)
+
+```text
+Nhiệm vụ: T7 (S1) và phần còn lại của T8 — test S1 trước (thử đột biến vì code đã an toàn), rồi route kết quả VNPay trong App.jsx.
+Phạm vi file: server/test/S1-injection.test.js, client/src/App.jsx, client/src/auth/roles.js, client/src/pages/LoginPage.jsx, BACKEND.md, CHANGELOG-NOI-BO, brief.md, AI-LOG.md.
+Không sửa file của Phúc/Minh (PaymentResultPage, BookingPage, TestPaymentPage, route của module khác).
+```

@@ -688,3 +688,21 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   - `npm test` trên `gradstudio_test` (tuần tự, offline): **101/101 PASS, 0 FAIL, 0 SKIP** (~50 s), gồm đủ `ADMIN`, `APP`, `AUTH`, `CAT`, `G8` (4/4), `R1`, `R2`, `R3`, `R4` (4/4 — xanh sau khi Minh giao `checkSlot`), `R6`, `R7`, `R8` (7/7), `R9` (6/6), `S2`, `S3`, `S5`, `SEED`.
   - Mailpit smoke test trên `gradstudio` (`npm run seed` → `npm run reminders` → `npm run reminders`): lần 1 `Reminders: 1 sent, 0 failed.` (nhận đúng 1 thư `GS-1001` cho `customer2@gradstudio.test` trong Mailpit `http://127.0.0.1:8025`); lần 2 `Reminders: 0 sent, 0 failed.`.
   - `client`: `npm run lint` exit 0 (còn 1 cảnh báo `resultFor` có sẵn từ PA#3), `npm run build` exit 0 (61 modules).
+
+### 2026-12-13 — Hoàn tất N4: test S1, route kết quả VNPay, sửa quay lại sau đăng nhập — Tuấn
+
+- **Tool:** Claude Code (desktop), model Claude Opus 5.5; PostgreSQL 17 (Docker), khung xem trước của app.
+- **Request:** Prompt 11 trong `brief.md`.
+- **Changed (theo thứ tự commit):**
+  - `c14e68c` **test(S1)** `server/test/S1-injection.test.js` (3 test): login với e-mail/mật khẩu chứa SQL; mọi route có `:id`/`:photoId` (booking GET/PATCH, conversations, deposit, confirm, receive, staff jobs, upload, file) với `' OR '1'='1`, `'; DROP TABLE users; --`, khoảng trắng, id 65 ký tự → `400`; `?status=`/`?sort=` của bookings và conversations chỉ nhận giá trị trong danh sách. Mỗi test có request thành công và kiểm số dòng 6 bảng không đổi.
+  - `24d06f2` **feat(T8)** `App.jsx` route `/thanh-toan/ket-qua` (khách hàng) → `PaymentResultPage`; gỡ route/import `TestPaymentPage`; `roles.js` thêm đường dẫn này và chuyển `pathAfterLogin()` vào đây; `LoginRoute` dùng chung hàm đó.
+  - Commit tài liệu: hàng S1 trong `BACKEND.md` §5, `CHANGELOG-NOI-BO.md` mục 13/12, Prompt 11, mục này.
+- **Lỗi trợ lý / điểm phải sửa:**
+  1. Test S1 **xanh ngay** (code đã dùng `$1` và `checkIds` từ trước). Thử đột biến, khôi phục bằng `git checkout` sau mỗi lần: `checkIds` không làm gì → test `:id` đỏ; `?status=`/`?sort=` thành chuỗi tự do → test danh sách đỏ; câu login nối chuỗi e-mail → **lần đầu test vẫn xanh** (`'--` và `'||'` vẫn cho câu SQL hợp lệ). Thêm e-mail `o'brien@gradstudio.test` (một dấu nháy lẻ) **trước khi commit test lần đầu** → đột biến login đỏ.
+  2. Khi thử route mới trên trình duyệt thấy lỗi có từ trước: đăng nhập xong luôn về trang chủ thay vì trang cũ. Ghi lại `history.replaceState` thì thấy `LoginPage` chuyển đúng trang nhưng `<Navigate>` của `LoginRoute` render trước (điều hướng của router chạy dạng transition) và thay về trang chủ. Sửa bằng một hàm chọn đích dùng chung.
+- **Rejected:** không sửa file của Phúc: `PaymentResultPage.jsx` (kẹt "Đang xác minh" ở chế độ dev do StrictMode) và `BookingPage.jsx` (còn gửi `scenario` và dùng `navigate()` sang cổng) — ghi vào CHANGELOG-NOI-BO để Phúc sửa. Không xóa `TestPaymentPage.jsx`. `git diff -- server/test` rỗng trước commit `feat`.
+- **Checked:**
+  - `npm test` trên `gradstudio_test`: **104/104 pass** (101 cũ + 3 S1).
+  - Trình duyệt, seed mới: chưa đăng nhập mở `/bookings/GS-1003` → `/login` → đăng nhập `customer2` → về `/bookings/GS-1003`. Chưa đăng nhập mở `/thanh-toan/ket-qua?vnp_…` (kết quả ký bằng `test/helpers/vnpay.js` cho khoản cọc GS-1003) → `/login` → đăng nhập → về trang kết quả, đủ `vnp_*`, `confirm` được gửi. `confirm` trả `400 INVALID_SIGNATURE` vì `server/.env` trên máy Tuấn chưa có `VNP_TMN_CODE`/`VNP_HASH_SECRET` (đúng hành vi; cần chép từ `marking.env`).
+  - `client`: lint (1 cảnh báo cũ `resultFor`), build OK.
+- **Chưa kiểm / ghi nhận:** một lần server dev thoát với mã `3221226505` (`0xC0000409`) sau khoảng 1 phút khi đang thử; khởi động lại chạy ổn hơn 2 phút, chưa tái hiện được. Chưa thử cổng sandbox thật (N5, cần `server/.env` có thông tin VNPay). S1 cho `selection`/`remaining` thêm khi Phúc làm xong.

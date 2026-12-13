@@ -39,6 +39,16 @@ Mỗi dòng: ngày · ai · đổi gì · vì sao (PhanCongPA4 §6). Đọc trư
 - **`tools/contract-check.mjs --only <file>`**: file không có ví dụ đăng nhập nay mượn ví dụ `POST …/login` của file khác, nên `{{token:…}}` chạy được khi kiểm từng file.
 - **Còn chờ:** route `/thanh-toan/ket-qua` và gỡ `/payments/test/:id` trong `App.jsx` khi Phúc push `client/src/pages/PaymentResultPage.jsx` (export default).
 
+## 13/12/2026 — Tuấn (xong N4)
+
+- **Route `/thanh-toan/ket-qua`** đã nối vào `App.jsx` (chỉ khách hàng, qua `ProtectedRoute`); route `/payments/test/:id` và import `TestPaymentPage` đã gỡ nên trang thử không còn trong bản build. File `TestPaymentPage.jsx` vẫn để nguyên (của Phúc).
+- **Sửa lỗi đăng nhập xong không quay lại trang cũ** (có từ trước, mọi trang): `LoginRoute` giờ dùng chung `pathAfterLogin()` trong `auth/roles.js` với `LoginPage`. Khách mất phiên khi đang trả tiền sẽ đăng nhập rồi quay về trang kết quả với đủ `vnp_*`.
+- **Test `S1-injection.test.js`** phủ login, mọi `:id`/`:photoId` và `?status=`/`?sort=`. **Phúc:** khi thêm `PUT …/selection` và `POST …/payments/remaining`, nhớ `checkIds('id')` như các route khác; Tuấn sẽ thêm hai route này vào test S1.
+- **Phúc — hai lỗi tìm thấy khi thử `PaymentResultPage.jsx` (file của Phúc, Tuấn không sửa):**
+  1. Ở `npm run dev` (React StrictMode) trang kẹt ở "Đang xác minh chữ ký VNPay" dù `confirm` đã trả lời: lần dọn dẹp effect đặt `active = false`, lần chạy lại thoát sớm vì `confirmedKeyRef` đã có khóa, nên kết quả không bao giờ được set. Gợi ý: không thoát sớm theo `confirmedKeyRef`, hoặc set kết quả bất kể `active` khi key còn khớp.
+  2. `BookingPage.jsx` vẫn gửi `{ scenario }` khi bắt đầu cọc (server trả `400`) và dùng `navigate(gatewayUrl)` của React Router cho địa chỉ bên ngoài; cần body `{}` và `window.location.assign(gatewayUrl)`.
+- `api/customerEndpoints.js` (của Phúc) còn chú thích nhắc `/payments/test/:id`.
+
 ## 11/12/2026 — Tuấn
 
 - **Phúc đã xác nhận (10/12):** `VNP_URL` là `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` (đã sửa ở `1e26488`); upload đọc bảng `jobs` chỉ để kiểm nhân viên được gán, Phúc giữ nguyên cột `booking_id, staff_id, work, status`; trang kết quả thanh toán là `client/src/pages/PaymentResultPage.jsx` (export default), route `/thanh-toan/ket-qua` — Phúc push rồi nhắn Tuấn nối `App.jsx`.
