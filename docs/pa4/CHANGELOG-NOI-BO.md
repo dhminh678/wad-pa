@@ -90,3 +90,13 @@ Mỗi dòng: ngày · ai · đổi gì · vì sao (PhanCongPA4 §6). Đọc trư
 - Client của Minh nối API, gói/số người/nhân sự, gợi ý và proposal thay thế, current và history, payment/late receipt, các lý do khóa. Hỗ trợ 401 cần một dòng ProtectedRoute của Tuấn để truyền notice; không sửa AuthContext/apiClient/app.js.
 - Test mới theo docs → đỏ → code: tổng suite 68/68, không sửa test cũ. Contract 03 8/8, 04 7/7, đoạn PATCH/receive 06 7/7 HTTP examples pass; checker inventory --only và endpoints accounts/settings ngoài phạm vi vẫn báo lỗi. Client lint/build thành công, DOM functional + API thật pass; catalogue fixture chỉ dùng trong kiểm thử, Chromium thật chưa có do tải 403.
 - Tài liệu: docs/api/03-chat.md, 04-bookings.md, đoạn PATCH của 06-admin.md; docs/pa4/fragments/booking.md để Tuấn ghép BACKEND. Catalogue production vẫn chờ Tuấn; không thêm mock/fallback để che lỗi.
+
+## 13/12/2026 — Tuấn: T9 rà soát chéo (làm sớm phần N5)
+
+- **SQL:** không có câu nào dựng từ dữ liệu request bằng template string hay `+`. Hai chỗ duy nhất có `${…}` trong SQL là `jobs/repo.js` (hằng `JOB_CONTEXT_SELECT` và chuỗi cố định `FOR UPDATE OF j, b` theo biến boolean) — an toàn.
+- **`process.env`:** chỉ đọc trong `server/src/config.js`; client và `tools/` không đọc.
+- **Bí mật:** chỉ `server/.env.example` được track; `.env`, `server/.env`, `marking.env` bị `.gitignore` bỏ qua. Tìm giá trị thật của `JWT_SECRET`, `VNP_TMN_CODE`, `VNP_HASH_SECRET`, mật khẩu DB trong mọi commit mọi nhánh (`git log --all -S`, không in giá trị): **không có**. Không có fallback bí mật trong code.
+- Khác: không dùng gói `cors`/`*`; không có `.skip`/`.only`/`todo` trong test; `package-lock.json` không có gói nào có install script; không trả `err.stack`.
+- **Contract-check** từng file, seed lại trước mỗi file: 01 = 23, 02 = 1, 03 = 8, 04 = 7, 05 = 18, 06 = 21, 07 = 19 PASS, **0 FAIL** (dòng kiểm kê README khi dùng `--only` không tính).
+- Test S1 thêm `PUT /selection` và `POST /payments/remaining` của Phúc (đã có `checkIds('id')`). `npm test` 109/109.
+- Nhắc Phúc: lint có cảnh báo mới `react(set-state-in-effect)` ở `PaymentResultPage.jsx:68` (không chặn build).

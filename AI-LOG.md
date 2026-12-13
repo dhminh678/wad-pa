@@ -741,3 +741,23 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   - `node tools/contract-check.mjs --only 05-staff.md` (trên seed mới): **18/18 ví dụ HTTP PASS** (8 jobs + 10 upload/file).
   - `node tools/contract-check.mjs --only 07-payments.md` (trên seed mới): **19/19 ví dụ HTTP PASS** (`deposit/payment`, `confirm`, `selection`, `payments/remaining`, `receive`). *(Cả 2 lượt `--only` đều chỉ còn các dòng `FAIL docs/api/README.md endpoint has no example` của những file khác ngoài `--only`, đúng thiết kế của `contract-check.mjs`.)*
   - `client`: `npm run lint` thoát `0` (0 errors, 2 warnings có sẵn), `npm run build` thành công (61 modules, 338 ms).
+
+### 2026-12-13 — Hướng dẫn chạy, kết thúc merge, T9 rà soát chéo và S1 cho selection/remaining — Tuấn
+
+- **Tool:** Claude Code (desktop), model Claude Opus 5.5; PostgreSQL 17 (Docker).
+- **Request:** Prompt 14 và 15 trong `brief.md`.
+- **Changed:**
+  - `2de3873` **docs(pa4)** `docs/pa4/HUONG-DAN-CHAY.md`: lệnh PowerShell để bật PostgreSQL, chạy test trên `gradstudio_test`, seed, API, client, gọi API tay, contract-check, nhắc lịch, VNPay, xử lý lỗi.
+  - `fcbb438` commit merge: `git pull` trước đó dừng ở trạng thái "All conflicts fixed but you are still merging". Hai bên không sửa trùng file; bản gộp = bản của Phúc + file hướng dẫn; AI-LOG/brief giữ đủ mục của cả hai.
+  - `6e6e440` **test(S1)** thêm `PUT /api/bookings/:id/selection` và `POST /api/bookings/:id/payments/remaining` vào test id đường dẫn.
+  - CHANGELOG-NOI-BO mục T9, Prompt 14–15, mục này.
+- **Lỗi trợ lý / điểm phải sửa:**
+  1. Bản nháp hướng dẫn ghi lệnh `--test-name-pattern="^S5"` trên cả thư mục test; khi chạy thử lệnh **treo** (file không còn test được chọn vẫn giữ server SMTP giả). Đổi sang lọc theo tên file `"test/S*.test.js"` (21/21).
+  2. Lần chạy test đầu trên bản merge báo 104 fail — do Docker đang tắt, không phải do merge. Bật Docker, chạy lại 109/109 rồi mới commit merge.
+  3. Test S1 mới **xanh ngay** vì route đã có `checkIds`. Đột biến: bỏ `checkIds('id')` ở từng route (file của Phúc, chỉ tạm thời, khôi phục bằng `git checkout`) → test đỏ với `404 NOT_FOUND` thay vì `400`.
+- **Rejected:** không sửa `PaymentResultPage.jsx` của Phúc vì cảnh báo lint `set-state-in-effect` (chỉ ghi CHANGELOG). Không sửa file nào ngoài phạm vi; `git diff -- server/test` chỉ có 2 dòng thêm được yêu cầu.
+- **Checked:**
+  - T9: không SQL nối chuỗi dữ liệu request; `process.env` chỉ trong `config.js`; giá trị bí mật thật không có trong lịch sử git (`git log --all -S`, không in giá trị); không gói có install script.
+  - Contract-check 7 file (seed lại trước mỗi file): 97 PASS, 0 FAIL.
+  - `npm test` 109/109 trên `gradstudio_test`; client build OK.
+- **Chưa kiểm:** Mailpit trong hướng dẫn (chưa tải image). Một lần API nền tắt không rõ lý do khi chạy thử hướng dẫn; theo dõi lại 2 phút không tái hiện.

@@ -310,3 +310,27 @@ Phạm vi file: server/test/R5-R6-fulfilment.test.js, server/src/fulfilment/{rou
 client/src/api/customerEndpoints.js, client/src/pages/{BookingPage,StaffPage}.jsx, client/src/components/BookingPhotoGallery.jsx, client/src/components/staff/JobCard.jsx, brief.md, AI-LOG.md.
 Thứ tự commit: test(R5) (đỏ) → feat(R5) (xanh) → feat(R6) (xanh) → feat(client) → docs(pa4). Không sửa test sẵn có, file của Minh/Tuấn, app.js hay App.jsx.
 ```
+
+---
+
+## Prompt 14 — Tuấn — Hướng dẫn chạy và gộp code (13/12/2026)
+
+**Công cụ:** Claude Code (desktop), Claude Opus 5.5.
+
+Yêu cầu nguyên văn:
+
+> Bạn viết dùm tui 1 file hướng dẫn chạy ( báo gồm kết nối postgrese, khởi động môi trường chạy test + khởi động nhiều thứ khác nữa để nhìu khi tui tui check thủ công)
+
+> chết rồi sửa conflict dùm tui sao tui pull về bị lỗi
+
+---
+
+## Prompt 15 — Tuấn — T9 rà soát chéo và S1 cho route mới (13/12/2026)
+
+**Công cụ:** Claude Code (desktop), Claude Opus 5.5.
+
+Yêu cầu nguyên văn:
+
+> Giờ Tuấn làm tiếp được chưa đâu còn đợi phần ai nữa đâu phải khôn
+
+> Làm luôn
