@@ -275,3 +275,38 @@ Nhiệm vụ: T7 (S1) và phần còn lại của T8 — test S1 trước (thử
 Phạm vi file: server/test/S1-injection.test.js, client/src/App.jsx, client/src/auth/roles.js, client/src/pages/LoginPage.jsx, BACKEND.md, CHANGELOG-NOI-BO, brief.md, AI-LOG.md.
 Không sửa file của Phúc/Minh (PaymentResultPage, BookingPage, TestPaymentPage, route của module khác).
 ```
+
+---
+
+## Prompt 12 — Phúc — Sửa lỗi client PaymentResultPage (StrictMode) & BookingPage (cọc VNPay) (13/12/2026)
+
+**Công cụ:** Antigravity (Google DeepMind).
+
+Yêu cầu nguyên văn:
+
+> fix các lỗi sau:
+> PaymentResultPage.jsx bị kẹt ở "Đang xác minh" khi chạy npm run dev, do React StrictMode chạy effect hai lần.
+> BookingPage.jsx vẫn gửi scenario khi bắt đầu cọc (server trả 400) và dùng navigate() để sang cổng thanh toán, nên khách vẫn chưa trả cọc được từ giao diện.
+
+Phạm vi file: `client/src/pages/PaymentResultPage.jsx`, `client/src/pages/BookingPage.jsx`, `brief.md`, `AI-LOG.md`. Không sửa test hay file của thành viên khác.
+
+---
+
+## Prompt 13 — Phúc — Ngày 4 PA#4 (13/12/2026)
+
+**Công cụ:** Antigravity (Google DeepMind).
+
+Yêu cầu nguyên văn:
+
+> làm tiếp ngày 4 của phúc
+
+Phạm vi áp dụng theo `PhanCongPA4.md` §3.1, §4 (dòng N4 của Phúc) và Prompt khung ở mục 0:
+
+```text
+Nhiệm vụ: Ngày 4 của Phúc — (1) R5 PUT /api/bookings/:id/selection (kiểm rỗng/trùng/giới hạn gói/ảnh thuộc booking, khóa sau khi trả 70%/hủy/hoàn thành/chưa cọc);
+(2) R6/R3 POST /api/bookings/:id/payments/remaining (cần việc chụp Hoàn thành + có ảnh chọn + đúng thứ tự bước, lưu kèm selectedPhotoIds tùy chọn, khóa 2 tab song song);
+(3) cập nhật client phần Phúc (customerEndpoints.js, BookingPage.jsx, BookingPhotoGallery.jsx, StaffPage.jsx, JobCard.jsx).
+Phạm vi file: server/test/R5-R6-fulfilment.test.js, server/src/fulfilment/{routes,service}.js, server/src/payments/{routes,service}.js,
+client/src/api/customerEndpoints.js, client/src/pages/{BookingPage,StaffPage}.jsx, client/src/components/BookingPhotoGallery.jsx, client/src/components/staff/JobCard.jsx, brief.md, AI-LOG.md.
+Thứ tự commit: test(R5) (đỏ) → feat(R5) (xanh) → feat(R6) (xanh) → feat(client) → docs(pa4). Không sửa test sẵn có, file của Minh/Tuấn, app.js hay App.jsx.
+```

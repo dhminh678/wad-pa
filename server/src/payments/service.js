@@ -4,6 +4,7 @@ import { getById as getBookingById, setState as setBookingState } from '../booki
 import { realNow } from '../clock.js'
 import { config } from '../config.js'
 import { lockSchedule, withTx } from '../db/tx.js'
+import { saveSelectionInTx } from '../fulfilment/service.js'
 import { conflict, forbidden, invalidSignature, notFound } from '../http/errors.js'
 import { toGatewayAmount } from '../http/money.js'
 import { formatRange } from '../http/timeRange.js'
@@ -93,6 +94,86 @@ export async function startDepositPayment(bookingId, user, { ipAddr = '127.0.0.1
       gatewayUrl,
       expiresAt: toStudioIso(expiresAt),
       amount: booking.deposit,
+    }
+  })
+}
+
+export async function startRemainingPayment(bookingId, user, { selectedPhotoIds, ipAddr = '127.0.0.1' } = {}) {
+  return withTx(async (db) => {
+    const booking = await getBookingById(db, bookingId, { forUpdate: true })
+    if (!booking) throw notFound('Không tìm thấy booking.')
+    if (booking.customer_id !== user.id) throw forbidden()
+
+    if (selectedPhotoIds !== undefined) {
+      await saveSelectionInTx(db, booking, selectedPhotoIds)
+    }
+
+    if (booking.status === 'Đã hủy') throw conflict('Booking đã hủy nên không thể thanh toán.')
+    if (booking.status === 'Hoàn thành') throw conflict('Booking đã hoàn thành.')
+    if (booking.payment_status === 'Đã thanh toán đủ' || booking.remaining_due <= 0) {
+      throw conflict('Booking đã thanh toán đủ 100%.')
+    }
+    if (booking.status !== 'Đã đặt lịch' || booking.payment_status !== 'Đã cọc 30%') {
+      throw conflict('Cần hoàn tất đặt cọc 30% trước khi thanh toán 70% còn lại.')
+    }
+
+    const { rows: [shootJob] } = await db.query(
+      "SELECT status FROM jobs WHERE booking_id = $1 AND work = 'Chụp ảnh'",
+      [bookingId],
+    )
+    if (!shootJob || shootJob.status !== 'Hoàn thành') {
+      throw conflict('Chỉ được thanh toán 70% sau khi công việc chụp ảnh đã hoàn thành.')
+    }
+
+    const { rows: [selectionCount] } = await db.query(
+      'SELECT count(*)::int AS cnt FROM booking_selection WHERE booking_id = $1',
+      [bookingId],
+    )
+    if ((selectionCount?.cnt ?? 0) < 1) {
+      throw conflict('Vui lòng chọn ít nhất 1 ảnh trước khi thanh toán 70% còn lại.')
+    }
+
+    const now = realNow()
+    await expireStalePending(db, bookingId, now)
+    const pending = await findPending(db, bookingId, 'remaining', now)
+    if (pending) {
+      throw conflict(`Khách đang thanh toán đến ${toStudioHHMM(pending.expires_at)}.`)
+    }
+
+    const paymentId = `pay${randomBytes(6).toString('hex')}`
+    const expiresAt = new Date(now.getTime() + config.paymentTtlMinutes * 60_000)
+
+    try {
+      await createPayment(db, {
+        id: paymentId,
+        bookingId,
+        kind: 'remaining',
+        amount: booking.remaining_due,
+        createdAt: now,
+        expiresAt,
+      })
+    } catch (error) {
+      if (error?.code === '23505') {
+        throw conflict('Đang có giao dịch 70% chờ thanh toán.')
+      }
+      throw error
+    }
+
+    const gatewayUrl = buildPaymentUrl({
+      paymentId,
+      bookingId,
+      kind: 'remaining',
+      amount: booking.remaining_due,
+      createdAt: now,
+      expiresAt,
+      ipAddr,
+    })
+
+    return {
+      paymentId,
+      gatewayUrl,
+      expiresAt: toStudioIso(expiresAt),
+      amount: booking.remaining_due,
     }
   })
 }

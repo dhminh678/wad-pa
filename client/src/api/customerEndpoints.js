@@ -14,10 +14,11 @@ export const CUSTOMER_API_ENDPOINTS = Object.freeze({
   getBooking: (bookingId) => `/api/bookings/${bookingId}`,
   startDepositPayment: (bookingId) => `/api/bookings/${bookingId}/deposit/payment`,
 
-  // G9 — Chọn ảnh preview (tối đa 30 ảnh), khởi tạo thanh toán 70% & nhận ảnh hoàn thiện
+  // G9 — Chọn ảnh preview (tối đa theo gói), lưu lựa chọn, khởi tạo thanh toán 70% & nhận ảnh hoàn thiện
+  savePhotoSelection: (bookingId) => `/api/bookings/${bookingId}/selection`,
   startRemainingPayment: (bookingId) => `/api/bookings/${bookingId}/payments/remaining`,
   receiveFinalPhotos: (bookingId) => `/api/bookings/${bookingId}/receive`,
 
-  // G7 & G9 — Xác nhận kết quả từ trang Cổng thanh toán thử nghiệm (/payments/test/:id)
+  // G7 & G9 — Xác nhận kết quả trả về từ VNPay (/thanh-toan/ket-qua)
   confirmGatewayPayment: (bookingId) => `/api/bookings/${bookingId}/payments/confirm`,
 })

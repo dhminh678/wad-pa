@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { ApiError } from '../api/apiClient.js'
+import { Link, useLocation, useParams } from 'react-router-dom'
+import { ApiError, describeApiError } from '../api/apiClient.js'
 import { CUSTOMER_API_ENDPOINTS } from '../api/customerEndpoints.js'
 import { useAuth } from '../auth/useAuth.js'
 import { EmptyState, ErrorState, LoadingState } from '../components/AsyncStates.jsx'
@@ -138,14 +138,12 @@ function getBookingStatusBadge(booking) {
 export default function BookingPage() {
   const { id = DEFAULT_BOOKING_ID } = useParams()
   const location = useLocation()
-  const navigate = useNavigate()
   const { user, isAuthenticated, request } = useAuth()
 
   const [resource, setResource] = useState(null)
   const [reloadCount, setReloadCount] = useState(0)
   const [isRefreshing, setIsRefreshing] = useState(false)
 
-  const [depositScenario, setDepositScenario] = useState('success')
   const [depositSubmitting, setDepositSubmitting] = useState(false)
   const [depositError, setDepositError] = useState('')
 
@@ -229,23 +227,16 @@ export default function BookingPage() {
     try {
       const session = await request(CUSTOMER_API_ENDPOINTS.startDepositPayment(booking.id), {
         method: 'POST',
-        body: { scenario: depositScenario },
+        body: {},
       })
 
       if (!session?.gatewayUrl || !session?.paymentId) {
         throw new Error('Phản hồi khởi tạo thanh toán không có đường dẫn cổng thanh toán.')
       }
 
-      navigate(session.gatewayUrl, {
-        state: {
-          bookingId: booking.id,
-          amount: booking.deposit,
-          packageName: booking.packageName,
-          returnTo: `/bookings/${booking.id}`,
-        },
-      })
+      window.location.assign(session.gatewayUrl)
     } catch (error) {
-      setDepositError(error?.message || 'Không thể khởi tạo phiên thanh toán cọc 30%.')
+      setDepositError(describeApiError(error, 'Không thể khởi tạo phiên thanh toán cọc 30%.'))
       if (error instanceof ApiError && error.status === 409) {
         handleSilentRefresh()
       }
@@ -259,6 +250,12 @@ export default function BookingPage() {
   const reminders = Array.isArray(booking?.reminders) ? booking.reminders : []
   const statusBadge = booking ? getBookingStatusBadge(booking) : null
   const isWaitingDeposit = Boolean(booking && !booking.cancelled && booking.status === 'Chờ cọc 30%')
+  const hasDepositReceivedClash = Boolean(
+    booking && (booking.depositReceived || booking.paymentStatus === 'Đã nhận cọc, chờ đổi giờ'),
+  )
+  const pendingDepositPayment = booking?.pendingPayment?.kind === 'deposit' && booking.pendingPayment.gatewayUrl
+    ? booking.pendingPayment
+    : null
   const isDepositConfirmed = Boolean(
     booking && !booking.cancelled && (booking.status === 'Đã đặt lịch' || booking.status === 'Hoàn thành'),
   )
@@ -492,51 +489,52 @@ export default function BookingPage() {
                     Booking <strong>{booking.id}</strong> đã bị studio hủy. Không thể tiếp tục khởi tạo thanh toán cho lịch này.
                   </div>
                 ) : isWaitingDeposit ? (
-                  <>
-                    <div className="field">
-                      <label className="gs-label" htmlFor="deposit-scenario">
-                        Kịch bản cổng thanh toán thử nghiệm (cọc 30%)
-                      </label>
-                      <select
-                        className="gs-select"
-                        id="deposit-scenario"
-                        value={depositScenario}
-                        disabled={depositSubmitting || !isBookingCustomer}
-                        onChange={(event) => {
-                          setDepositScenario(event.target.value)
-                          setDepositError('')
-                        }}
-                        aria-describedby="deposit-scenario-help"
-                      >
-                        <option value="success">Kịch bản: Thanh toán thành công</option>
-                        <option value="failure">Kịch bản: Thanh toán thất bại</option>
-                      </select>
-                      <p className="gs-help" id="deposit-scenario-help">
-                        Khởi tạo phiên thanh toán chưa đổi trạng thái hay giữ lịch. Chỉ khi xác nhận thành công trên cổng thử nghiệm và kiểm tra lại tài nguyên khả dụng, booking mới chuyển sang <strong>Đã đặt lịch</strong>.
-                      </p>
+                  hasDepositReceivedClash ? (
+                    <div className="chat-feedback-error" role="status">
+                      {booking.slotNotice || `Đã nhận cọc ${formatCurrency(booking.deposit)} nhưng lịch vừa bị trùng, studio sẽ liên hệ đổi giờ.`}
                     </div>
+                  ) : (
+                    <>
+                      {depositError && (
+                        <p className="chat-feedback-error" role="alert">
+                          {depositError}
+                        </p>
+                      )}
 
-                    {depositError && (
-                      <p className="chat-feedback-error" role="alert">
-                        {depositError}
+                      {pendingDepositPayment ? (
+                        <>
+                          <p className="gs-help" id="pending-deposit-help">
+                            Giao dịch đặt cọc đang chờ thanh toán đến{' '}
+                            <strong>{formatScheduledAt(pendingDepositPayment.expiresAt)}</strong>.
+                          </p>
+                          <button
+                            className="gs-btn gs-btn--primary gs-btn--block"
+                            type="button"
+                            disabled={!isBookingCustomer}
+                            aria-describedby="pending-deposit-help"
+                            onClick={() => window.location.assign(pendingDepositPayment.gatewayUrl)}
+                          >
+                            {`Tiếp tục giao dịch đang chờ (${formatCurrency(pendingDepositPayment.amount ?? booking.deposit)})`}
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          className="gs-btn gs-btn--primary gs-btn--block"
+                          type="button"
+                          disabled={depositSubmitting || !isBookingCustomer}
+                          aria-describedby="pay-note"
+                          onClick={handleStartDepositPayment}
+                        >
+                          {depositSubmitting
+                            ? 'Đang chuyển tới cổng VNPay…'
+                            : `Thanh toán cọc 30% (${formatCurrency(booking.deposit)})`}
+                        </button>
+                      )}
+                      <p className="note" id="pay-note">
+                        <strong>Lưu ý giữ chỗ:</strong> Bạn sẽ được chuyển sang cổng thanh toán VNPay sandbox. Nhân sự và phòng chỉ được giữ sau khi cổng trả kết quả xác minh chữ ký hợp lệ và hệ thống kiểm tra lại lịch trống.
                       </p>
-                    )}
-
-                    <button
-                      className="gs-btn gs-btn--primary gs-btn--block"
-                      type="button"
-                      disabled={depositSubmitting || !isBookingCustomer}
-                      aria-describedby="pay-note"
-                      onClick={handleStartDepositPayment}
-                    >
-                      {depositSubmitting
-                        ? 'Đang mở cổng thanh toán thử nghiệm…'
-                        : `Thanh toán cọc 30% (${formatCurrency(booking.deposit)})`}
-                    </button>
-                    <p className="note" id="pay-note">
-                      <strong>Lưu ý giữ chỗ:</strong> Booking hiện ở trạng thái <strong>Chờ cọc 30%</strong>; nhân sự và phòng chưa được giữ cho đến khi bước xác nhận thanh toán thành công.
-                    </p>
-                  </>
+                    </>
+                  )
                 ) : (
                   <div className="chat-feedback-ok" role="status">
                     {booking.status === 'Hoàn thành'
@@ -561,6 +559,7 @@ export default function BookingPage() {
               maxEditedPhotos={booking.maxEditedPhotos}
               remainingAmount={booking.remaining}
               paymentStatus={booking.paymentStatus}
+              pendingPayment={booking.pendingPayment}
               finalFileLink={booking.finalFileLink}
               onBookingUpdated={handleBookingUpdated}
               onRefreshBooking={handleSilentRefresh}

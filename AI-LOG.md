@@ -706,3 +706,38 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   - Trình duyệt, seed mới: chưa đăng nhập mở `/bookings/GS-1003` → `/login` → đăng nhập `customer2` → về `/bookings/GS-1003`. Chưa đăng nhập mở `/thanh-toan/ket-qua?vnp_…` (kết quả ký bằng `test/helpers/vnpay.js` cho khoản cọc GS-1003) → `/login` → đăng nhập → về trang kết quả, đủ `vnp_*`, `confirm` được gửi. `confirm` trả `400 INVALID_SIGNATURE` vì `server/.env` trên máy Tuấn chưa có `VNP_TMN_CODE`/`VNP_HASH_SECRET` (đúng hành vi; cần chép từ `marking.env`).
   - `client`: lint (1 cảnh báo cũ `resultFor`), build OK.
 - **Chưa kiểm / ghi nhận:** một lần server dev thoát với mã `3221226505` (`0xC0000409`) sau khoảng 1 phút khi đang thử; khởi động lại chạy ổn hơn 2 phút, chưa tái hiện được. Chưa thử cổng sandbox thật (N5, cần `server/.env` có thông tin VNPay). S1 cho `selection`/`remaining` thêm khi Phúc làm xong.
+
+### 2026-12-13 — Sửa lỗi StrictMode ở `PaymentResultPage.jsx` và luồng cọc VNPay ở `BookingPage.jsx` — Phúc
+
+- **Tool:** Antigravity (Google DeepMind, model Gemini 4 Neon (High)).
+- **Request:** Prompt 12 trong `brief.md` — sửa lỗi `PaymentResultPage.jsx` kẹt trạng thái `"Đang xác minh chữ ký VNPay"` khi chạy `npm run dev` và sửa `BookingPage.jsx` hết gửi `scenario` / hết dùng `navigate()` cho URL cổng VNPay.
+- **Lỗi trợ lý ở lượt trước đã được bắt trong kiểm thử thật (`npm run dev`) và cách sửa:**
+  1. **`PaymentResultPage.jsx` kẹt `"Đang xác minh"` dưới React StrictMode (`npm run dev`):** Bản trước dùng `confirmedKeyRef` để chặn gọi lại ở lần chạy `useEffect` thứ 2 của StrictMode, nhưng lần dọn dẹp (cleanup) của lần mount 1 đã đặt `active = false` nên bỏ qua `.then/.catch/.finally` của promise đầu tiên, còn lần mount 2 lại `return` sớm nên `isConfirming` kẹt mãi ở `true`. **Cách sửa:** đổi sang `pendingConfirmRef = useRef({ key: '', promise: null })` để tái sử dụng chính promise đang chạy (hoặc đã xong) ở lần mount 2 — vẫn chỉ gửi **1** HTTP `POST /api/bookings/:id/payments/confirm` nhưng lần mount hiển thị nhận đủ kết quả và tắt `isConfirming`.
+  2. **`BookingPage.jsx` còn luồng PA#3 khi bắt đầu cọc:** Gửi `{ scenario: depositScenario }` (bị server `400 VALIDATION_ERROR` vì schema `.strict()`) và gọi `navigate(session.gatewayUrl)` của React Router thay vì chuyển hướng trình duyệt sang URL ngoài VNPay. **Cách sửa:** bỏ `<select>` `depositScenario`, gửi `{}` cho `POST /api/bookings/:id/deposit/payment`, chuyển hướng bằng `window.location.assign(session.gatewayUrl)`, dùng `describeApiError` hiển thị lỗi server, hỗ trợ nút `"Tiếp tục giao dịch đang chờ"` (`booking.pendingPayment`) và thông báo `"Đã nhận cọc … nhưng lịch vừa bị trùng"` (`booking.depositReceived` / `slotNotice`).
+- **Changed:** `1323b7c` `fix(client)`: cập nhật `client/src/pages/PaymentResultPage.jsx` và `client/src/pages/BookingPage.jsx`.
+- **Rejected:** Không sửa `App.jsx`, `TestPaymentPage.jsx`, `server/src/*` hay `server/test/*` (`git diff -- server/test` rỗng).
+- **Checked:**
+  - `client`: `npm run lint` thoát `0` (**0 errors**, 2 warnings: `resultFor` có sẵn từ PA#3 và `react(set-state-in-effect)` tại `setIsConfirming(true)` trong `PaymentResultPage.jsx`); `npm run build` thành công (61 modules, 450 ms).
+  - Chưa mở trình duyệt kiểm tra thủ công lại sau khi sửa.
+
+### 2026-12-13 — Ngày 4: Chọn ảnh (`R5`), Thanh toán 70% (`R6`) & Cập nhật Client (`BookingPhotoGallery`, `StaffPage`, `JobCard`) — Phúc
+
+- **Tool:** Antigravity (Google DeepMind, model Gemini 4 Neon (High)); Node.js `v22.17.1`; PostgreSQL 17 (`gradstudio-pg17`).
+- **Request:** Prompt 13 trong `brief.md` — hoàn thiện phần việc Ngày 4 của Phúc theo quy trình TDD Đỏ → Xanh và nối giao diện cho thư viện ảnh + việc nhân viên.
+- **Changed (theo thứ tự commit):**
+  - `fe05257` `test(R5)`: thêm `server/test/R5-R6-fulfilment.test.js` (5 test: `R5` chọn ảnh rỗng/trùng/vượt `maxEditedPhotos` 31 ảnh/ảnh booking khác → `400`, lưu nhiều lần OK và khóa khi đã trả 70%/hủy/chưa cọc → `409`; `R6` thanh toán 70% từ chối `amount`/`scenario` → `400`, cần việc chụp `Hoàn thành` + có ảnh chọn, chặn 2 tab song song → `[200, 409]`, xác nhận 70% xong đặt `remaining=0` + khóa chọn ảnh + khóa việc chụp & mở khóa việc chỉnh ảnh; `S4` `linh` chạm booking `customer2` → `403`). Chạy trước code: **0/5 PASS** (đỏ đúng lý do `404`).
+  - `4da1541` `feat(R5)`: thêm `saveSelectionInTx`, `savePhotoSelection` và route `PUT /api/bookings/:id/selection` trong `server/src/fulfilment/{service,routes}.js`, giữ nguyên `POST /:id/receive` đã có.
+  - `e258b19` `feat(R6)`: thêm `startRemainingPayment` và route `POST /api/bookings/:id/payments/remaining` trong `server/src/payments/{service,routes}.js` (hỗ trợ lưu `selectedPhotoIds` tùy chọn, kiểm việc `Chụp ảnh` `Hoàn thành`, kiểm `booking_selection`, chống 2 tab song song qua `payments_one_pending` / `23505`). `R5-R6-fulfilment.test.js` + `R6-receive.test.js` (tuần tự): **11/11 PASS**.
+  - `8bac288` `feat(client)`:
+    - `client/src/api/customerEndpoints.js`: thêm `savePhotoSelection`.
+    - `client/src/pages/BookingPage.jsx` & `client/src/components/BookingPhotoGallery.jsx`: giữ nguyên `<AuthImage>` Tuấn đã gắn; gỡ `remainingScenario` và `navigate()`; thêm nút **"Lưu danh sách ảnh đã chọn"** (`PUT /selection`), thanh toán 70% chuyển hướng VNPay qua `window.location.assign()`, nút **"Tiếp tục giao dịch 70% đang chờ"** từ `booking.pendingPayment`, hiện lỗi server bằng `describeApiError`.
+    - `client/src/pages/StaffPage.jsx` & `client/src/components/staff/JobCard.jsx`: dùng `<AuthImage>` cho ảnh vừa tải lên (bỏ `URL.createObjectURL`), chỉ hiện form upload cho booking `Đã đặt lịch`, đổi sang 3 trạng thái việc (`Chưa bắt đầu`, `Đang làm`, `Hoàn thành`), khóa select/nút kèm `job.lockReason` và nhãn `Booking đã hủy`.
+- **Sự cố phát hiện trong quá trình kiểm thử:**
+  - Lần chạy `node --test test/R5-R6-fulfilment.test.js test/R6-receive.test.js` thiếu cờ `--test-concurrency=1` nên 2 file chạy song song trên cùng DB `gradstudio_test` gây deadlock khi `resetDb()`. Chạy lại đúng cờ tuần tự (`--test-concurrency=1`) → **11/11 PASS**.
+  - Lần chạy `npm test` toàn bộ lần đầu bị ngắt giữa chừng ở test 62 do container Docker tạm tắt (`ECONNREFUSED 127.0.0.1:55432`); bật lại container và chạy lại toàn bộ → **109/109 PASS**.
+- **Rejected:** `git diff -- server/test` rỗng sau mọi commit `feat`. Không sửa `server/src/app.js`, `config.js`, `bookings/*`, `client/src/App.jsx` hay bất kỳ test/file nào của Minh và Tuấn.
+- **Checked:**
+  - `npm test` trên `gradstudio_test` (tuần tự, offline): **109/109 PASS, 0 FAIL, 0 SKIP** (~42.4 s).
+  - `node tools/contract-check.mjs --only 05-staff.md` (trên seed mới): **18/18 ví dụ HTTP PASS** (8 jobs + 10 upload/file).
+  - `node tools/contract-check.mjs --only 07-payments.md` (trên seed mới): **19/19 ví dụ HTTP PASS** (`deposit/payment`, `confirm`, `selection`, `payments/remaining`, `receive`). *(Cả 2 lượt `--only` đều chỉ còn các dòng `FAIL docs/api/README.md endpoint has no example` của những file khác ngoài `--only`, đúng thiết kế của `contract-check.mjs`.)*
+  - `client`: `npm run lint` thoát `0` (0 errors, 2 warnings có sẵn), `npm run build` thành công (61 modules, 338 ms).
