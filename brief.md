@@ -382,3 +382,19 @@ Ràng buộc:
 
 Báo cáo rõ: phát hiện, bằng chứng commit, tài liệu đã cập nhật và những điểm không thể khắc phục bằng lịch sử hiện có.
 ```
+
+---
+
+## Prompt 18 — Ngăn deadlock giữa chat và tạo booking (13/12/2026)
+
+**Công cụ:** ChatGPT Work Mode.
+
+**Chỉ dẫn triển khai do trợ lý soạn cho tác vụ này; không phải yêu cầu nguyên văn:**
+
+```text
+Đọc AGENTS.md, rubric PA#4, PhanCongPA4 §3.2 và ThongNhatKyThuatPA4 §2.2, §5.2, §8 trước khi sửa. Kiểm tra luồng resolveForWrite trong conversations/repo.js và createBooking/insert trong bookings: chat giữ khóa users rồi đợi conversation, còn create giữ conversation rồi INSERT cần khóa ngoại users. Sửa đúng tranh chấp này, giữ transaction, ownership và việc hai tin đầu cùng khách dùng một thread.
+
+Thực hiện docs → test đỏ → code thật: bổ sung bảo đảm chat 200 và create 201 khi cùng hội thoại vào docs/api/03-chat.md, 04-bookings.md, thêm Changes và commit docs(api). Viết test R2 gửi HTTP thật tới Express/PostgreSQL riêng, điều phối tại các khóa thực để tái hiện ổn định, không giả kết quả SQL/HTTP. Chạy thấy đỏ vì một request 500/deadlock; lưu kết quả thật và commit test(R2) trước khi sửa production. Sau đó chọn khóa tương thích với kiểm khóa ngoại mà vẫn tuần tự hóa định tuyến theo khách; không bắt rồi nuốt deadlock, không bỏ khóa/kiểm quyền và không sửa module của thành viên khác.
+
+Chạy lại test mới cùng các test R2 về current, hai tin đầu và hai create đồng thời; kiểm dữ liệu chat/booking chỉ ghi một lần. Chạy git diff -- server/test sau sửa để chứng minh test đã commit không bị đổi. Ghi lệnh và kết quả đỏ/xanh thật vào AI-LOG.md, không viết lại lịch sử, không thêm Co-authored-by và chỉ commit bằng user.name/user.email đã được cung cấp.
+```

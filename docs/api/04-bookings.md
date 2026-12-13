@@ -124,4 +124,6 @@ Content-Type: application/json
 
 ## Changes
 
+- 2026-12-13 (R2): Tạo booking từ đề xuất agreed đồng thời với chat của chủ hội thoại phải trả 201 cho booking và 200 cho chat; mỗi dữ liệu được lưu đúng một lần. Không đổi kiểm agreement, ownership, giá hoặc giữ chỗ sau cọc.
+
 - 2026-12-10 (PA#4, Minh): Contract-first cho R2/R3, lọc SQL/whitelist sort, quyền chủ sở hữu, assignment/headcount/đơn giá khóa, các lý do khóa; tạo trước cọc không sinh ảnh/việc/nhắc. Ví dụ standalone tự agree proposal seed trước create. Luồng payment/selection/receive chỉ còn ở 07-payments.md, PATCH ở 06-admin.md. Giữ nguyên giao diện payment view và setState đã bàn giao.

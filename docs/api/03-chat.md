@@ -128,4 +128,6 @@ Content-Type: application/json
 
 ## Changes
 
+- 2026-12-13 (R2): Chat hợp lệ gửi đồng thời với tạo booking trên cùng hội thoại phải được lưu thành công; không trả 500 do tranh chấp khóa. Giữ định tuyến theo khách và kiểm quyền hiện có, không mở thêm thread khi hai tin đầu đến đồng thời. Không đổi body/response.
+
 - 2026-12-10 (PA#4, Minh): Contract-first cho định tuyến current/ID cụ thể, ownership, superseded, ID proposal tăng dần, request package/headcount, cờ khóa tạo booking, giờ mở cửa, kiểm lịch riêng từng tài nguyên và gợi ý TN §2.2–2.3. Các ví dụ tự chạy trên seed mới và có login example cho checker; không dùng payment gateway để sắp xếp trạng thái.

@@ -810,3 +810,13 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
 - **Quy trình cho các sửa lỗi sau:** nếu contract thực sự cần đổi thì commit contract trước; viết test hồi quy có request phải thành công; chạy trên code chưa sửa và giữ kết quả đỏ đúng nguyên nhân; commit test; sửa implementation; chạy test mới và suite liên quan/toàn bộ theo phạm vi; commit code sau khi xanh. Ghi base hash, test hash, fix hash, lệnh chạy và kết quả thực tế vào AI-LOG ngay sau tác vụ; kiểm `git diff -- server/test` sau sửa code để phát hiện việc nới test. Không áp dụng quy trình này hồi tố để giả lập bằng chứng của `e611471`.
 - **Giới hạn không thể khắc phục bằng audit:** không thể phục hồi bằng chứng test-first của phần cũ chỉ bằng commit tài liệu hoặc việc tách lại commit hiện tại. Nếu tìm được nhánh/bundle/commit gốc có thật từ người giữ workspace cũ thì phải kiểm lại khả năng đọc commit, quan hệ tổ tiên và log chạy test trước khi bổ sung kết luận. Việc không thấy trên refs công khai không chứng minh các object không reachable hoặc nhánh riêng chưa push không tồn tại.
 - **Validation:** `git diff --check` và kiểm phạm vi diff; chỉ `AI-LOG.md` và `brief.md` thay đổi. Các kết quả Git ở trên được đọc trực tiếp trong lượt audit, không lấy số test trước đây làm bằng chứng đỏ/xanh mới.
+
+### 2026-12-13 — R2: chat đồng thời tạo booking — chuẩn bị contract
+
+- **Tool:** ChatGPT Work Mode.
+- **Phạm vi:** Bảo đảm chat và tạo booking hợp lệ trên cùng hội thoại không deadlock; chỉ sửa phần hội thoại/booking được giao.
+- **Chỉ dẫn triển khai:** Prompt 18 trong brief.md là chỉ dẫn do trợ lý soạn; không ghi lại hoặc giả làm yêu cầu nguyên văn.
+- **Contract:** Bổ sung Changes ở docs/api/03-chat.md và 04-bookings.md trước test và code; không đổi schema/endpoint.
+- **Trạng thái kiểm tra:** Chưa thêm/chạy regression mới tại commit tài liệu này. Kết quả đỏ/xanh sẽ ghi sau từng lần chạy thực tế.
+
+- **Nền áp dụng điều chỉnh:** 84553ea. Giữ nguyên audit đã có và Prompt 17; ba chỉ dẫn mới dùng số 18–20. Đây là chuyển chuỗi bản sửa đã triển khai trước sang nền chỉ khác tài liệu, không viết lại commit đã chia sẻ hoặc nhận các test cũ là vừa phát triển mới. Bằng chứng đỏ/xanh dưới đây là kết quả thật của lượt triển khai gốc; code/test giữ nguyên.
