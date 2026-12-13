@@ -44,22 +44,31 @@ export default function PaymentResultPage() {
   const [isConfirming, setIsConfirming] = useState(false)
   const [confirmResult, setConfirmResult] = useState(null)
   const [confirmError, setConfirmError] = useState(null)
-  const confirmedKeyRef = useRef('')
+  const pendingConfirmRef = useRef({ key: '', promise: null })
 
   useEffect(() => {
     if (!isCustomer || !hasVnpParams || !bookingId) return undefined
     const requestKey = `${bookingId}|${vnpParams.vnp_TxnRef || ''}|${vnpParams.vnp_SecureHash || ''}`
-    if (confirmedKeyRef.current === requestKey) return undefined
-    confirmedKeyRef.current = requestKey
+
+    // In React StrictMode (npm run dev), the first effect mount is cleaned up before the
+    // request settles. Reuse the in-flight promise on the second mount so confirm runs once
+    // and the visible mount still receives the result and clears isConfirming.
+    let promise
+    if (pendingConfirmRef.current.key === requestKey && pendingConfirmRef.current.promise) {
+      promise = pendingConfirmRef.current.promise
+    } else {
+      promise = request(CUSTOMER_API_ENDPOINTS.confirmGatewayPayment(bookingId), {
+        method: 'POST',
+        body: { params: vnpParams },
+      })
+      pendingConfirmRef.current = { key: requestKey, promise }
+    }
 
     let active = true
     setIsConfirming(true)
     setConfirmError(null)
 
-    request(CUSTOMER_API_ENDPOINTS.confirmGatewayPayment(bookingId), {
-      method: 'POST',
-      body: { params: vnpParams },
-    })
+    promise
       .then((result) => {
         if (!active) return
         setConfirmResult(result)
