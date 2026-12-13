@@ -822,6 +822,8 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
 - **Nền áp dụng điều chỉnh:** 84553ea. Giữ nguyên audit đã có và Prompt 17; ba chỉ dẫn mới dùng số 18–20. Đây là chuyển chuỗi bản sửa đã triển khai trước sang nền chỉ khác tài liệu, không viết lại commit đã chia sẻ hoặc nhận các test cũ là vừa phát triển mới. Bằng chứng đỏ/xanh dưới đây là kết quả thật của lượt triển khai gốc; code/test giữ nguyên.
 
 - **Đỏ (R2, trước code):** `cd server && node --test --test-concurrency=1 test/R2-chat-booking-concurrency.test.js` → 0/1 pass, 1 fail; agreement 200, create 201, chat thực tế 500 thay vì 200; log PostgreSQL `40P01`. Điều phối sau khóa thật qua driver pg, không giả dữ liệu. Commit test ở trạng thái đỏ, chưa sửa production.
+- **Changed:** conversations/repo.js dùng khóa NO KEY UPDATE cho định tuyến khách; chữ ký hàm và quyền truy cập giữ nguyên.
+- **Rejected:** Không bắt/nuốt deadlock, không bỏ khóa theo khách, không sửa assert để xanh; không sửa modules ngoài phạm vi.
 - **Xanh (R2):** Cùng test mới cộng R2-conversations-bookings và R2-request-revision → **13/13 pass**, không skip. `FOR NO KEY UPDATE` giữ tuần tự hóa các yêu cầu cùng khách nhưng tương thích `KEY SHARE` của FK khi tạo booking. `git diff -- server/test` rỗng sau sửa; test đỏ được giữ nguyên.
 
 ### 2026-12-13 — R2: thống nhất current — chuẩn bị contract
@@ -831,6 +833,8 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
 - **Phạm vi:** docs/api/03-chat.md, conversations/repo.js, CustomerChatSection và test mới; giữ API shape/ownership/status filter.
 - **Đỏ trước code:** `cd server && node --test --test-concurrency=1 test/R2-current-display.test.js` → 0/1 pass: danh sách chọn conv-100 thay vì conv-101 sau proposal. `cd client && npm run test:pa4` → 0/2 pass: cả chat và request trả conv-100 thay vì thread B/conv-101 đang hiển thị; các request thiết lập trạng thái đều thành công qua HTTP thật.
 - **Hạ tầng test:** Thêm jsdom 29.0.1 (devDependency client, khóa phiên bản/lockfile) và script test:pa4. Đã kiểm scripts của package: không có preinstall/install/postinstall; cài bằng --ignore-scripts thành công. Vite build trong bộ nhớ, không mock API, không sửa server dependency/seed/schema. Hoàn thiện teardown đợi refresh xong trước khi đóng pool, chạy đỏ lại cùng assert; không ghi lỗi teardown thành lỗi chức năng.
+- **Changed:** SQL list theo tin mới nhất giống current; CustomerChatSection gửi id của thread đang hiển thị (current khi chưa có thread).
+- **Rejected:** Không thêm timestamp/field API để che lệch thứ tự, không mở rộng quyền customer, không sửa test đã commit.
 - **Xanh:** R2-current-display + concurrency + conversations-bookings + request-revision → **14/14 pass**. `cd client && npm run test:pa4` → **2/2 pass**, chat 200 và request 201 cùng lưu vào B đang xem dù A mới có tin. Danh sách và current cùng chọn thời điểm tin nhắn, không thêm field; client ghim id hiển thị, vẫn dùng current khi chưa có thread. `git diff -- server/test client/tests` rỗng sau sửa code; giữ nguyên test đỏ.
 
 ### 2026-12-13 — R2/R3: đồng bộ gói/số người trong form booking — chuẩn bị contract
@@ -839,3 +843,18 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
 - **Contract trước:** Làm rõ request.packageId sau proposal và việc form đồng bộ theo gói/headcount đã thay đổi; proposal response và kiểm giá phía server giữ nguyên. Chưa thêm test/code ở commit này.
 - **Phạm vi:** SchedulePanel, StudioPage, test DOM mới; không chỉnh test cũ, seed, giá hay helper form dùng chung chỉ để che lỗi.
 - **Đỏ trước code:** `cd client && node --test --test-concurrency=1 tests/pa4-booking-package.test.mjs` → **0/2 pass**. Test 1: request 201, proposal 200, server đã lưu portrait nhưng form giữ premium. Test 2: refresh không đổi request giữ draft 11 đúng, sau request headcount=12 (201, proposal vẫn agreed/id cũ) form vẫn 11 thay vì 12. Không lỗi kết nối/404, không sửa assert hay test cũ.
+
+- **Changed:** SchedulePanel chuyển packageId đã gửi thành công cho callback; StudioPage đồng bộ request.packageId và remount form khi proposal/package/headcount thực sự đổi. Refresh không đổi dữ liệu nguồn giữ draft; không sửa BookingForm/useSubmitForm hoặc validation giá/409 phía server.
+- **Xanh:** `cd client && npm run test:pa4` → **4/4 pass**, gồm hai test current trước đó và hai test booking-package/headcount mới. Portrait tạo 201 với total/deposit/remaining 690000/207000/483000; 12 người tạo 201 với 4200000/1260000/2940000. Pending vẫn khóa tạo booking; nhân sự makeup null với gói không makeup.
+- **Rejected:** Không sửa/bỏ/nới test cũ hoặc test đỏ đã commit, không sửa seed/schema/giá/status để xanh, không đưa mock vào production. `git diff -- server/test client/tests` rỗng sau mỗi lần sửa code; đối chiếu các file regression với commit thêm test cũng rỗng.
+
+#### Xác minh cuối cho ba bản sửa
+
+- Môi trường: Node **22.22.0**, PostgreSQL **17.9**, DB test riêng `pa4_fixes_test`; DB contract riêng `pa4_fixes_contract`. Không dùng DB phát triển và không lưu .env/bí mật vào file/commit.
+- Server `npm ci --ignore-scripts` thành công; `npm test` → **111/111 pass**, không skip/cancel/todo, khoảng 28 giây. Hai file test server mới chỉ được thêm, các test cũ không đổi.
+- Client `npm ci --ignore-scripts` sau thay lockfile thành công (68 packages); test:pa4 **4/4 pass**; lint exit 0, còn cảnh báo có sẵn resultFor không dùng ở tests/mock-mode-regression.mjs:827; build thành công (61 modules). Không thêm package có preinstall/install/postinstall; fsevents optional có sẵn trong lock nền không đổi.
+- Contract: trước mỗi file đều `npm run seed`, `npm start` mới trên DB contract riêng; `--strict-values --only` 03-chat **8/8**, 04-bookings **7/7**, 06-admin **21/21** HTTP examples pass. Checker từng file vẫn exit 1 vì kiểm toàn inventory README ngoài file được chọn (19/21/19 lỗi inventory); không có lỗi ví dụ HTTP. Không sửa checker để che giới hạn này.
+- `git diff --check` sạch. Không sửa app.js, payment/fulfilment/jobs/reminders, auth, schema/seed hoặc các lời khẳng định quy trình cũ. Không rebase/reset/amend/force-push; chín commit mới được tạo theo thứ tự docs → test chạy đỏ đúng lý do → code chạy xanh, không chia lại code đã xong để dựng lịch sử.
+- Chuỗi commit gốc: deadlock `9323002 → cbf8ce7 → 7ceb168`; current `cadc674 → 12cbc79 → 71dda77`; gói/số người `05ef67f → 44bc704 → commit code chứa mục này`. Khi git am, hash có thể khác vì committer/date tại máy áp dụng; các thay đổi/test và thứ tự vẫn giữ nguyên.
+- Giới hạn: DOM chạy bundle React với HTTP/PostgreSQL thật, không coi là kiểm Chromium/responsive/keyboard layout. Build local đã kiểm; client/dist thuộc phần đóng gói chung, không thêm generated assets vào patch. Chưa gọi gateway thật hoặc gửi thư ra ngoài; chưa push.
+- Các Prompt 18–20 là chỉ dẫn được trợ lý soạn trước khi triển khai từng phần, được gắn nhãn rõ; không thay thế hay giả làm yêu cầu nguyên văn của người dùng. Chúng không chứa địa chỉ repo. Không tự nhận đã đáp ứng toàn bộ tiêu chí brief nguyên văn của rubric khi thiếu nội dung đó.

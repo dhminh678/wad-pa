@@ -28,7 +28,7 @@ export default function SchedulePanel({ conversation, onProposal, packages = [] 
     onSubmit: async values => {
       if (blocked) return { formError: 'Hội thoại đã có booking hoặc đã hoàn thành.' }
       const proposal = await request(`/api/conversations/${conversation.id}/proposal`, { method: 'POST', body: bodyFor(values) })
-      onProposal(conversation.id, proposal)
+      onProposal(conversation.id, proposal, values.packageId)
       return { notice: 'Đã gửi đề xuất mới. Đề xuất cũ hết hiệu lực; chờ khách đồng ý lại.' }
     },
   })

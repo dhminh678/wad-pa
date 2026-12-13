@@ -105,7 +105,7 @@ export default function StudioPage() {
                     <section className="admin-col" aria-labelledby="form-title">
                       <h2 id="form-title">Booking mới</h2>
                       <BookingForm
-                        key={`${selected.id}:${selected.proposal?.proposalId}`}
+                        key={`${selected.id}:${selected.proposal?.proposalId}:${selected.request?.packageId}:${selected.request?.headcount}`}
                         conversation={selected}
                         packages={packages}
                         booking={bookings.items.find((item) => item.conversationId === selected.id)}
@@ -116,10 +116,17 @@ export default function StudioPage() {
                   <section className="admin-col" aria-labelledby="schedule-title">
                     <h2 id="schedule-title">Lịch tài nguyên</h2>
                     <SchedulePanel
-                      key={`${selected.id}:${selected.proposal?.proposalId}`}
+                      key={`${selected.id}:${selected.proposal?.proposalId}:${selected.request?.packageId}`}
                       conversation={selected}
                       packages={packages.items}
-                      onProposal={(id, proposal) => changeConversation(id, (item) => ({ ...item, proposal, date: proposal.date, canCreateBooking: false, createBookingBlockedReason: 'Khách chưa đồng ý đề xuất mới nhất.', proposals: [...(item.proposals ?? []).map(old => ['pending', 'agreed'].includes(old.status) ? { ...old, status: 'superseded' } : old), proposal], status: 'Đang tư vấn' }))}
+                      onProposal={(id, proposal, packageId) => changeConversation(id, (item) => ({
+                        ...item,
+                        ...(packageId ? { request: { ...item.request, packageId } } : {}),
+                        proposal, date: proposal.date, canCreateBooking: false,
+                        createBookingBlockedReason: 'Khách chưa đồng ý đề xuất mới nhất.',
+                        proposals: [...(item.proposals ?? []).map(old => ['pending', 'agreed'].includes(old.status) ? { ...old, status: 'superseded' } : old), proposal],
+                        status: 'Đang tư vấn',
+                      }))}
                     />
                   </section>
                 </>

@@ -86,3 +86,17 @@ npm ci --ignore-scripts
 npm run lint
 npm run build
 ```
+
+## Bổ sung sửa ba lỗi hội thoại/booking — 13/12/2026
+
+| Lỗi | Bản sửa | Bằng chứng mới |
+|---|---|---|
+| R2 chat đồng thời create gây deadlock FK users | conversations/repo.js dùng NO KEY UPDATE, giữ serialize theo khách và tương thích KEY SHARE của FK | server/test/R2-chat-booking-concurrency.test.js: agree 200, create 201, chat 200; đúng một booking và tin được lưu |
+| R2 current hiển thị/gửi khác thread | List sắp theo tin mới nhất như current; client ghim thread đang xem khi gửi chat/request | server/test/R2-current-display.test.js và client/tests/pa4-current.test.mjs; proposal không đổi thứ tự tin, tab khác có tin mới vẫn gửi đúng thread đang thấy |
+| R2/R3 form giữ gói/headcount cũ | SchedulePanel truyền gói đã gửi, StudioPage cập nhật request và khóa form theo thay đổi nguồn | client/tests/pa4-booking-package.test.mjs; Premium → Portrait → agree → create 201 đúng tiền; headcount mới với cùng proposal cập nhật được, refresh nguồn không đổi giữ draft |
+
+Mỗi phần có commit docs/api và Changes trước commit test đỏ, sau đó commit code xanh. Test không đổi sau commit đỏ; xem ba mục ngày 13/12/2026 trong AI-LOG.md để đối chiếu kết quả và chỉ dẫn triển khai 18–20 trong brief.md.
+
+Server npm test: 111/111; client DOM: 4/4. DOM dùng API/catalogue/PostgreSQL thật, không có catalogue fixture. Để chạy test UI: cài server và client bằng npm ci --ignore-scripts, đặt DATABASE_URL tới DB test riêng rồi chạy `cd client && npm run test:pa4` (test reset seed, không chạy cùng server npm test trên một DB). Node 22.13+ phù hợp jsdom 29; môi trường đã kiểm là Node 22.22.0/PostgreSQL 17.9.
+
+Contract chạy seed/start lại trước từng file: 03 8/8, 04 7/7, 06 21/21 HTTP examples pass; checker --only vẫn exit 1 do inventory toàn README. Lint/build thành công, còn một cảnh báo resultFor cũ. Chưa kiểm browser/responsive thật; build lại client/dist khi tích hợp. Bổ sung này chỉ mô tả ba bản sửa hiện tại, không sửa lại lịch sử hoặc khẳng định quy trình cũ.
