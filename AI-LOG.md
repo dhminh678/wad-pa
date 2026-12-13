@@ -621,6 +621,8 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
 
 ### 2026-12-10–11 — Phần Minh: hội thoại, lịch, booking, client và tài liệu
 
+> **Ghi chú kiểm chứng ngày 13/12/2026:** phần này là nhật ký tác vụ trước. Lịch sử origin được fetch đầy đủ hiện đưa contract, 4 file test mới và implementation vào cùng commit `e611471`; các câu “commit đỏ rồi sửa” và số liệu trong nhật ký này không tự chứng minh được chuỗi commit test-first trên origin. Xem mục “Audit commit PA4 e611471” ở cuối file để biết bằng chứng và giới hạn đã kiểm tra. Không diễn giải ghi chú này thành kết luận rằng test chưa từng được chạy trước code trong một workspace khác.
+
 - **Tool:** Codex (ChatGPT Work Mode), Git identity Codex hiện có; Node 22.22.0, PostgreSQL 17.9. Không giả danh thành viên nhóm.
 - **Request:** Prompt 7 trong brief.md; triển khai trọn phần 3.2, thay cho lượt review đang dở khi người dùng chuyển nhiệm vụ.
 - **Changed (theo thứ tự thực hiện, không xây lại lịch sử):**
@@ -773,3 +775,38 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   - `cd client; npm run lint` (`oxlint`): thoát `0`, `Found 1 warning and 0 errors.` (42 files, 134ms) — hết cảnh báo tại `PaymentResultPage.jsx`, chỉ còn 1 warning `resultFor` có sẵn ở `tests/mock-mode-regression.mjs`.
   - `cd client; npm run build` (`vite build`): thành công, `61 modules transformed`, `482ms`.
 - **Chưa kiểm:** Chưa chạy lại `npm test` phía server vì sửa đổi chỉ nằm trong `client/src/pages/PaymentResultPage.jsx`.
+
+
+### 2026-12-13 — Audit commit PA4 e611471
+
+- **Tool:** Codex (ChatGPT Work Mode), Git CLI; chỉ đọc lịch sử và cập nhật tài liệu.
+- **Request:** Prompt 17 trong `brief.md` — xác minh thứ tự contract → test đỏ → implementation của `e611471`, tìm commit gốc trên các nhánh origin và ghi trung thực bằng chứng còn thiếu; không viết lại lịch sử hoặc thay đổi chức năng.
+- **Nguồn và phạm vi:** `https://github.com/nguyenanhtuan2702/gradstudio-pa2-repo.git`, snapshot `origin/main = ecf3fe022d02e4979a45767454991ab26a83aa0f`. Đã đọc `AGENTS.md`, `PhanCongPA4.md` §5.1–5.4, TN §5–6. Không truy cập repo cá nhân hoặc giả định lịch sử ở đó là lịch sử origin.
+- **Checked — lịch sử đầy đủ và refs:**
+  - Clone ban đầu shallow. Đã chạy `git fetch --unshallow origin '+refs/heads/*:refs/remotes/origin/*' --tags`; `git rev-parse --is-shallow-repository` sau fetch trả `false`.
+  - `git ls-remote --heads --tags origin` có hai nhánh: `main` → `ecf3fe022d02e4979a45767454991ab26a83aa0f`; `feat/gradstudio-foundation-css` → `d70b4d902b478dc205ed00b08b128f099a183fea`. Không có tag được quảng bá.
+  - `git ls-remote origin 'refs/pull/*/head'` có PR #1 head `d70b4d902b478dc205ed00b08b128f099a183fea`, trùng tip nhánh foundation đã tải, không phải một chuỗi PA#4 khác.
+  - Snapshot có 163 commit reachable khi duyệt `--all`. Nhánh foundation không có `server/` hoặc `docs/api/` ở tip. Không tìm thấy chuỗi docs/test/code PA#4 tách riêng của phần `e611471` trên các refs đã tải.
+- **Checked — commit đích:**
+  - Commit `e611471cfccec3ce84daf6a64263912030137fd6`, parent duy nhất `9c69efb763bfb2f4bab917a41a838bc535c0618d`, subject `feat: implement conversations, clash checks and booking management`.
+  - So với parent: **33 file**, **1528 dòng thêm / 1461 dòng xóa**, đồng thời có các nhóm sau:
+
+| Nhóm | Số file | File/phạm vi trong chính e611471 |
+|---|---:|---|
+| Contract | 3 | `docs/api/03-chat.md`, `04-bookings.md`, `06-admin.md` (modified) |
+| Test mới | 4 | `server/test/R1-scheduling.test.js`, `R2-conversations-bookings.test.js`, `R2-request-revision.test.js`, `R7-booking-changes.test.js` (added) |
+| Implementation server | 13 | `server/src/bookings/{locks,repo,routes,service,view}.js`; `conversations/{repo,routes,service}.js`; `scheduling/{engine,hours,routes,suggest,validation}.js` (added/modified) |
+| Client | 9 | `client/src/auth/ProtectedRoute.jsx`, `components/CustomerChatSection.jsx`, `components/studio/{BookingForm,BookingManager,ChatPanel,SchedulePanel}.jsx`, `components/workspace/{useApiList,useWorkspaceRequest}.js`, `pages/StudioPage.jsx` |
+| Nhật ký/bàn giao | 4 | `AI-LOG.md`, `brief.md`, `docs/pa4/CHANGELOG-NOI-BO.md`, `docs/pa4/fragments/minh.md` |
+
+- **Checked — trước/sau và commit gốc:**
+  - `git log --all --diff-filter=A --name-status -- <4 file test>`: cả bốn chỉ xuất hiện lần đầu tại `e611471`. `git log --all -- <4 file test>` cũng chỉ có commit này tại snapshot đã kiểm tra.
+  - `git show e611471^:server/src/scheduling/engine.js` còn stub `return { ok: true }`; `bookings/routes.js` và `conversations/routes.js` ở parent còn router rỗng. Code triển khai và test mới được đưa vào cùng bước Git, không có trạng thái trung gian đã commit gồm các test này nhưng chưa có implementation.
+  - Contract 03/04/06 có lịch sử PA#3 và các thay đổi PA#4 khác trước đó; điều này **không** chứng minh các thay đổi contract trong chính `e611471` đã được commit trước implementation của nó.
+  - Tra các hash từng được ghi nhận trong phiên làm việc trước (`02b1441`, `711f0d1`, `93c61ca`, `1bfa064`, `e525f59`, `5f5edf9`, `a20f226`, `888ea96`, `55fdcef`, `3291855`, `fca99cb`) bằng `git rev-parse --verify <hash>^{commit}`: không có commit tương ứng trong clone sau khi tải đầy đủ refs công khai của origin. Tra subject tương ứng trong `git log --all` cũng không tìm thấy chuỗi gốc. Không dẫn các hash này làm bằng chứng Git đã tồn tại trên origin.
+- **Kết luận về bằng chứng:** lịch sử origin xác nhận contract/test/implementation **được đưa vào chung commit**, nên chưa chứng minh được quy trình `docs(api)` → `test` (đỏ) → `feat/fix` (xanh) cho nhóm thay đổi này. Không thể suy ra từ đó rằng tác giả chưa từng viết/chạy test trước code trong môi trường khác. Tác vụ này **không chạy test**, không tái tạo bản code trung gian và không xác nhận lại số liệu đỏ/xanh trong nhật ký cũ. Một lần chạy test xanh ở HEAD chỉ chứng minh trạng thái hiện tại, không chứng minh thứ tự phát triển trước đây.
+- **Changed:** thêm ghi chú kiểm chứng ở mục 10–11/12 và mục audit này; ghi đúng prompt trong `brief.md`. Đây là đính chính về mức bằng chứng, không sửa các kết quả cũ thành một quy trình Git chưa được xác minh.
+- **Rejected:** không rebase/reset/amend/force-push/squash hoặc viết lại lịch sử; không đổi author/committer/timestamp; không chia lại code đã xong thành commit giả lập test-first; không sửa source, contract API, schema, seed, test/assert hoặc thêm skip/only/todo. Không sửa lỗi deadlock trong tác vụ audit này. Không gửi thông báo bên ngoài hoặc push.
+- **Quy trình cho các sửa lỗi sau:** nếu contract thực sự cần đổi thì commit contract trước; viết test hồi quy có request phải thành công; chạy trên code chưa sửa và giữ kết quả đỏ đúng nguyên nhân; commit test; sửa implementation; chạy test mới và suite liên quan/toàn bộ theo phạm vi; commit code sau khi xanh. Ghi base hash, test hash, fix hash, lệnh chạy và kết quả thực tế vào AI-LOG ngay sau tác vụ; kiểm `git diff -- server/test` sau sửa code để phát hiện việc nới test. Không áp dụng quy trình này hồi tố để giả lập bằng chứng của `e611471`.
+- **Giới hạn không thể khắc phục bằng audit:** không thể phục hồi bằng chứng test-first của phần cũ chỉ bằng commit tài liệu hoặc việc tách lại commit hiện tại. Nếu tìm được nhánh/bundle/commit gốc có thật từ người giữ workspace cũ thì phải kiểm lại khả năng đọc commit, quan hệ tổ tiên và log chạy test trước khi bổ sung kết luận. Việc không thấy trên refs công khai không chứng minh các object không reachable hoặc nhánh riêng chưa push không tồn tại.
+- **Validation:** `git diff --check` và kiểm phạm vi diff; chỉ `AI-LOG.md` và `brief.md` thay đổi. Các kết quả Git ở trên được đọc trực tiếp trong lượt audit, không lấy số test trước đây làm bằng chứng đỏ/xanh mới.

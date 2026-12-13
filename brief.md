@@ -351,3 +351,34 @@ Phạm vi áp dụng:
 Nhiệm vụ: Loại bỏ cảnh báo `react(set-state-in-effect)` trong `client/src/pages/PaymentResultPage.jsx` mà vẫn giữ nguyên cơ chế tái sử dụng promise đang chạy (`pendingConfirmRef`) dưới React StrictMode (`npm run dev`).
 Phạm vi file: `client/src/pages/PaymentResultPage.jsx`, `brief.md`, `AI-LOG.md`. Không sửa `server/test/*`, `App.jsx` hay file của thành viên khác.
 ```
+
+
+## Prompt 17 — Kiểm tra thứ tự commit PA#4 (13/12/2026)
+
+Repo áp dụng: `https://github.com/nguyenanhtuan2702/gradstudio-pa2-repo.git` theo chỉ định nguồn làm việc chính của người dùng. Yêu cầu thực tế trong chat:
+
+```plaintext
+Kiểm tra lỗi thứ tự commit PA#4:
+
+Đọc AGENTS.md, docs/pa4/PhanCongPA4.md và phần quy trình Git/test trong docs/pa4/ThongNhatKyThuatPA4.md trước khi làm.
+
+Vấn đề cần xác minh:
+Commit e611471 có dấu hiệu gộp contract, test và implementation vào cùng một commit, trong khi quy định yêu cầu:
+docs(api) → test chạy đỏ đúng lý do → code làm test xanh.
+
+Yêu cầu:
+1. Fetch lịch sử mới nhất, kiểm tra các nhánh và nội dung commit thực tế. Nếu clone shallow thì tải đủ lịch sử cần thiết.
+2. Chỉ rõ nhóm file nào được thêm/sửa cùng commit, và lịch sử hiện có chứng minh được hay chưa chứng minh được quy trình test-first.
+3. Kiểm tra xem có các commit gốc tách riêng trên nhánh khác không; nếu có, dẫn hash và nhánh làm bằng chứng.
+4. Cập nhật AI-LOG.md trung thực về phần bằng chứng còn thiếu. Không ghi rằng đã test đỏ nếu chưa có kết quả xác minh.
+5. Với các sửa lỗi tiếp theo, thực hiện thật theo thứ tự: viết test → chạy đỏ → commit test → sửa code → chạy xanh → commit code.
+
+Ràng buộc:
+- Không rebase, reset, amend, force-push hoặc viết lại lịch sử đã chia sẻ.
+- Không tách lại code đã hoàn thành để giả lập lịch sử test-first.
+- Không đổi tác giả hoặc thời gian commit.
+- Không sửa, nới hoặc bỏ test để làm xanh.
+- Không thay đổi chức năng ngoài phạm vi kiểm tra này.
+
+Báo cáo rõ: phát hiện, bằng chứng commit, tài liệu đã cập nhật và những điểm không thể khắc phục bằng lịch sử hiện có.
+```
