@@ -259,14 +259,19 @@ export default function BookingPage() {
   const isDepositConfirmed = Boolean(
     booking && !booking.cancelled && (booking.status === 'Đã đặt lịch' || booking.status === 'Hoàn thành'),
   )
-  const makeupSummary = booking?.makeup?.includes('Mai')
-    ? booking.makeup
-    : `${booking?.makeup || '13:00–14:00'} với Mai`
-  const shootSummary = booking?.shoot?.includes('Tuấn')
-    ? booking.shoot
-    : `${booking?.shoot || '14:00–16:00'} với Tuấn · ${booking?.room || 'Phòng B'}`
+  const makeupArtist = booking?.assignments?.makeupArtist || ''
+  const photographer = booking?.assignments?.photographer || ''
+  const editor = booking?.assignments?.editor || ''
+  const hasMakeup = Boolean(booking?.makeup || makeupArtist)
+  const makeupSummary = hasMakeup
+    ? `${booking?.makeup || 'Theo lịch'}${makeupArtist ? ` với ${makeupArtist}` : ''}`
+    : 'Không bao gồm makeup'
+  const shootSummary = `${booking?.shoot || 'Chưa xác định'}${photographer ? ` với ${photographer}` : ''}${booking?.room ? ` · ${booking.room}` : ''}`
+  const extrasSummary = Array.isArray(booking?.extras) && booking.extras.length
+    ? ` · Dịch vụ kèm: ${booking.extras.join(', ')}`
+    : ''
   const packageSummary = booking?.packageSummary
-    || `2 giờ chụp · ${booking?.maxEditedPhotos ?? 30} ảnh chỉnh`
+    || `Tối đa ${booking?.maxEditedPhotos ?? 0} ảnh chỉnh sửa theo gói${extrasSummary}`
 
   return (
     <>
@@ -374,32 +379,36 @@ export default function BookingPage() {
                 <section className="gs-card gs-stack" aria-labelledby="timeline-title">
                   <h2 id="timeline-title">Lịch trình {dateLabel}</h2>
                   <ol className="timeline">
-                    <li className="is-unavailable">
-                      <p className="timeline__time"><del>09:00</del></p>
-                      <p>Giờ bạn yêu cầu ban đầu</p>
-                      <p>
-                        <span className="badge badge--bad">
-                          <span aria-hidden="true">✕</span> Không khả dụng
-                        </span>
-                      </p>
-                      <p className="meta">Makeup artist Mai bận 08:00–12:00.</p>
-                    </li>
-                    <li>
-                      <p className="timeline__time">{booking.makeup}</p>
-                      <h3>Makeup với Mai</h3>
-                      <p className="meta">
-                        {booking.cancelled
-                          ? 'Lịch makeup đã hủy'
-                          : isDepositConfirmed
-                            ? 'Đã giữ lịch makeup sau khi xác nhận cọc 30%'
-                            : 'Giờ makeup đã thống nhất (chưa giữ chỗ)'}
-                      </p>
-                    </li>
+                    {booking.id === 'GS-1024' && (
+                      <li className="is-unavailable">
+                        <p className="timeline__time"><del>09:00</del></p>
+                        <p>Giờ bạn yêu cầu ban đầu</p>
+                        <p>
+                          <span className="badge badge--bad">
+                            <span aria-hidden="true">✕</span> Không khả dụng
+                          </span>
+                        </p>
+                        <p className="meta">Makeup artist Mai bận 08:00–12:00.</p>
+                      </li>
+                    )}
+                    {hasMakeup && (
+                      <li>
+                        <p className="timeline__time">{booking.makeup}</p>
+                        <h3>{makeupArtist ? `Makeup với ${makeupArtist}` : 'Makeup'}</h3>
+                        <p className="meta">
+                          {booking.cancelled
+                            ? 'Lịch makeup đã hủy'
+                            : isDepositConfirmed
+                              ? 'Đã giữ lịch makeup sau khi xác nhận cọc 30%'
+                              : 'Giờ makeup đã thống nhất (chưa giữ chỗ)'}
+                        </p>
+                      </li>
+                    )}
                     <li>
                       <p className="timeline__time">{booking.shoot}</p>
-                      <h3>Chụp ảnh với Tuấn</h3>
+                      <h3>{photographer ? `Chụp ảnh với ${photographer}` : 'Chụp ảnh'}</h3>
                       <p className="meta">
-                        {booking.room || 'Phòng B'}
+                        {booking.room || 'Chưa phân phòng'}
                         {' · '}
                         {booking.cancelled
                           ? 'Lịch chụp đã hủy'
@@ -414,18 +423,21 @@ export default function BookingPage() {
                 <section className="gs-card gs-stack" aria-labelledby="reminders-title">
                   <h2 id="reminders-title">Nhắc lịch &amp; thông báo email</h2>
                   <p className="meta">
-                    Danh sách nhắc lịch lấy từ <code>booking.reminders</code> (trạng thái email là dữ liệu mô phỏng của API mock, không gửi email thật).
+                    Danh sách nhắc lịch email tự động của booking (tạo sau khi xác nhận cọc 30% và gửi qua SMTP khi đến hạn).
                   </p>
                   {reminders.length ? (
                     <ul className="reminder-list gs-list-reset">
                       {reminders.map((reminder) => {
                         const isSent = reminder.emailStatus === 'Đã gửi'
+                        const isFailed = reminder.emailStatus === 'Gửi lỗi'
+                        const badgeClass = isSent ? 'badge--ok' : isFailed ? 'badge--bad' : 'badge--wait'
+                        const badgeSymbol = isSent ? '✓' : isFailed ? '✕' : '◷'
                         return (
                           <li className="reminder-item" key={reminder.id}>
                             <div className="reminder-item__head">
                               <h3>{reminder.title}</h3>
-                              <span className={`badge ${isSent ? 'badge--ok' : 'badge--wait'}`}>
-                                <span aria-hidden="true">{isSent ? '✓' : '◷'}</span> {reminder.emailStatus}
+                              <span className={`badge ${badgeClass}`}>
+                                <span aria-hidden="true">{badgeSymbol}</span> {reminder.emailStatus}
                               </span>
                             </div>
                             <p className="meta">
@@ -442,7 +454,7 @@ export default function BookingPage() {
                     <EmptyState title="Chưa có lịch nhắc tự động" headingLevel={3}>
                       {booking.cancelled
                         ? 'Booking này đã bị studio hủy nên các lịch nhắc tự động đã tắt.'
-                        : `Booking đang ở trạng thái ${booking.status}; nhắc lịch email mô phỏng chỉ được tạo sau khi xác nhận đặt cọc 30% thành công.`}
+                        : `Booking đang ở trạng thái ${booking.status}; nhắc lịch email chỉ được tạo sau khi xác nhận đặt cọc 30% thành công.`}
                     </EmptyState>
                   )}
                 </section>
@@ -461,10 +473,20 @@ export default function BookingPage() {
                 <h2 id="booking-title">{booking.packageName}</h2>
                 <dl className="details">
                   <div><dt>Khách hàng</dt><dd>{booking.customerName}</dd></div>
-                  <div><dt>Loại buổi chụp</dt><dd>{booking.shootType || 'Tốt nghiệp cá nhân'}</dd></div>
+                  {booking.shootType && <div><dt>Loại buổi chụp</dt><dd>{booking.shootType}</dd></div>}
+                  {booking.headcount != null && (
+                    <div>
+                      <dt>Số người</dt>
+                      <dd>
+                        {booking.headcount} người
+                        {booking.unitPrice ? ` (${formatCurrency(booking.unitPrice)}/người)` : ''}
+                      </dd>
+                    </div>
+                  )}
                   <div><dt>Ngày</dt><dd>{dateLabel}</dd></div>
                   <div><dt>Makeup</dt><dd>{makeupSummary}</dd></div>
                   <div><dt>Chụp ảnh</dt><dd>{shootSummary}</dd></div>
+                  {editor && <div><dt>Chỉnh ảnh</dt><dd>{editor}</dd></div>}
                   <div><dt>Bao gồm</dt><dd>{packageSummary}</dd></div>
                   <div><dt>Thanh toán</dt><dd>{booking.paymentStatus}</dd></div>
                 </dl>
@@ -541,7 +563,7 @@ export default function BookingPage() {
                       ? 'Booking đã hoàn tất toàn bộ quy trình đặt lịch, thanh toán đủ 100% và nhận ảnh hoàn thiện.'
                       : booking.paymentStatus === 'Đã thanh toán đủ'
                         ? 'Đã thanh toán đủ 100% chi phí gói chụp. Vui lòng kiểm tra mục Nhận ảnh hoàn thiện bên dưới.'
-                        : 'Khoản cọc 30% đã được xác nhận thành công. Lịch chụp, nhân sự (Mai, Tuấn), phòng chụp và nhắc lịch email mô phỏng đã được kích hoạt.'}
+                        : 'Khoản cọc 30% đã được xác nhận thành công. Lịch chụp, nhân sự được phân công, phòng chụp và nhắc lịch email đã được kích hoạt.'}
                   </div>
                 )}
               </section>
