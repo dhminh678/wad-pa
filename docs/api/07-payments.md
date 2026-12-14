@@ -71,7 +71,7 @@ Content-Type: application/json
 HTTP/1.1 404 Not Found
 Content-Type: application/json
 
-{"error":{"code":"NOT_FOUND","message":"Không tìm thấy tài nguyên."}}
+{"error":{"code":"NOT_FOUND","message":"Không tìm thấy booking."}}
 ```
 
 ```http
@@ -342,6 +342,8 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+- 2026-12-14 (PA#4): Aligned the `404` example message on `POST /api/bookings/:id/deposit/payment` with the server response (`"Không tìm thấy booking."`).
 
 - 2026-12-10 (PA#4): Integrated HTTP receipt with the shared booking writer: owner-only access, optional empty body, no query parameters, row-locked transition, repeat/concurrent receipt returning `409`, and atomic booking/conversation completion. Successful HTTP tests arrange the final link directly on seeded `GS-1002` because the Admin link endpoint is still scaffold; the standalone contract example continues to cover its seeded `409`.
 
