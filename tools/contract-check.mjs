@@ -1,620 +1,595 @@
 #!/usr/bin/env node
-import fs from 'node:fs'
-import path from 'node:path'
+// contract-check — send every example in docs/api/*.md to a running API and
+// compare each answer with the answer block written under it.
+//
+// CSC13008 PA#3/PA#4. Node 18 or newer, built-in modules only: no npm install.
+//
+//   node contract-check.mjs [--base http://localhost:3001] [--repo .]
+//                           [--strict-values] [--only <file.md>] [--json <out.json>]
+//
+// What it reads
+//   docs/api/README.md first, then the other docs/api/*.md in alphabetical
+//   order; in each file, the examples from top to bottom. State carries over
+//   from one example to the next, so start the API fresh before a run.
+//   An example is a ```http request block followed by a ```http answer block
+//   (`HTTP/1.1 <status> …`). A ```sh block with one `curl` command is a
+//   request too (for uploads). `{{token:<name>}}` is replaced by the token of
+//   the demo account <name> in the "Demo accounts" table of FRONTEND.md (PA#4:
+//   or of BACKEND.md, for the names FRONTEND.md does not have): we
+//   sign in through the sign-in example of the contract (a POST to …/login,
+//   …/signin, …/sessions or …/tokens) with that account's e-mail or user name
+//   and password, and take the first string under a key containing "token".
+//
+// What it compares
+//   - the status code;
+//   - the names of the fields in the JSON answer, at every depth. A field the
+//     example shows and the answer lacks, or a field the answer has and the
+//     example does not show, is a FAIL. In a list, every item is compared with
+//     the first item of the example. `…` stands for "anything": as a value it
+//     is not compared; as the last item of a list or object (`, …`) it allows
+//     more items or fields.
+//   - values are reported as NOTE lines and do not fail the run, unless you
+//     pass --strict-values.
+//   It also lists the endpoints of the README table that have no example, and
+//   the examples whose endpoint is not in that table.
+//
+// Exit code: 0 when nothing failed, 1 otherwise, 2 when it could not run.
 
-const args = process.argv.slice(2)
-const option = (name, fallback) => {
-  const index = args.indexOf(name)
-  return index >= 0 && args[index + 1] !== undefined ? args[index + 1] : fallback
+import fs from 'node:fs';
+import path from 'node:path';
+
+// ------------------------------------------------------------------ arguments
+
+const argv = process.argv.slice(2);
+const opt = (name, dflt) => {
+  const i = argv.indexOf(name);
+  return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : dflt;
+};
+if (argv.includes('-h') || argv.includes('--help')) {
+  const head = fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 33);
+  console.log(head.map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
+  process.exit(0);
 }
+const BASE = opt('--base', 'http://localhost:3001').replace(/\/+$/, '');
+const REPO = path.resolve(opt('--repo', '.'));
+const DOCS = path.join(REPO, 'docs', 'api');
+const ONLY = opt('--only', null);
+const JSON_OUT = opt('--json', null);
+const STRICT = argv.includes('--strict-values');
+const TIMEOUT_MS = Number(opt('--timeout', '10000'));
+const ANY = Symbol('any');            // a value written …
+const OPEN = Symbol('open');          // `, …` at the end of an object or a list
 
-if (args.includes('-h') || args.includes('--help')) {
-  console.log('Usage: node tools/contract-check.mjs [--base URL] [--repo PATH] [--only FILE] [--strict-values] [--json FILE]')
-  process.exit(0)
-}
+const results = [];
+let fails = 0;
+const out = (kind, where, msg, details = []) => {
+  if (kind === 'FAIL') fails += 1;
+  console.log(`${kind.padEnd(4)}  ${where}  ${msg}`);
+  for (const d of details) console.log(`        ${d}`);
+};
 
-const base = option('--base', 'http://localhost:3001').replace(/\/+$/, '')
-const repo = path.resolve(option('--repo', '.'))
-const docsDir = path.join(repo, 'docs', 'api')
-const only = option('--only', null)
-const strictValues = args.includes('--strict-values')
-const jsonOutput = option('--json', null)
-const timeoutMs = Number(option('--timeout', '10000'))
-const ANY = Symbol('any')
-const OPEN = Symbol('open')
-const results = []
-let failures = 0
+// ------------------------------------------------------------------ markdown
 
-if (!fs.existsSync(docsDir)) {
-  console.error('FAIL no docs/api directory')
-  process.exit(2)
-}
-
-const fail = (where, message) => {
-  failures++
-  results.push({ status: 'FAIL', where, message })
-  console.log(`FAIL ${where} ${message}`)
-}
-
-const pass = (where, message, notes = []) => {
-  results.push({ status: 'PASS', where, message, notes })
-  console.log(`PASS ${where} ${message}`)
-  for (const note of notes) console.log(`  note ${note}`)
-}
-
+/** Fenced blocks of a markdown file, skipping the ones nested in a longer fence. */
 function fencedBlocks(text) {
-  const lines = text.split(/\r?\n/)
-  const blocks = []
+  const lines = text.split(/\r?\n/);
+  const blocks = [];
   for (let i = 0; i < lines.length; i++) {
-    const opening = lines[i].match(/^(\s*)(`{3,}|~{3,})\s*([\w+-]*)/)
-    if (!opening) continue
-    const fence = opening[2]
-    const body = []
-    const startLine = i + 1
-    for (i++; i < lines.length; i++) {
-      const closing = lines[i].match(/^\s*(`{3,}|~{3,})\s*$/)
-      if (closing && closing[1][0] === fence[0] && closing[1].length >= fence.length) break
-      body.push(lines[i])
+    const m = lines[i].match(/^(\s*)(`{3,}|~{3,})\s*([\w+-]*)/);
+    if (!m) continue;
+    const fence = m[2];
+    const lang = m[3].toLowerCase();
+    const body = [];
+    let j = i + 1;
+    for (; j < lines.length; j++) {
+      const c = lines[j].match(/^\s*(`{3,}|~{3,})\s*$/);
+      if (c && c[1][0] === fence[0] && c[1].length >= fence.length) break;
+      body.push(lines[j]);
     }
-    const nonEmpty = body.filter((line) => line.trim())
-    const indent = nonEmpty.length
-      ? Math.min(...nonEmpty.map((line) => line.match(/^\s*/)[0].length))
-      : 0
-    blocks.push({
-      lang: opening[3].toLowerCase(),
-      line: startLine,
-      body: body.map((line) => line.slice(Math.min(indent, line.match(/^\s*/)[0].length))),
-    })
+    // strip the indentation the block shares (blocks inside a list item)
+    const indent = Math.min(...body.filter((l) => l.trim()).map((l) => l.match(/^\s*/)[0].length), 99);
+    blocks.push({ lang, line: i + 1, lines: body.map((l) => l.slice(Math.min(indent, l.match(/^\s*/)[0].length))) });
+    i = j;
   }
-  return blocks
+  return blocks;
 }
 
-function parseLooseJson(source) {
-  let transformed = ''
-  const stack = []
-  let previous = ''
-  for (let i = 0; i < source.length; i++) {
-    const char = source[i]
-    if (char === '"') {
-      let end = i + 1
-      for (; end < source.length; end++) {
-        if (source[end] === '\\') end++
-        else if (source[end] === '"') break
-      }
-      transformed += source.slice(i, end + 1)
-      i = end
-      previous = '"'
-      continue
+/** One request or answer per block, in order. */
+function examplesOf(file) {
+  const text = fs.readFileSync(file, 'utf8');
+  const name = path.relative(DOCS, file);
+  const items = [];
+  for (const b of fencedBlocks(text)) {
+    const first = b.lines.find((l) => l.trim()) || '';
+    if (b.lang === 'http') {
+      if (/^HTTP\/\d(\.\d)?\s+\d{3}/.test(first.trim())) items.push({ kind: 'answer', ...b });
+      else if (/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+\S+/.test(first.trim())) items.push({ kind: 'request', form: 'http', ...b });
+    } else if (['sh', 'bash', 'shell', 'console'].includes(b.lang) && /(^|\s)curl\s/.test(b.lines.join(' '))) {
+      items.push({ kind: 'request', form: 'curl', ...b });
     }
-
-    const ellipsis = char === '…' ? 1 : source.startsWith('...', i) ? 3 : 0
-    if (ellipsis) {
-      const nextStack = stack[stack.length - 1]
-      let next = i + ellipsis
-      while (/\s/.test(source[next] || '')) next++
-      const closesContainer = source[next] === '}' || source[next] === ']'
-      if (nextStack === '{' && (previous === '{' || previous === ',')) {
-        transformed += '"\\u0000open":true'
-      } else if (nextStack === '[' && (previous === '[' || previous === ',') && closesContainer) {
-        transformed += '"\\u0000open"'
-      } else {
-        transformed += '"\\u0000any"'
-      }
-      i += ellipsis - 1
-      previous = 'v'
-      continue
-    }
-
-    if (char === '{' || char === '[') stack.push(char)
-    if (char === '}' || char === ']') stack.pop()
-    if (!/\s/.test(char)) previous = char
-    transformed += char
   }
-
-  const mark = (value) => {
-    if (value === '\u0000any' || value === '…' || value === '...') return ANY
-    if (Array.isArray(value)) {
-      const marked = value.filter((item) => item !== '\u0000open').map(mark)
-      if (marked.length !== value.length) marked[OPEN] = true
-      return marked
+  const examples = [];
+  for (let k = 0; k < items.length; k++) {
+    const it = items[k];
+    const where = `${name}:${it.line}`;
+    if (it.kind === 'answer') {
+      examples.push({ where, error: 'an answer block with no request block before it' });
+      continue;
     }
-    if (value && typeof value === 'object') {
-      const marked = {}
-      for (const [key, item] of Object.entries(value)) {
-        if (key === '\u0000open') marked[OPEN] = true
-        else marked[key] = mark(item)
-      }
-      return marked
+    const next = items[k + 1];
+    if (!next || next.kind !== 'answer') {
+      examples.push({ where, error: 'a request block with no ```http answer block after it' });
+      continue;
     }
-    return value
+    examples.push({ where, file: name, request: it, answer: next });
+    k += 1;
   }
-
-  return mark(JSON.parse(transformed))
+  return examples;
 }
 
-function compareShape(expected, actual, location = '$', problems = [], notes = [], namesOnly = false) {
-  if (expected === ANY) return { problems, notes }
-  if (Array.isArray(expected)) {
-    if (!Array.isArray(actual)) {
-      problems.push(`${location}: example expects a list`)
-      return { problems, notes }
-    }
-    if (expected.length === 0) {
-      if (actual.length && !expected[OPEN]) notes.push(`${location}: example is [], answer has ${actual.length} item(s)`)
-      return { problems, notes }
-    }
-    if (!expected[OPEN] && actual.length !== expected.length) {
-      notes.push(`${location}: example has ${expected.length} item(s), answer has ${actual.length}`)
-    }
-    actual.forEach((item, index) => {
-      const exemplar = expected[Math.min(index, expected.length - 1)]
-      compareShape(exemplar, item, `${location}[${index}]`, problems, notes, namesOnly || index >= expected.length)
-    })
-    return { problems, notes }
-  }
-  if (expected && typeof expected === 'object') {
-    if (!actual || typeof actual !== 'object' || Array.isArray(actual)) {
-      problems.push(`${location}: example expects an object`)
-      return { problems, notes }
-    }
-    const expectedKeys = Object.keys(expected)
-    const actualKeys = Object.keys(actual)
-    for (const key of expectedKeys) {
-      if (!(key in actual)) problems.push(`${location}.${key}: missing from answer`)
-    }
-    if (!expected[OPEN]) {
-      for (const key of actualKeys) {
-        if (!(key in expected)) problems.push(`${location}.${key}: present in answer but absent from example`)
+// ------------------------------------------------------------------ JSON with …
+
+/** Parse a JSON body in which `…` (or `...`) stands for anything. */
+function parseLoose(src) {
+  let s = '';
+  const stack = [];
+  let prev = '';            // last significant character outside strings
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === '"') {
+      let j = i + 1;
+      for (; j < src.length; j++) {
+        if (src[j] === '\\') { j++; continue; }
+        if (src[j] === '"') break;
       }
+      s += src.slice(i, j + 1);
+      i = j;
+      prev = '"';
+      continue;
     }
-    for (const key of expectedKeys) {
-      if (key in actual) compareShape(expected[key], actual[key], `${location}.${key}`, problems, notes, namesOnly)
+    const dots = ch === '…' ? 1 : src.startsWith('...', i) ? 3 : 0;
+    if (dots) {
+      const top = stack[stack.length - 1];
+      let k = i + dots;
+      while (k < src.length && /\s/.test(src[k])) k++;
+      const closing = src[k] === '}' || src[k] === ']';
+      if (top === '{' && (prev === '{' || prev === ',')) s += '"\\u0000open":true';
+      else if (top === '[' && (prev === '[' || prev === ',') && closing) s += '"\\u0000open"';
+      else s += '"\\u0000any"';
+      i += dots - 1;
+      prev = 'v';
+      continue;
     }
-    return { problems, notes }
+    if (ch === '{' || ch === '[') stack.push(ch);
+    if (ch === '}' || ch === ']') stack.pop();
+    if (!/\s/.test(ch)) prev = ch;
+    s += ch;
   }
-  if (Array.isArray(actual) || (actual && typeof actual === 'object')) {
-    problems.push(`${location}: example and answer have different value types`)
-    return { problems, notes }
-  }
-  if (expected !== actual) {
-    const message = `${location}: example ${JSON.stringify(expected)}, answer ${JSON.stringify(actual)}`
-    if (strictValues && !namesOnly) problems.push(message)
-    else notes.push(message)
-  }
-  return { problems, notes }
+  const v = JSON.parse(s);
+  const mark = (x) => {
+    if (x === '\u0000any' || x === '…' || x === '...') return ANY;
+    if (Array.isArray(x)) {
+      const items = x.filter((e) => e !== '\u0000open').map(mark);
+      if (items.length !== x.length) items[OPEN] = true;
+      return items;
+    }
+    if (x && typeof x === 'object') {
+      const o = {};
+      for (const [key, val] of Object.entries(x)) {
+        if (key === '\u0000open') o[OPEN] = true;
+        else o[key] = mark(val);
+      }
+      return o;
+    }
+    return x;
+  };
+  return mark(v);
 }
 
-function parseHttpRequest(block) {
-  const lines = block.body
-  let index = 0
-  while (index < lines.length && !lines[index].trim()) index++
-  const [method, target] = (lines[index] || '').trim().split(/\s+/)
-  if (!method || !target) return { error: 'request line must contain method and path' }
-  const headers = {}
-  for (index++; index < lines.length && lines[index].trim(); index++) {
-    const header = lines[index].match(/^([\w-]+)\s*:\s*(.*)$/)
-    if (header) headers[header[1]] = header[2].trim()
+const kind = (v) => (v === null ? 'null' : Array.isArray(v) ? 'list' : typeof v === 'object' ? 'object' : typeof v);
+const show = (v) => (v === ANY ? '…' : JSON.stringify(v)?.slice(0, 60));
+
+/** Compare field names (problems) and values (notes). */
+function compare(exp, act, at, problems, notes, namesOnly = false) {
+  if (exp === ANY) return;
+  const note = (m) => { if (!namesOnly) notes.push(m); };
+  const ke = kind(exp);
+  const ka = kind(act);
+  if (ke === 'object') {
+    if (ka !== 'object') { problems.push(`${at}: the example shows an object, the answer has ${ka} ${show(act)}`); return; }
+    const ek = Object.keys(exp);
+    const ak = Object.keys(act);
+    for (const k of ek) if (!(k in act)) problems.push(`${at}.${k}: in the example, missing from the answer`);
+    if (!exp[OPEN]) for (const k of ak) if (!(k in exp)) problems.push(`${at}.${k}: in the answer, not in the example`);
+    for (const k of ek) if (k in act) compare(exp[k], act[k], `${at}.${k}`, problems, notes, namesOnly);
+    return;
   }
-  const body = lines.slice(index + 1).join('\n').trim() || null
-  return { method: method.toUpperCase(), target, headers, body, line: block.line }
+  if (ke === 'list') {
+    if (ka !== 'list') { problems.push(`${at}: the example shows a list, the answer has ${ka} ${show(act)}`); return; }
+    if (exp.length === 0) {
+      if (act.length && !exp[OPEN]) note(`${at}: the example shows [], the answer has ${act.length} item(s)`);
+      return;
+    }
+    if (act.length === 0) {
+      // nothing to compare names with: a shape problem only when the example's items are objects or lists
+      const shaped = exp.some((e) => e !== ANY && (kind(e) === 'object' || kind(e) === 'list'));
+      if (shaped && !namesOnly) problems.push(`${at}: the example shows ${exp.length} item(s), the answer is an empty list`);
+      else note(`${at}: the example shows ${exp.length} item(s), the answer is an empty list`);
+      return;
+    }
+    if (!exp[OPEN] && act.length !== exp.length) note(`${at}: ${exp.length} item(s) in the example, ${act.length} in the answer`);
+    // items past the ones the example shows: field names only
+    act.forEach((a, i) => compare(exp[Math.min(i, exp.length - 1)], a, `${at}[${i}]`, problems, notes, namesOnly || i >= exp.length));
+    return;
+  }
+  if (ka === 'object' || ka === 'list') { problems.push(`${at}: the example shows ${ke} ${show(exp)}, the answer has ${ka}`); return; }
+  if (exp !== act) note(`${at}: example ${show(exp)}, answer ${show(act)}`);
 }
 
-function shellWords(source) {
-  const text = source.replace(/\\\r?\n/g, ' ').replace(/^\s*\$\s+/gm, '')
-  const words = []
-  let current = null
-  for (let i = 0; i < text.length; i++) {
-    const char = text[i]
-    if (char === "'") {
-      const end = text.indexOf("'", i + 1)
-      current = (current || '') + text.slice(i + 1, end < 0 ? text.length : end)
-      i = end < 0 ? text.length : end
-    } else if (char === '"') {
-      let value = ''
-      let end = i + 1
-      for (; end < text.length && text[end] !== '"'; end++) {
-        if (text[end] === '\\' && end + 1 < text.length) end++
-        value += text[end]
+// ------------------------------------------------------------------ requests
+
+function parseHttpRequest(lines) {
+  let i = 0;
+  while (i < lines.length && !lines[i].trim()) i++;
+  const [method, target] = lines[i].trim().split(/\s+/);
+  const headers = {};
+  for (i += 1; i < lines.length && lines[i].trim(); i++) {
+    const m = lines[i].match(/^([\w-]+)\s*:\s*(.*)$/);
+    if (m) headers[m[1]] = m[2].trim();
+  }
+  const body = lines.slice(i + 1).join('\n').trim();
+  return { method: method.toUpperCase(), target, headers, body: body || null };
+}
+
+/** Split a shell command into words: quotes and backslash-newline only. */
+function shellWords(text) {
+  const src = text.replace(/\\\r?\n/g, ' ').replace(/^\s*\$\s+/gm, '');
+  const words = [];
+  let cur = null;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === "'") {
+      const j = src.indexOf("'", i + 1);
+      cur = (cur || '') + src.slice(i + 1, j < 0 ? src.length : j);
+      i = j < 0 ? src.length : j;
+    } else if (ch === '"') {
+      let j = i + 1;
+      let buf = '';
+      for (; j < src.length && src[j] !== '"'; j++) {
+        if (src[j] === '\\' && j + 1 < src.length) j++;
+        buf += src[j];
       }
-      current = (current || '') + value
-      i = end
-    } else if (/\s/.test(char)) {
-      if (current !== null) words.push(current)
-      current = null
+      cur = (cur || '') + buf;
+      i = j;
+    } else if (/\s/.test(ch)) {
+      if (cur !== null) words.push(cur);
+      cur = null;
     } else {
-      current = (current || '') + char
+      cur = (cur || '') + ch;
     }
   }
-  if (current !== null) words.push(current)
-  return words
+  if (cur !== null) words.push(cur);
+  return words;
 }
 
-function parseCurlRequest(block) {
-  const words = shellWords(block.body.join('\n'))
-  const curlIndex = words.indexOf('curl')
-  if (curlIndex < 0) return { error: 'shell request must contain one curl command' }
-  const request = { method: null, target: null, headers: {}, body: null, form: null, line: block.line }
-  for (let index = curlIndex + 1; index < words.length; index++) {
-    const word = words[index]
-    const next = () => words[++index]
-    if (word === '-X' || word === '--request') request.method = (next() || '').toUpperCase()
-    else if (word === '-H' || word === '--header') {
-      const header = (next() || '').match(/^([\w-]+)\s*:\s*(.*)$/)
-      if (header) request.headers[header[1]] = header[2].trim()
-    } else if (word === '-F' || word === '--form') {
-      request.form ||= []
-      const part = next() || ''
-      const equals = part.indexOf('=')
-      if (equals < 0) continue
-      const field = part.slice(0, equals)
-      const value = part.slice(equals + 1)
-      if (value.startsWith('@')) {
-        const [fileSpec, ...options] = value.slice(1).split(';')
-        request.form.push({
-          field,
-          file: fileSpec,
-          type: (options.find((item) => item.startsWith('type=')) || '').slice(5),
-          filename: (options.find((item) => item.startsWith('filename=')) || '').slice(9),
-        })
-      } else {
-        request.form.push({ field, value })
+function standIn(name, bytes) {
+  const head = /\.pdf$/i.test(name) ? '%PDF-1.4\n%contract-check stand-in\n' : /\.png$/i.test(name) ? '\x89PNG\r\n\x1a\n' : '';
+  const buf = Buffer.alloc(Math.max(bytes, head.length), 0x20);
+  buf.write(head, 0, 'latin1');
+  return buf;
+}
+
+function fileFor(spec) {
+  // {{file:cv.pdf:6MB}} → a generated file of that size; otherwise a path in the repository
+  const g = spec.match(/^\{\{file:([^:}]+)(?::(\d+(?:\.\d+)?)\s*(B|KB|MB))?\}\}$/i);
+  if (g) {
+    const unit = { B: 1, KB: 1024, MB: 1024 * 1024 }[(g[3] || 'KB').toUpperCase()];
+    return { name: g[1], data: standIn(g[1], Math.round(Number(g[2] || 1) * unit)) };
+  }
+  for (const base of [DOCS, REPO]) {
+    const p = path.resolve(base, spec);
+    if (p.startsWith(REPO + path.sep) && fs.existsSync(p) && fs.statSync(p).isFile()) return { name: path.basename(p), data: fs.readFileSync(p) };
+  }
+  return { name: path.basename(spec), data: standIn(spec, 1024), standIn: true };
+}
+
+function parseCurl(lines) {
+  const words = shellWords(lines.join('\n'));
+  const start = words.indexOf('curl');
+  const req = { method: null, target: null, headers: {}, body: null, form: null, notes: [] };
+  for (let i = start + 1; i < words.length; i++) {
+    const w = words[i];
+    const next = () => words[++i];
+    if (w === '-X' || w === '--request') req.method = next().toUpperCase();
+    else if (w === '-H' || w === '--header') {
+      const m = next().match(/^([\w-]+)\s*:\s*(.*)$/);
+      if (m) req.headers[m[1]] = m[2].trim();
+    } else if (w === '-F' || w === '--form') {
+      req.form = req.form || [];
+      const v = next();
+      const eq = v.indexOf('=');
+      const field = v.slice(0, eq);
+      const rest = v.slice(eq + 1);
+      if (rest.startsWith('@')) {
+        const [file, ...params] = rest.slice(1).split(';');
+        const f = fileFor(file);
+        if (f.standIn) req.notes.push(`${file} not found in the repository: sent a 1 KB stand-in`);
+        const type = (params.find((p) => p.startsWith('type=')) || '').slice(5) || (/\.pdf$/i.test(f.name) ? 'application/pdf' : 'application/octet-stream');
+        const fname = (params.find((p) => p.startsWith('filename=')) || '').slice(9) || f.name;
+        req.form.push({ field, file: f.data, type, fname });
+      } else req.form.push({ field, value: rest });
+    } else if (['-d', '--data', '--data-raw', '--data-binary', '--json'].includes(w)) {
+      req.body = next();
+      if (w === '--json') {
+        req.headers['Content-Type'] = req.headers['Content-Type'] || 'application/json';
+        req.headers.Accept = req.headers.Accept || 'application/json';
       }
-    } else if (['-d', '--data', '--data-raw', '--data-binary', '--json'].includes(word)) {
-      request.body = next()
-      if (word === '--json') request.headers['Content-Type'] ||= 'application/json'
-    } else if (/^https?:\/\//.test(word) || word.startsWith('/')) {
-      request.target = word
+    } else if (/^https?:\/\//.test(w) || w.startsWith('/')) req.target = w;
+    // -i, -s, -v, -S, --fail and other display options change nothing we compare
+  }
+  if (!req.target) return { error: 'no URL in the curl command' };
+  req.method = req.method || (req.form || req.body ? 'POST' : 'GET');
+  return req;
+}
+
+function pathOf(target) {
+  const u = new URL(target, 'http://x');
+  return { path: u.pathname, query: u.search };
+}
+
+async function send(req) {
+  const { path: p, query } = pathOf(req.target);
+  const headers = {};
+  for (const [k, v] of Object.entries(req.headers)) {
+    if (!/^(host|content-length|connection)$/i.test(k)) headers[k] = v;
+  }
+  let body;
+  if (req.form) {
+    body = new FormData();
+    for (const f of req.form) {
+      if (f.file) body.append(f.field, new Blob([f.file], { type: f.type }), f.fname);
+      else body.append(f.field, f.value);
     }
-  }
-  if (!request.target) return { error: 'no URL in curl request' }
-  request.method ||= request.form || request.body ? 'POST' : 'GET'
-  return request
-}
-
-function parseAnswer(block) {
-  const lines = block.body
-  let index = 0
-  while (index < lines.length && !lines[index].trim()) index++
-  const statusLine = (lines[index] || '').trim()
-  const match = statusLine.match(/^HTTP\/\d(?:\.\d)?\s+(\d{3})/)
-  if (!match) return { error: 'answer block must start with an HTTP status line' }
-  const status = Number(match[1])
-  for (index++; index < lines.length && lines[index].trim(); index++) {}
-  return { status, body: lines.slice(index + 1).join('\n').trim() || null }
-}
-
-function readAccounts() {
-  // PA#4: demo accounts live in BACKEND.md; the archived PA#3 FRONTEND.md is the fallback.
-  for (const name of ['BACKEND.md', 'docs/pa3/FRONTEND.md']) {
-    const accounts = readAccountsFrom(path.join(repo, name))
-    if (Object.keys(accounts).length) return accounts
-  }
-  return {}
-}
-
-function readAccountsFrom(file) {
-  if (!fs.existsSync(file)) return {}
-  const text = fs.readFileSync(file, 'utf8')
-  const section = text.match(/^#{1,6}\s*(?:\d+\.?\s*)?demo accounts.*$([\s\S]*?)(?=^#{1,6}\s|(?![\s\S]))/im)
-  if (!section) return {}
-  const rows = section[1].split(/\r?\n/)
-    .filter((line) => line.trim().startsWith('|'))
-    .map((line) => line.trim().replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim().replace(/^`(.*)`$/, '$1')))
-    .filter((cells) => !cells.every((cell) => /^:?-+:?$/.test(cell) || !cell))
-  if (!rows.length) return {}
-  const headers = rows[0].map((header) => header.toLowerCase())
-  const column = (pattern) => headers.findIndex((header) => pattern.test(header))
-  const nameCol = column(/name in example|example|^name$|key/)
-  const loginCol = column(/e-?mail|user ?name|login/)
-  const passCol = column(/pass/)
-  if ([nameCol, loginCol, passCol].some((index) => index < 0)) return {}
-  const accounts = {}
-  for (const row of rows.slice(1)) {
-    if (row[nameCol]) accounts[row[nameCol]] = { login: row[loginCol], password: row[passCol] }
-  }
-  return accounts
-}
-
-const accounts = readAccounts()
-const tokenCache = new Map()
-const pendingRevocationChecks = new Set()
-const requestPairs = []
-const loginCandidates = []
-
-const allFiles = fs.readdirSync(docsDir).filter((file) => file.endsWith('.md'))
-const files = [
-  ...(allFiles.includes('README.md') ? ['README.md'] : []),
-  ...allFiles.filter((file) => file !== 'README.md').sort(),
-]
-const selectedFiles = only ? files.filter((file) => file === only || path.basename(file) === only) : files
-if (only && !selectedFiles.length) {
-  console.error(`FAIL docs/api/${only} does not exist`)
-  process.exit(2)
-}
-
-for (const filename of selectedFiles) {
-  const blocks = fencedBlocks(fs.readFileSync(path.join(docsDir, filename), 'utf8'))
-  const meaningful = blocks.filter((block) => {
-    const first = block.body.find((line) => line.trim())?.trim() || ''
-    return (block.lang === 'http' && (/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+\S+/.test(first) || /^HTTP\/\d/.test(first)))
-      || (['sh', 'bash', 'shell', 'console'].includes(block.lang) && /(^|\s)curl\s/.test(block.body.join(' ')))
-  })
-
-  for (let index = 0; index < meaningful.length; index++) {
-    const block = meaningful[index]
-    const first = block.body.find((line) => line.trim())?.trim() || ''
-    const isAnswer = block.lang === 'http' && /^HTTP\/\d/.test(first)
-    if (isAnswer) {
-      if (!requestPairs.length || requestPairs[requestPairs.length - 1].answer) {
-        fail(`${filename}:${block.line}`, 'answer block has no preceding request')
-      } else {
-        requestPairs[requestPairs.length - 1].answer = parseAnswer(block)
-      }
-      continue
-    }
-
-    const request = block.lang === 'http' ? parseHttpRequest(block) : parseCurlRequest(block)
-    if (request.error) {
-      fail(`${filename}:${block.line}`, request.error)
-      continue
-    }
-    const pair = { filename, line: block.line, request, answer: null }
-    requestPairs.push(pair)
-    if (request.method === 'POST' && /\/(login|signin|sessions|tokens)$/.test(new URL(request.target, 'http://local').pathname)) {
-      loginCandidates.push(pair)
-    }
-  }
-}
-
-// --only FILE: the sign-in example usually lives in another file (01-auth.md). Find it there
-// so {{token:…}} still works, without running that file's examples.
-if (only && !loginCandidates.length) {
-  for (const filename of files.filter((file) => !selectedFiles.includes(file))) {
-    for (const block of fencedBlocks(fs.readFileSync(path.join(docsDir, filename), 'utf8'))) {
-      if (block.lang !== 'http') continue
-      const request = parseHttpRequest(block)
-      if (request.error || request.method !== 'POST') continue
-      if (/\/(login|signin|sessions|tokens)$/.test(new URL(request.target, 'http://local').pathname)) {
-        loginCandidates.push({ filename, line: block.line, request, answer: null })
-      }
-    }
-    if (loginCandidates.length) break
-  }
-}
-
-for (const pair of requestPairs) {
-  if (!pair.answer) fail(`${pair.filename}:${pair.line}`, 'request has no following HTTP answer block')
-  else if (pair.answer.error) fail(`${pair.filename}:${pair.line}`, pair.answer.error)
-}
-
-const loginExample = loginCandidates[0]?.request
-if (requestPairs.some((pair) => /{{token:[^}]+}}/.test(JSON.stringify(pair.request))) && !loginExample) {
-  fail('docs/api', 'token placeholders require a POST sign-in example')
-}
-
-function standInFile(name, bytes) {
-  const header = /\.pdf$/i.test(name)
-    ? Buffer.from('%PDF-1.4\n%contract-check stand-in\n')
-    : /\.png$/i.test(name)
-      ? Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
-      : Buffer.alloc(0)
-  const buffer = Buffer.alloc(Math.max(bytes, header.length), 0x20)
-  header.copy(buffer)
-  return buffer
-}
-
-function resolveFile(spec) {
-  const generated = spec.match(/^\{\{file:([^:}]+)(?::(\d+(?:\.\d+)?)\s*(B|KB|MB))?\}\}$/i)
-  if (generated) {
-    const multiplier = { B: 1, KB: 1024, MB: 1024 * 1024 }[(generated[3] || 'KB').toUpperCase()]
-    return { name: generated[1], data: standInFile(generated[1], Math.round(Number(generated[2] || 1) * multiplier)) }
-  }
-  const candidate = path.resolve(repo, spec)
-  if (candidate.startsWith(repo + path.sep) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
-    return { name: path.basename(candidate), data: fs.readFileSync(candidate) }
-  }
-  return { name: path.basename(spec), data: standInFile(spec, 1024) }
-}
-
-function fillTokenMarkers(text, tokenMap) {
-  return text.replace(/\{\{token:([^}]+)\}\}/g, (whole, name) => tokenMap.get(name) || whole)
-}
-
-function findToken(value) {
-  if (!value || typeof value !== 'object') return null
-  for (const [key, item] of Object.entries(value)) {
-    if (/token/i.test(key) && typeof item === 'string') return item
-  }
-  for (const item of Object.values(value)) {
-    const token = findToken(item)
-    if (token) return token
-  }
-  return null
-}
-
-async function requestToken(name, tokenMap) {
-  if (tokenCache.has(name)) return tokenCache.get(name)
-  const account = accounts[name]
-  if (!account) throw new Error(`{{token:${name}}}: account is missing from BACKEND.md / docs/pa3/FRONTEND.md`)
-  if (!loginExample) throw new Error('no sign-in request example')
-  let body
-  try { body = JSON.parse(loginExample.body || '{}') } catch { throw new Error('sign-in request body is not JSON') }
-  for (const key of Object.keys(body)) {
-    if (/pass/i.test(key)) body[key] = account.password
-    else if (/mail|user|login|account|name/i.test(key)) body[key] = account.login
-  }
-  const response = await performRequest({
-    method: 'POST',
-    target: loginExample.target,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  }, tokenMap, false)
-  let responseBody
-  try { responseBody = JSON.parse(response.text) } catch { responseBody = null }
-  const token = findToken(responseBody)
-  if (response.status >= 300 || !token) {
-    throw new Error(`signing in as ${name} returned ${response.status}: ${response.text.slice(0, 160)}`)
-  }
-  tokenCache.set(name, token)
-  return token
-}
-
-async function resolveTokens(text) {
-  const tokens = new Map()
-  const names = [...new Set([...text.matchAll(/\{\{token:([^}]+)\}\}/g)].map((match) => match[1].trim()))]
-  for (const name of names) tokens.set(name, await requestToken(name, tokens))
-  return tokens
-}
-
-async function performRequest(request, tokenMap, allowTokenLogin = true) {
-  let target = request.target
-  let headers = { ...request.headers }
-  let body = request.body
-  let form = request.form
-  const allText = [target, JSON.stringify(headers), body || '', JSON.stringify(form || [])].join('\n')
-  const resolvedTokens = allowTokenLogin ? await resolveTokens(allText) : tokenMap
-  target = fillTokenMarkers(target, resolvedTokens)
-  headers = Object.fromEntries(Object.entries(headers).map(([key, value]) => [key, fillTokenMarkers(value, resolvedTokens)]))
-  if (body) body = fillTokenMarkers(body, resolvedTokens)
-  if (form) form = form.map((item) => ({ ...item, value: item.value ? fillTokenMarkers(item.value, resolvedTokens) : item.value }))
-
-  const url = new URL(target, 'http://localhost')
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), timeoutMs)
+    for (const k of Object.keys(headers)) if (/^content-type$/i.test(k)) delete headers[k];
+  } else if (req.body != null && !['GET', 'HEAD'].includes(req.method)) body = req.body;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
   try {
-    let requestBody = body
-    if (form) {
-      requestBody = new FormData()
-      for (const item of form) {
-        if (item.file) {
-          const file = resolveFile(item.file)
-          requestBody.append(item.field, new Blob([file.data], { type: item.type || 'application/octet-stream' }), item.filename || file.name)
-        } else requestBody.append(item.field, item.value || '')
-      }
-      for (const header of Object.keys(headers)) {
-        if (/^content-type$/i.test(header)) delete headers[header]
-      }
-    }
-    const started = Date.now()
-    const response = await fetch(`${base}${url.pathname}${url.search}`, {
-      method: request.method,
-      headers,
-      body: ['GET', 'HEAD'].includes(request.method) ? undefined : requestBody,
-      signal: controller.signal,
-      redirect: 'manual',
-    })
-    return { status: response.status, text: await response.text(), ms: Date.now() - started }
+    const t0 = Date.now();
+    const r = await fetch(BASE + p + query, { method: req.method, headers, body, signal: ctl.signal, redirect: 'manual' });
+    const text = await r.text();
+    return { status: r.status, type: r.headers.get('content-type') || '', text, ms: Date.now() - t0 };
+  } catch (e) {
+    return { error: e.name === 'AbortError' ? `no answer within ${TIMEOUT_MS / 1000} s` : `${e.cause?.code || e.message}` };
   } finally {
-    clearTimeout(timeout)
+    clearTimeout(timer);
   }
 }
 
-function pathMatches(template, target) {
-  const templatePath = template.split('?')[0].replace(/\/+$/, '')
-  let resolvedTarget = target
-  if (/^https?:\/\//i.test(target)) {
-    const url = new URL(target)
-    resolvedTarget = `${url.pathname}${url.search}`
+function parseAnswer(lines) {
+  let i = 0;
+  while (i < lines.length && !lines[i].trim()) i++;
+  const status = Number(lines[i].trim().split(/\s+/)[1]);
+  const headers = {};
+  for (i += 1; i < lines.length && lines[i].trim(); i++) {
+    const m = lines[i].match(/^([\w-]+)\s*:\s*(.*)$/);
+    if (m) headers[m[1].toLowerCase()] = m[2].trim();
   }
-  const targetPath = resolvedTarget.split('?')[0].replace(/\/+$/, '')
-  const parts = templatePath.split('/')
-  const source = parts.map((part) => /^(:\w+|\{[^}]+\}|<[^>]+>)$/.test(part)
-    ? '[^/]+'
-    : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('/')
-  return new RegExp(`^${source}/?$`).test(targetPath)
+  return { status, headers, body: lines.slice(i + 1).join('\n').trim() };
 }
 
-function tokenReferences(request) {
-  const source = [request.target, JSON.stringify(request.headers), request.body || '', JSON.stringify(request.form || [])].join('\n')
-  return [...new Set([...source.matchAll(/\{\{token:([^}]+)\}\}/g)].map((match) => match[1].trim()))]
-}
+// ------------------------------------------------------------------ accounts and tokens
 
-function isLogoutRequest(request) {
-  if (request.method !== 'POST') return false
-  return new URL(request.target, 'http://localhost').pathname.replace(/\/+$/, '') === '/api/auth/logout'
-}
-
-function endpointInventory() {
-  const readme = path.join(docsDir, 'README.md')
-  if (!fs.existsSync(readme)) return []
-  const endpoints = []
-  for (const line of fs.readFileSync(readme, 'utf8').split(/\r?\n/)) {
-    if (!line.trim().startsWith('|')) continue
-    const cells = line.trim().replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim().replace(/`/g, ''))
-    let method = null
-    let endpoint = null
-    for (const cell of cells) {
-      const combined = cell.match(/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+(\/\S*)$/i)
-      if (combined) {
-        method = combined[1].toUpperCase()
-        endpoint = combined[2]
-        break
-      }
-      if (/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/i.test(cell)) method = cell.toUpperCase()
-      if (/^\/\S*$/.test(cell)) endpoint = cell
+function demoAccounts() {
+  // PA#3: the table of FRONTEND.md; PA#4 may also (or only) have one in BACKEND.md — both are read,
+  // FRONTEND.md first, BACKEND.md adding the names FRONTEND.md does not have
+  const accounts = {};
+  const errors = [];
+  for (const name of ['FRONTEND.md', 'BACKEND.md']) {
+    const f = path.join(REPO, name);
+    if (!fs.existsSync(f)) continue;
+    const sec = fs.readFileSync(f, 'utf8').match(/^#{1,6}\s*(?:\d+\.?\s*)?demo accounts.*$([\s\S]*?)(?=^#{1,6}\s|(?![\s\S]))/im);
+    if (!sec) continue;
+    const rows = sec[1].split('\n').filter((l) => l.trim().startsWith('|'))
+      .map((l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim().replace(/^`(.*)`$/, '$1')))
+      .filter((r) => !r.every((c) => /^:?-+:?$/.test(c) || !c));
+    if (rows.length < 2) { errors.push(`the Demo accounts table of ${name} has no rows`); continue; }
+    const head = rows[0].map((h) => h.toLowerCase());
+    const col = (re) => head.findIndex((h) => re.test(h));
+    const cName = col(/name in example|example|^name$|key/);
+    const cLogin = col(/e-?mail|user ?name|login/);
+    const cPass = col(/pass/);
+    if (cName < 0 || cLogin < 0 || cPass < 0) {
+      errors.push(`the Demo accounts table of ${name} needs columns for the name in examples, the e-mail or user name and the password (found: ${rows[0].join(' | ')})`);
+      continue;
     }
-    if (method && endpoint) endpoints.push({ method, path: endpoint })
+    for (const r of rows.slice(1)) {
+      const n = (r[cName] || '').replace(/`/g, '');
+      if (n && !accounts[n]) accounts[n] = { login: (r[cLogin] || '').replace(/`/g, ''), password: (r[cPass] || '').replace(/`/g, '') };
+    }
   }
-  return endpoints
+  if (!Object.keys(accounts).length) return { error: errors[0] || 'no "Demo accounts" section in FRONTEND.md or BACKEND.md' };
+  return { accounts };
 }
 
-for (const pair of requestPairs) {
-  if (!pair.answer) continue
-  const location = `${pair.filename}:${pair.line}`
+function findToken(v) {
+  if (v && typeof v === 'object') {
+    for (const [k, x] of Object.entries(v)) if (/token/i.test(k) && typeof x === 'string' && x) return x;
+    for (const x of Object.values(v)) {
+      const t = findToken(x);
+      if (t) return t;
+    }
+  }
+  return null;
+}
+
+const tokens = {};
+async function tokenFor(name, accounts, loginExample) {
+  if (tokens[name]) return tokens[name];
+  if (!accounts) throw new Error(`{{token:${name}}}: no demo accounts to sign in with`);
+  const acc = accounts[name];
+  if (!acc) throw new Error(`{{token:${name}}}: "${name}" is not in the Demo accounts table of FRONTEND.md or BACKEND.md`);
+  if (!loginExample) throw new Error('no sign-in example (a POST to …/login, …/signin, …/sessions or …/tokens) to sign in with');
+  let body;
   try {
-    const actual = await performRequest(pair.request, new Map())
-    const referencedTokens = tokenReferences(pair.request)
-    const revocationProbe = referencedTokens.filter((name) => pendingRevocationChecks.has(name))
-
-    if (isLogoutRequest(pair.request) && actual.status === 200) {
-      for (const name of referencedTokens) pendingRevocationChecks.add(name)
-    }
-    if (actual.status === 401 && revocationProbe.length) {
-      for (const name of revocationProbe) {
-        pendingRevocationChecks.delete(name)
-        tokenCache.delete(name)
-      }
-    }
-
-    if (actual.status !== pair.answer.status) {
-      fail(location, `${pair.request.method} ${pair.request.target} → status example ${pair.answer.status}, answer ${actual.status}`)
-      continue
-    }
-    if (pair.answer.body) {
-      let expected
-      let actualJson
-      try {
-        expected = parseLooseJson(pair.answer.body)
-        actualJson = JSON.parse(actual.text)
-      } catch {
-        fail(location, `${pair.request.method} ${pair.request.target} → response body is not valid JSON`)
-        continue
-      }
-      const comparison = compareShape(expected, actualJson)
-      if (comparison.problems.length) {
-        fail(location, `${pair.request.method} ${pair.request.target} → ${comparison.problems.join('; ')}`)
-      } else {
-        pass(location, `${pair.request.method} ${pair.request.target} → ${actual.status} (${actual.ms} ms)`, comparison.notes)
-      }
-    } else {
-      pass(location, `${pair.request.method} ${pair.request.target} → ${actual.status} (${actual.ms} ms)`)
-    }
-  } catch (cause) {
-    fail(location, `${pair.request.method} ${pair.request.target} → ${cause.name === 'AbortError' ? `no answer within ${timeoutMs / 1000}s` : cause.message}`)
+    body = JSON.parse(loginExample.body);
+  } catch {
+    throw new Error(`the sign-in example's body is not JSON: ${loginExample.where}`);
   }
+  for (const k of Object.keys(body)) {
+    if (/pass/i.test(k)) body[k] = acc.password;
+    else if (/mail|user|login|account|name/i.test(k)) body[k] = acc.login;
+  }
+  const r = await send({ method: 'POST', target: loginExample.target, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (r.error) throw new Error(`signing in as ${name}: ${r.error}`);
+  let data = null;
+  try { data = JSON.parse(r.text); } catch { /* reported below */ }
+  const t = findToken(data);
+  if (r.status >= 300 || !t) throw new Error(`signing in as ${name} (${acc.login}) answered ${r.status} with no token: ${r.text.slice(0, 120)}`);
+  tokens[name] = t;
+  return t;
 }
 
-const endpoints = endpointInventory()
-for (const endpoint of endpoints) {
-  const hasExample = requestPairs.some((pair) => pair.request.method === endpoint.method && pathMatches(endpoint.path, pair.request.target))
-  if (!hasExample) fail('docs/api/README.md', `endpoint has no example: ${endpoint.method} ${endpoint.path}`)
-}
-for (const pair of requestPairs) {
-  const hasEndpoint = endpoints.some((endpoint) => endpoint.method === pair.request.method && pathMatches(endpoint.path, pair.request.target))
-  if (!hasEndpoint) fail(`${pair.filename}:${pair.line}`, `example is missing from endpoint table: ${pair.request.method} ${pair.request.target}`)
+async function fillTokens(str, accounts, loginExample) {
+  if (str == null) return str;
+  const names = [...new Set([...str.matchAll(/\{\{token:([^}]+)\}\}/g)].map((m) => m[1].trim()))];
+  let s = str;
+  for (const n of names) s = s.split(new RegExp(`\\{\\{token:\\s*${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\}\\}`)).join(await tokenFor(n, accounts, loginExample));
+  return s;
 }
 
-const summary = failures ? `FAIL ${failures} failure(s)` : `PASS 100% - 0 FAIL (${requestPairs.length} examples, ${endpoints.length} endpoints)`
-console.log(summary)
-if (jsonOutput) fs.writeFileSync(path.resolve(repo, jsonOutput), JSON.stringify({ summary, failures, results }, null, 2))
-process.exitCode = failures ? 1 : 0
+// ------------------------------------------------------------------ the endpoint table
+
+function endpointTable() {
+  const f = path.join(DOCS, 'README.md');
+  if (!fs.existsSync(f)) return null;
+  const rows = [];
+  for (const line of fs.readFileSync(f, 'utf8').split('\n')) {
+    if (!line.trim().startsWith('|')) continue;
+    const cells = line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim().replace(/`/g, ''));
+    let method = null;
+    let p = null;
+    for (const c of cells) {
+      const both = c.match(/^(GET|POST|PUT|PATCH|DELETE)\s+(\/\S*)$/i);
+      if (both) { method = both[1].toUpperCase(); p = both[2]; break; }
+      if (!method && /^(GET|POST|PUT|PATCH|DELETE)$/i.test(c)) method = c.toUpperCase();
+      else if (!p && /^\/\S*$/.test(c)) p = c;
+    }
+    if (method && p) rows.push({ method, path: p.split('?')[0], re: templateRe(p.split('?')[0]) });
+  }
+  return rows;
+}
+
+function templateRe(t) {
+  const parts = t.replace(/\/+$/, '').split('/').map((seg) =>
+    /^(:\w+|\{[^}]+\}|<[^>]+>)$/.test(seg) ? '[^/]+' : seg.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return new RegExp(`^${parts.join('/')}/?$`);
+}
+
+// ------------------------------------------------------------------ main
+
+async function main() {
+  if (!fs.existsSync(DOCS)) {
+    console.log(`docs/api/ not found under ${REPO}`);
+    process.exit(2);
+  }
+  let files = fs.readdirSync(DOCS).filter((f) => f.endsWith('.md')).sort();
+  files = [...files.filter((f) => f.toLowerCase() === 'readme.md'), ...files.filter((f) => f.toLowerCase() !== 'readme.md')];
+  const all = files.flatMap((f) => examplesOf(path.join(DOCS, f)));
+  const acc = demoAccounts();
+  if (acc.error) out('INFO', 'FRONTEND.md', `${acc.error}: examples with {{token:…}} cannot be sent`);
+
+  // the sign-in example, found before anything is sent
+  let loginExample = null;
+  for (const ex of all) {
+    if (ex.error || ex.request.form !== 'http') continue;
+    const r = parseHttpRequest(ex.request.lines);
+    if (r.method === 'POST' && /\/(auth\/)?(log-?in|sign-?in|sessions?|tokens?)\/?$/i.test(pathOf(r.target).path) && r.body && !/\{\{token:/.test(r.body)) {
+      loginExample = { ...r, where: ex.where };
+      break;
+    }
+  }
+
+  console.log(`contract-check — ${all.length} example(s) in ${files.length} file(s) of ${(DOCS.startsWith(process.cwd() + path.sep) ? path.relative(process.cwd(), DOCS) : DOCS)}, sent to ${BASE}`);
+  console.log(`sign-in example: ${loginExample ? `${loginExample.method} ${loginExample.target} (${loginExample.where})` : 'none found'}\n`);
+
+  const table = endpointTable();
+  const covered = new Set();
+  for (const ex of all) {
+    if (ONLY && ex.file !== ONLY && !ex.where.startsWith(ONLY)) continue;
+    if (ex.error) {
+      out('FAIL', ex.where, ex.error);
+      results.push({ where: ex.where, ok: false, problems: [ex.error] });
+      continue;
+    }
+    let req;
+    if (ex.request.form === 'http') req = parseHttpRequest(ex.request.lines);
+    else {
+      req = parseCurl(ex.request.lines);
+      if (req.error) { out('FAIL', ex.where, req.error); results.push({ where: ex.where, ok: false, problems: [req.error] }); continue; }
+    }
+    const label = `${req.method} ${req.target.replace(/^https?:\/\/[^/]+/, '')}`;
+    const ans = parseAnswer(ex.answer.lines);
+    const problems = [];
+    const notes = [...(req.notes || [])];
+    if (req.body && /(^|[^"\w])(…|\.\.\.)([^"\w]|$)/.test(req.body.replace(/"(?:[^"\\]|\\.)*"/g, '""'))) {
+      problems.push('the request body has … in it: write a value we can send');
+    }
+    try {
+      for (const k of Object.keys(req.headers)) req.headers[k] = await fillTokens(req.headers[k], acc.accounts, loginExample);
+      req.target = await fillTokens(req.target, acc.accounts, loginExample);
+      req.body = await fillTokens(req.body, acc.accounts, loginExample);
+    } catch (e) {
+      problems.push(e.message);
+    }
+    if (table) {
+      const p = pathOf(req.target.replace(/^https?:\/\/[^/]+/, '')).path;
+      const row = table.find((t) => t.method === req.method && t.re.test(p));
+      if (row) covered.add(`${row.method} ${row.path}`);
+      else problems.push(`${req.method} ${p} is not in the endpoint table of docs/api/README.md`);
+    }
+    let got = null;
+    if (!problems.some((p) => /sign|token|…/.test(p))) {
+      got = await send(req);
+      if (got.error) problems.push(`no answer: ${got.error}`);
+      else {
+        if (got.status !== ans.status) problems.push(`status: the example shows ${ans.status}, the answer is ${got.status}`);
+        if (ans.body) {
+          let exp;
+          let act;
+          try { exp = parseLoose(ans.body); } catch (e) { problems.push(`the answer block's body is not JSON (… allowed): ${e.message}`); }
+          try { act = JSON.parse(got.text); } catch { problems.push(`the answer is not JSON: ${got.text.slice(0, 80)}`); }
+          if (exp !== undefined && act !== undefined) compare(exp, act, '$', problems, notes);
+        } else if (got.text.trim()) notes.push(`the example shows no body, the answer has ${got.text.trim().replace(/\s+/g, ' ').slice(0, 60)}`);
+      }
+    }
+    const valueFails = STRICT ? notes.filter((n) => !/stand-in/.test(n)) : [];
+    const ok = problems.length === 0 && valueFails.length === 0;
+    out(ok ? 'PASS' : 'FAIL', ex.where, `${label} → ${got && !got.error ? got.status : '—'}${got && got.ms != null ? ` (${got.ms} ms)` : ''}`,
+      [...problems, ...notes.map((n) => `${STRICT && !/stand-in/.test(n) ? 'value' : 'note '}: ${n}`)]);
+    results.push({ where: ex.where, request: label, expected: ans.status, status: got?.status ?? null, ok, problems, notes });
+  }
+
+  console.log('');
+  if (!table) out('FAIL', 'README.md', 'docs/api/README.md not found, or it has no endpoint table');
+  else if (!table.length) out('FAIL', 'README.md', 'docs/api/README.md has no endpoint table (rows with a method and a path)');
+  else if (!ONLY) {
+    const missing = table.filter((t) => !covered.has(`${t.method} ${t.path}`));
+    out(missing.length ? 'FAIL' : 'PASS', 'README.md', `every endpoint in the table has an example (${table.length - missing.length}/${table.length})`,
+      missing.map((t) => `no example: ${t.method} ${t.path}`));
+  }
+  const n = results.length;
+  const passed = results.filter((r) => r.ok).length;
+  console.log(`\n${passed}/${n} examples answered as written; ${fails} FAIL line(s)`);
+  if (JSON_OUT) {
+    fs.writeFileSync(JSON_OUT, JSON.stringify({ base: BASE, examples: results, endpoints: table?.map((t) => `${t.method} ${t.path}`) ?? [],
+      covered: [...covered], fails }, null, 1));
+  }
+  process.exit(fails ? 1 : 0);
+}
+
+main().catch((e) => {
+  console.log(`contract-check stopped: ${e.stack || e}`);
+  process.exit(2);
+});
+
