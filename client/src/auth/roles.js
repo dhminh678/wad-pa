@@ -32,7 +32,7 @@ export function pathAfterLogin(user, previousLocation) {
 export function roleCanVisitPath(role, pathname) {
   if (pathname === '/') return role === 'customer'
   if (pathname === '/studio' || pathname.startsWith('/studio/')) return role === 'admin'
-  if (pathname.startsWith('/bookings/')) return role === 'customer'
+  if (pathname === '/bookings' || pathname.startsWith('/bookings/')) return role === 'customer'
   if (pathname === '/thanh-toan/ket-qua') return role === 'customer'
   if (pathname === '/staff' || pathname.startsWith('/staff/')) return role === 'staff'
   if (pathname === '/superadmin' || pathname.startsWith('/superadmin/')) return role === 'superadmin'

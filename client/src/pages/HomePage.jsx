@@ -186,7 +186,7 @@ export default function HomePage() {
               <a className="gs-btn gs-btn--primary" href="#dich-vu">Xem gói chụp</a>
               <a className="gs-btn gs-btn--secondary" href="#chat">Hỏi studio về lịch</a>
               {user ? (
-                user.role === 'customer' && <Link className="gs-btn gs-btn--secondary" to="/bookings/GS-1024">Lịch chụp của tôi</Link>
+                user.role === 'customer' && <Link className="gs-btn gs-btn--secondary" to="/bookings">Lịch chụp của tôi</Link>
               ) : <Link className="gs-btn gs-btn--secondary" to="/login">Đăng nhập để tiếp tục</Link>}
             </div>
           </div>

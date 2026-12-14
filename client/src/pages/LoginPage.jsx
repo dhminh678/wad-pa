@@ -52,7 +52,7 @@ export default function LoginPage() {
       <SiteHeader current="login" />
       <main className="site-main login-main">
         <section className="gs-card login-card" aria-labelledby="login-title">
-          <p className="meta">GradStudio · PA#3</p>
+          <p className="meta">GradStudio</p>
           <h1 id="login-title">Đăng nhập</h1>
           <p className="muted">Đăng nhập bằng tài khoản demo để mở khu vực phù hợp với vai trò của bạn.</p>
           {notice && <p className="login-notice" role="status">{notice}</p>}

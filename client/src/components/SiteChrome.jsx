@@ -48,7 +48,7 @@ export function SiteHeader({ current = 'home' }) {
             ) : (
               <>
                 <Link to="/#dich-vu" aria-current={current === 'home' ? 'page' : undefined}>Dịch vụ</Link>
-                <Link to="/bookings/GS-1024" aria-current={current === 'booking' ? 'page' : undefined}>Lịch chụp của tôi</Link>
+                <Link to="/bookings" aria-current={current === 'booking' ? 'page' : undefined}>Lịch chụp của tôi</Link>
               </>
             )}
           </nav>
@@ -76,8 +76,8 @@ export function SiteHeader({ current = 'home' }) {
 export function SiteFooter() {
   return (
     <footer className="site-footer">
-      <p><strong>GradStudio</strong> · Prototype PA#3.</p>
-      <p>API mock cung cấp dữ liệu minh họa cho quá trình phát triển.</p>
+      <p><strong>GradStudio</strong> · Studio ảnh tốt nghiệp &amp; chân dung.</p>
+      <p>Thanh toán qua cổng VNPay sandbox (môi trường thử nghiệm, không thu tiền thật).</p>
     </footer>
   )
 }

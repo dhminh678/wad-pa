@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ApiError, apiRequest } from '../api/apiClient.js'
 import { ROLE_HOME_PATHS } from './roles.js'
 import AuthContext from './authContext.js'
@@ -37,6 +37,10 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(readStoredSession)
   // Why the user was signed out (shown on /login); empty after a normal sign-out.
   const [sessionNotice, setSessionNotice] = useState('')
+  // The token of the session that is current now. A request that was sent with an older token
+  // (for example a page still polling while the user signs out) must not expire the new state.
+  const currentTokenRef = useRef(session?.token ?? null)
+  useEffect(() => { currentTokenRef.current = session?.token ?? null }, [session?.token])
 
   // A 401 on any request made with the token: the token expired, was revoked, or the
   // server's JWT_SECRET changed. Forget the session; ProtectedRoute then sends the user to
@@ -58,6 +62,7 @@ export function AuthProvider({ children }) {
     }
 
     const nextSession = { token: result.token, user: result.user }
+    currentTokenRef.current = nextSession.token
     try {
       window.sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(nextSession))
     } catch {
@@ -70,6 +75,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     const token = session?.token
+    currentTokenRef.current = null
     try {
       if (token) {
         await apiRequest('/api/auth/logout', { method: 'POST', token })
@@ -86,7 +92,7 @@ export function AuthProvider({ children }) {
     try {
       return await apiRequest(path, { ...options, token })
     } catch (error) {
-      if (token && error instanceof ApiError && error.status === 401) expireSession()
+      if (token && token === currentTokenRef.current && error instanceof ApiError && error.status === 401) expireSession()
       throw error
     }
   }, [session?.token, expireSession])

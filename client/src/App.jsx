@@ -6,6 +6,7 @@ import { useAuth } from './auth/useAuth.js'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import BookingPage from './pages/BookingPage.jsx'
+import MyBookingsPage from './pages/MyBookingsPage.jsx'
 import StaffPage from './pages/StaffPage.jsx'
 import StudioPage from './pages/StudioPage.jsx'
 import SuperadminPage from './pages/SuperadminPage.jsx'
@@ -35,7 +36,7 @@ function NotFound() {
       <SiteHeader />
       <main className="site-main gs-stack" id="main-content">
         <h1>Không tìm thấy trang</h1>
-        <p>Địa chỉ này chưa có màn hình trong prototype PA#3.</p>
+        <p>Địa chỉ này không có trong GradStudio.</p>
         <Link className="gs-btn gs-btn--secondary" to="/">Quay lại trang chủ</Link>
       </main>
       <SiteFooter />
@@ -51,6 +52,11 @@ function AppRoutes() {
       <Route path="/studio" element={(
         <ProtectedRoute allowedRoles={['admin']}>
           <StudioPage />
+        </ProtectedRoute>
+      )} />
+      <Route path="/bookings" element={(
+        <ProtectedRoute allowedRoles={['customer']}>
+          <MyBookingsPage />
         </ProtectedRoute>
       )} />
       <Route path="/bookings/:id" element={(
