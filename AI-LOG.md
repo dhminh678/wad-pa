@@ -907,3 +907,21 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   - G1–G11 trên bản build: đạt (chi tiết trong CHANGELOG-NOI-BO). Khởi động lại không seed: Admin mới, cài đặt nhắc 48 giờ, GS-1024 `Hoàn thành`, GS-1003 `Đã hủy` còn nguyên. Đổi `JWT_SECRET`: về `/login` kèm thông báo.
   - Request kiểm tay trong `BACKEND.md` §5.1 (R1–R8, S1, S3, S4): mỗi nhóm chạy trên seed + server mới bằng `contract-check --strict-values`, **0 FAIL** (R1 4, R2 3, R3 5, R4 6, R5 5, R6 9, R7 4, R8 4, S1 3, S3 1, S4 4 PASS). S2: khởi động không có `JWT_SECRET` → thông báo và exit 1; lịch sử git không có file `.env`/`marking.env`.
 - **Chưa kiểm:** thanh toán bằng thẻ NCB thật trong T11 này (kết quả trả về được ký bằng helper test; Phúc đã trả thật hôm 14/12, xem mục của Phúc). Một lần đăng nhập lại rơi về `/` thay vì trang cũ, không tái hiện được. Link bài PO ở `BACKEND.md` §9 chưa có.
+
+### 2026-12-14 — Rubric cập nhật, thay `tools/contract-check.mjs` bằng bản chính thức và chạy lại — Tuấn
+
+- **Tool:** Claude Code (desktop), model Claude Opus 5.5; PostgreSQL 17 (Docker).
+- **Request:** Prompt 23 trong `brief.md`.
+- **Changed:**
+  - `25883bc` **chore(tools)** `tools/contract-check.mjs` = công cụ chính thức của môn. File thầy gửi là `.docx` đổi đuôi `.mjs`; trợ lý lấy chữ theo từng đoạn của `word/document.xml`, kiểm `node --check`, so từng chữ với bản PDF (chỉ khác các chỗ `<…>` PDF làm mất), đọc mã trước khi chạy: chỉ dùng `node:fs`, `node:path`, chỉ `fetch` tới `--base`.
+  - CHANGELOG-NOI-BO mục 14/12 (tối), Prompt 23, mục này.
+- **Lỗi trợ lý / điểm phải sửa:**
+  1. Trước đó trợ lý đã báo "contract-check 0 FAIL" nhiều lần mà không kiểm `tools/contract-check.mjs` có phải bản chính thức không; lần này so với PDF mới thấy đó là bản nhóm tự viết (`86227f8`). Từ nay kiểm bằng bản chính thức.
+  2. Trợ lý đọc PDF và kết luận không dựng lại được mã; người dùng cho biết file gốc là `.mjs` bị trình duyệt đổi đuôi. Mở ra thì thấy là file Word (zip `word/document.xml`), lấy được nguyên dòng.
+  3. Lần chạy toàn bộ không seed lại báo 69 FAIL (`401` sau ví dụ logout của 01, trạng thái dồn qua file) — không phải lỗi server; cách chấm là seed lại trước từng file. Chỉ dùng lần chạy đó để đọc dòng kiểm kê endpoint.
+- **Rejected:** không dán mã từ Word bằng tay (dễ đổi dấu nháy thành nháy cong). Không sửa contract/test/seed. `git diff -- server/test`: rỗng.
+- **Checked:**
+  - Rubric mới so từng chữ với bản cũ: chỉ đổi hạn nộp sang 22:00 23/12/2026.
+  - Công cụ chính thức, seed + start lại trước mỗi file: 01 = 23, 02 = 1, 03 = 8, 04 = 7, 05 = 18, 06 = 21, 07 = 19 PASS, 0 FAIL, exit 0; `every endpoint in the table has an example (26/26)`.
+  - `BACKEND.md` §5.1 R1–R8, S1, S3, S4 bằng công cụ chính thức `--strict-values`, mỗi nhóm trên seed mới: 0 FAIL.
+- **Chưa kiểm:** máy này chạy Node 24.15 (máy chấm `node:22-slim`); R8 in xong 4/4 PASS rồi Node trên Windows thoát với lỗi libuv `UV_HANDLE_CLOSING` (exit 127), chưa thử trên Linux/Node 22.

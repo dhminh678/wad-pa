@@ -112,3 +112,11 @@ Mỗi dòng: ngày · ai · đổi gì · vì sao (PhanCongPA4 §6). Đọc trư
   - `BookingPage.jsx` (`DEFAULT_BOOKING_ID='GS-1024'`, nhánh riêng cho `GS-1024`) và `BookingPhotoGallery.jsx` (`bookingId='GS-1024'`) vẫn mặc định GS-1024; nay đã có `/bookings` nên có thể bỏ.
 - **T12 `BACKEND.md`:** đủ 10 mục rubric, ghép từ `fragments/phuc.md`, `fragments/minh.md` và phần của Tuấn. §5 có bảng R1–R9/S1–S5 (file, tên test) và §5.1 các request kiểm tay; mỗi nhóm request R1–R8, S1, S3, S4 đã chạy bằng `tools/contract-check.mjs --strict-values` trên seed mới: **0 FAIL**. §9 liệt kê quyết định PO theo mã B1–B9, **cột link còn trống** — ai giữ link bài PO gửi Tuấn điền.
 - `client/dist/` bị `client/.gitignore` bỏ qua nên không có trong git; khi đóng zip (N7) phải build lại và chép kèm.
+
+## 14/12/2026 (tối) — Tuấn: thầy dời hạn PA#4, thay `tools/contract-check.mjs` bằng bản chính thức
+
+- **Hạn mới: 22:00 thứ Tư 23/12/2026.** So từng chữ rubric mới với `docs/pa4/PA4-rubric-express-back-end.pdf`: chỉ đổi hạn nộp, **không thêm yêu cầu**. Mã và README contract-check thầy gửi lại trùng bản trong `docs/pa3/`.
+- `tools/contract-check.mjs` cũ là bản nhóm tự viết hồi PA#3, không phải công cụ thầy chạy khi chấm. Đã thay bằng bản chính thức (`25883bc`), đường dẫn giữ nguyên nên lệnh cũ vẫn dùng được. File thầy gửi là file Word bị đổi đuôi `.mjs`: **đừng mở rồi dán tay**, cứ pull về là có.
+- Chạy bản chính thức, seed lại và khởi động server trước mỗi file: 01 = 23, 02 = 1, 03 = 8, 04 = 7, 05 = 18, 06 = 21, 07 = 19 PASS, **0 FAIL**; bảng endpoint README có ví dụ đủ **26/26**. Các check R1–R8, S1, S3, S4 trong `BACKEND.md` §5.1 (`--strict-values`): 0 FAIL.
+- **Nhờ Phúc** (không làm FAIL, chỉ là note): `07-payments.md` ghi lỗi 404 là "Không tìm thấy tài nguyên." nhưng server trả "Không tìm thấy booking.".
+- Ngày đóng băng và hạn nội bộ trong `PhanCongPA4.md` (15/12, 16/12) cần cả nhóm chốt lại theo hạn mới.

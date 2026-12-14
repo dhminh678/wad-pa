@@ -496,3 +496,21 @@ Nhiệm vụ: (1) T11 chạy thử: npm ci + npm test + contract-check từng fi
 (2) T12: ghép BACKEND.md đủ 10 mục rubric từ docs/pa4/fragments/{phuc,minh}.md và phần của Tuấn; mỗi quy tắc R1–R9, S1–S5 có file, tên test và request kiểm tay chạy được trên seed mới.
 Ràng buộc: không sửa test, contract, seed, file của Phúc/Minh; không nhập thẻ VNPay thay người dùng; không in bí mật; commit đúng tên Tuấn, không push khi chưa được đồng ý.
 ```
+
+---
+
+## Prompt 23 — Tuấn — Rubric cập nhật và công cụ contract-check chính thức (14/12/2026)
+
+**Công cụ:** Claude Code (desktop), Claude Opus 5.5.
+
+Yêu cầu nguyên văn (kèm 3 file đính kèm: `PA4-rubric-express-back-end.pdf`, `contract-check.pdf`, `contract-check-README.pdf`, và đoạn thông báo của thầy về hạn mới 23/12/2026):
+
+> thầy có update như sau huhu tự nhiên thầy dời dl cái thêm yêu cầu
+
+> cái pdf á là cái mjs á khi tải về nó tự đổi thành pdf á
+
+> (đính kèm `contract-check.mjs` tải từ Classroom)
+
+> hay tui dán cái mjs vô file contrach check hiện tại luôn
+
+> Thay và chạy tiếp
