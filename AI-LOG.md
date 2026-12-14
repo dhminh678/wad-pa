@@ -925,3 +925,12 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   - Công cụ chính thức, seed + start lại trước mỗi file: 01 = 23, 02 = 1, 03 = 8, 04 = 7, 05 = 18, 06 = 21, 07 = 19 PASS, 0 FAIL, exit 0; `every endpoint in the table has an example (26/26)`.
   - `BACKEND.md` §5.1 R1–R8, S1, S3, S4 bằng công cụ chính thức `--strict-values`, mỗi nhóm trên seed mới: 0 FAIL.
 - **Chưa kiểm:** máy này chạy Node 24.15 (máy chấm `node:22-slim`); R8 in xong 4/4 PASS rồi Node trên Windows thoát với lỗi libuv `UV_HANDLE_CLOSING` (exit 127), chưa thử trên Linux/Node 22.
+
+### 2026-12-14 — Soạn prompt sửa giao diện thông báo đề xuất đã được thay — Minh
+
+- **Tool:** ChatGPT Work Mode.
+- **Request:** Chuẩn bị chỉ dẫn triển khai giao diện nhận biết đề xuất cũ bằng ngày và khung giờ, ghi vào brief.md và AI-LOG.md theo mẫu đã thống nhất.
+- **Changed:** Thêm Prompt 24 — Minh vào brief.md trên nền dc3f155084e0fc87c15170844bfa2598d35ef907; dùng nội dung do trợ lý soạn, không chép câu nhắn của người dùng. Chỉ rõ mẫu thông báo, dùng date/shoot của chính đề xuất superseded, giữ proposalId cho key/request, xử lý thiếu dữ liệu và trình tự tài liệu → test đỏ → code xanh cho lần triển khai sau.
+- **Rejected:** Không dùng lại số Prompt 21–23 đã có; không ghi chỉ dẫn tự soạn là yêu cầu nguyên văn, không đưa địa chỉ/phạm vi repo vào mục mới. Không sửa UI, backend, contract, schema, seed hoặc test trong tác vụ chuẩn bị tài liệu này; không nhận đã sửa lỗi hoặc đã chạy test đỏ/xanh.
+- **Checked:** Đọc AGENTS.md, phần test/brief/nhật ký/lịch sử trong rubric tại commit đích, TN §2.2, dữ liệu proposal trong docs/api/03-chat.md và nhánh superseded của CustomerChatSection.jsx. Kiểm số thứ tự, tên Minh ở tiêu đề, khối Markdown, git diff --check và phạm vi chỉ gồm brief.md, AI-LOG.md; git diff -- server/test client/tests rỗng. Không chạy test/build vì chưa sửa code.
+- **Trạng thái:** Hoàn thành prompt và nhật ký chuẩn bị; việc sửa giao diện cùng bằng chứng đỏ/xanh chờ triển khai theo Prompt 24.

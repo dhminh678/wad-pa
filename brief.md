@@ -514,3 +514,25 @@ Yêu cầu nguyên văn (kèm 3 file đính kèm: `PA4-rubric-express-back-end.p
 > hay tui dán cái mjs vô file contrach check hiện tại luôn
 
 > Thay và chạy tiếp
+
+
+---
+
+## Prompt 24 — Minh — Sửa giao diện thông báo đề xuất đã được thay (14/12/2026)
+
+**Công cụ:** ChatGPT Work Mode.
+
+Yêu cầu triển khai (do trợ lý soạn):
+
+> Chỉnh phần lịch sử đề xuất trong CustomerChatSection để khách nhận biết lịch cũ qua ngày chụp và khung giờ. Thông báo cho đề xuất superseded cần dùng ngôn ngữ dễ hiểu, không hiển thị mã định danh kỹ thuật; giữ nguyên lịch sử và luồng phản hồi đề xuất hiện tại.
+
+Phạm vi trợ lý tự rút ra từ rubric PA#4 (luồng client dùng API thật), `AGENTS.md`, TN §2.2 và contract chat:
+
+```text
+Nhiệm vụ: sửa thông báo lịch sử proposal có status superseded trong CustomerChatSection.jsx để khách nhận biết đề xuất bằng ngày và khung giờ chụp. Ví dụ: "Đề xuất chụp 14:00–16:00 ngày 24/10/2026 đã được thay bằng đề xuất mới." Dùng date/shoot của chính đề xuất cũ, không lấy lịch của đề xuất đang hiệu lực.
+Phạm vi file khi triển khai: client/src/components/CustomerChatSection.jsx, client/tests/pa4-superseded-notice.test.mjs, brief.md, AI-LOG.md; tái sử dụng helper formatDate và hạ tầng test DOM hiện có. Chỉ chỉnh tài liệu API nếu thật sự đổi contract; dự kiến không cần thay endpoint hoặc response.
+Ràng buộc: không đưa proposalId hoặc mã nội bộ vào câu hiển thị; vẫn giữ proposalId làm React key và định danh trong request. Giữ lịch sử, trạng thái superseded, ownership, current và quy tắc chỉ phản hồi proposal pending. Không sửa backend, schema, seed, API shape, dependency hoặc test cũ để làm xanh. Không đổi bố cục/CSS ngoài nhu cầu hiển thị câu này.
+Định dạng: ngày Việt Nam có dd/MM/yyyy (có thể kèm thứ như helper formatDate hiện có), khung giờ giữ HH:mm–HH:mm. Không sửa helper chung chỉ để đổi cách trình bày của thông báo này. Nếu thiếu ngày hoặc giờ thì dùng phần dữ liệu có sẵn; nếu thiếu cả hai thì dùng "Đề xuất trước đã được thay bằng đề xuất mới." Không để lộ undefined, Invalid Date hoặc dùng ID làm fallback; không tự đoán lịch.
+Quy trình: ghi yêu cầu UI vào tài liệu và commit docs(pa4) trước. Vì không đổi endpoint/schema, không sửa docs/api chỉ để có commit contract. Viết test R2 DOM với bundle React và API/PostgreSQL thật, chạy đỏ đúng vì thông báo còn ID/thiếu ngày, ghi kết quả rồi commit test(R2); sau đó sửa code tối thiểu, chạy xanh và commit fix(R2). Không nới/bỏ/sửa assert đã commit, không viết lại lịch sử.
+Kiểm tra: tạo rồi thay đề xuất qua API; kiểm thông báo chứa ngày và giờ của đề xuất cũ, không chứa mã proposal-linh hoặc proposalId thực tế. Kiểm nhiều đề xuất cũ khác ngày nhưng cùng giờ để không nhầm lịch; giữ đề xuất mới pending có thể đồng ý và đề xuất superseded không thể phản hồi. Kiểm fallback thiếu dữ liệu ở fixture test riêng nếu cần, không đổi seed chung hay giả kết quả API trong luồng chính. Chạy client npm run test:pa4, npm run lint và npm run build; kiểm git diff -- server/test client/tests sau sửa. Ghi lệnh và kết quả thật vào AI-LOG.md, phân biệt DOM với browser thực; không ghi đã chạy đỏ/xanh khi chưa thực hiện.
+```
