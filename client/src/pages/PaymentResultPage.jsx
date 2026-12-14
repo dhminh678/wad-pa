@@ -102,7 +102,7 @@ export default function PaymentResultPage() {
         ? { className: 'badge badge--bad', symbol: '✕', text: 'Thanh toán chưa hoàn tất' }
         : { className: 'badge badge--wait', symbol: '◷', text: 'Kết quả thanh toán VNPay' }
 
-  const backPath = bookingId ? `/bookings/${bookingId}` : '/'
+  const backPath = bookingId ? `/bookings/${bookingId}` : '/bookings'
 
   return (
     <>
@@ -161,35 +161,53 @@ export default function PaymentResultPage() {
                 </div>
               )}
 
-              {confirmResult && (
-                <div
-                  className={confirmResult.result === 'success' ? 'chat-feedback-ok' : 'chat-feedback-error'}
-                  role={confirmResult.result === 'success' ? 'status' : 'alert'}
-                  aria-live="polite"
-                >
-                  <p>
-                    <strong>
-                      {confirmResult.result === 'success'
-                        ? (confirmResult.kind === 'remaining'
-                          ? 'Đã xác nhận thanh toán đủ 100%.'
-                          : 'Đã xác nhận đặt cọc 30% thành công và giữ lịch chụp.')
-                        : 'Giao dịch thanh toán không thành công hoặc đã bị hủy.'}
-                    </strong>
-                  </p>
-                  <p className="meta">
-                    Trạng thái booking: <strong>{confirmResult.bookingStatus}</strong>
-                    {' · '}
-                    Thanh toán: <strong>{confirmResult.paymentStatus}</strong>
-                    {' · '}
-                    Còn lại: <strong>{formatCurrency(confirmResult.remaining)}</strong>
-                  </p>
-                </div>
-              )}
+              {confirmResult && (() => {
+                const remainingAmount = (
+                  confirmResult.remaining === null
+                  || confirmResult.remaining === undefined
+                  || confirmResult.remaining === ''
+                )
+                  ? null
+                  : Number(confirmResult.remaining)
+                const hasPositiveRemaining = (
+                  Number.isFinite(remainingAmount)
+                  && remainingAmount > 0
+                  && confirmResult.paymentStatus !== 'Đã thanh toán đủ'
+                )
+                return (
+                  <div
+                    className={confirmResult.result === 'success' ? 'chat-feedback-ok' : 'chat-feedback-error'}
+                    role={confirmResult.result === 'success' ? 'status' : 'alert'}
+                    aria-live="polite"
+                  >
+                    <p>
+                      <strong>
+                        {confirmResult.result === 'success'
+                          ? (confirmResult.kind === 'remaining'
+                            ? 'Đã xác nhận thanh toán đủ 100%.'
+                            : 'Đã xác nhận đặt cọc 30% thành công và giữ lịch chụp.')
+                          : 'Giao dịch thanh toán không thành công hoặc đã bị hủy.'}
+                      </strong>
+                    </p>
+                    <p className="meta">
+                      Trạng thái booking: <strong>{confirmResult.bookingStatus}</strong>
+                      {' · '}
+                      Thanh toán: <strong>{confirmResult.paymentStatus}</strong>
+                      {hasPositiveRemaining && (
+                        <>
+                          {' · '}
+                          Còn lại: <strong>{formatCurrency(remainingAmount)}</strong>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                )
+              })()}
             </>
           )}
 
           <Link className="gs-btn gs-btn--primary gs-btn--block" to={backPath}>
-            {bookingId ? `Quay lại chi tiết booking ${bookingId}` : 'Quay lại trang chủ'}
+            {bookingId ? `Quay lại chi tiết booking ${bookingId}` : 'Xem danh sách lịch chụp của tôi'}
           </Link>
         </section>
       </main>

@@ -27,14 +27,14 @@ function formatExpiryTime(value) {
 }
 
 export default function BookingPhotoGallery({
-  bookingId = 'GS-1024',
+  bookingId = '',
   bookingStatus = 'Chờ cọc 30%',
   isCancelled = false,
   canAct = false,
   previewPhotos = [],
   selectedPhotoIds = [],
-  maxEditedPhotos = 30,
-  remainingAmount = 1260000,
+  maxEditedPhotos = 0,
+  remainingAmount = 0,
   paymentStatus = 'Chờ cọc',
   pendingPayment = null,
   finalFileLink = '',
@@ -113,7 +113,7 @@ export default function BookingPhotoGallery({
   }
 
   async function handleSaveSelection() {
-    if (!canEditSelection || selectionSubmitRef.current) return
+    if (!bookingId || !canEditSelection || selectionSubmitRef.current) return
 
     setSelectionError('')
     setSelectionNotice('')
@@ -153,7 +153,7 @@ export default function BookingPhotoGallery({
   }
 
   async function handleStartRemainingPayment() {
-    if (!canPayRemaining || remainingSubmitRef.current) return
+    if (!bookingId || !canPayRemaining || remainingSubmitRef.current) return
 
     setRemainingError('')
     setSelectionError('')
@@ -198,7 +198,7 @@ export default function BookingPhotoGallery({
   }
 
   async function handleReceiveFinalPhotos() {
-    if (!canReceivePhotos || receivingRef.current) return
+    if (!bookingId || !canReceivePhotos || receivingRef.current) return
 
     setReceiveError('')
     setReceiveNotice('')
@@ -324,7 +324,7 @@ export default function BookingPhotoGallery({
             </div>
           ) : (
             <EmptyState title="Chưa có ảnh preview" headingLevel={3}>
-              Nhân sự chụp ảnh sẽ tải ảnh preview của booking {bookingId} lên sau buổi chụp (bước G8).
+              Nhân sự chụp ảnh sẽ tải ảnh preview của {bookingId ? `booking ${bookingId}` : 'booking này'} lên sau buổi chụp (bước G8).
             </EmptyState>
           )}
         </div>

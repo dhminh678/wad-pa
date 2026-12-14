@@ -8,7 +8,6 @@ import BookingPhotoGallery from '../components/BookingPhotoGallery.jsx'
 import { SiteFooter, SiteHeader } from '../components/SiteChrome.jsx'
 import '../styles/customerFlow.css'
 
-const DEFAULT_BOOKING_ID = 'GS-1024'
 const WEEKDAY_SHORT = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
 const WEEKDAY_LONG = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy']
 
@@ -51,21 +50,7 @@ function getIsoWeekNumber(date) {
 
 function buildWeekStrip(isoDate) {
   const date = parseIsoDateUtc(isoDate)
-  if (!date) {
-    return {
-      heading: 'Tháng 10, 2026 · Tuần 43',
-      ariaLabel: 'Các ngày trong tuần, ngày chụp được đánh dấu là Thứ Bảy 24/10',
-      days: [
-        { short: 'T2', dayNumber: 19, current: false },
-        { short: 'T3', dayNumber: 20, current: false },
-        { short: 'T4', dayNumber: 21, current: false },
-        { short: 'T5', dayNumber: 22, current: false },
-        { short: 'T6', dayNumber: 23, current: false },
-        { short: 'T7', dayNumber: 24, current: true },
-        { short: 'CN', dayNumber: 25, current: false },
-      ],
-    }
-  }
+  if (!date) return null
 
   const month = date.getUTCMonth() + 1
   const year = date.getUTCFullYear()
@@ -136,7 +121,9 @@ function getBookingStatusBadge(booking) {
 }
 
 export default function BookingPage() {
-  const { id = DEFAULT_BOOKING_ID } = useParams()
+  const { id = '' } = useParams()
+  const bookingId = id.trim()
+  const hasBookingId = Boolean(bookingId)
   const location = useLocation()
   const { user, isAuthenticated, request } = useAuth()
 
@@ -158,13 +145,13 @@ export default function BookingPage() {
 
   const canAccessBooking = isAuthenticated && (user?.role === 'customer' || user?.role === 'admin')
   const isBookingCustomer = isAuthenticated && user?.role === 'customer'
-  const requestKey = `${id}:${reloadCount}`
+  const requestKey = `${bookingId}:${reloadCount}`
 
   useEffect(() => {
-    if (!canAccessBooking) return undefined
+    if (!canAccessBooking || !hasBookingId) return undefined
     let active = true
 
-    request(CUSTOMER_API_ENDPOINTS.getBooking(id))
+    request(CUSTOMER_API_ENDPOINTS.getBooking(bookingId))
       .then((data) => {
         if (!active) return
         setResource({ key: requestKey, status: 'success', booking: data, error: null })
@@ -177,8 +164,8 @@ export default function BookingPage() {
         } else {
           setResource((prev) => ({
             key: requestKey,
-            status: prev?.booking && prev.booking.id === id ? 'success' : 'error',
-            booking: prev?.booking && prev.booking.id === id ? prev.booking : null,
+            status: prev?.booking && prev.booking.id === bookingId ? 'success' : 'error',
+            booking: prev?.booking && prev.booking.id === bookingId ? prev.booking : null,
             error,
           }))
         }
@@ -188,7 +175,7 @@ export default function BookingPage() {
     return () => {
       active = false
     }
-  }, [canAccessBooking, id, request, requestKey])
+  }, [bookingId, canAccessBooking, hasBookingId, request, requestKey])
 
   function handleRetryLoad() {
     setResource(null)
@@ -211,8 +198,8 @@ export default function BookingPage() {
     setIsRefreshing(false)
   }
 
-  const booking = resource?.booking ?? null
-  const loadState = !canAccessBooking
+  const booking = hasBookingId ? (resource?.booking ?? null) : null
+  const loadState = !canAccessBooking || !hasBookingId
     ? 'idle'
     : resource?.key === requestKey || (isRefreshing && resource?.booking)
       ? resource.status
@@ -337,60 +324,56 @@ export default function BookingPage() {
         {!canAccessBooking ? (
           <div className="chat-auth-banner" role="region" aria-label="Yêu cầu đăng nhập">
             <p>
-              Vui lòng đăng nhập bằng tài khoản <strong>Khách hàng</strong> để xem chi tiết booking <code>{id}</code> và thực hiện thanh toán cọc 30%.
+              Vui lòng đăng nhập bằng tài khoản <strong>Khách hàng</strong> để xem chi tiết booking
+              {hasBookingId ? <> <code>{bookingId}</code></> : ''} và thực hiện thanh toán cọc 30%.
             </p>
             <Link className="gs-btn gs-btn--primary" to="/login">
               Đăng nhập tài khoản Khách hàng
             </Link>
           </div>
+        ) : !hasBookingId ? (
+          <EmptyState title="Chưa chọn booking" headingLevel={2}>
+            <span>Vui lòng chọn booking từ danh sách lịch chụp của bạn. </span>
+            <Link to="/bookings">Xem danh sách lịch chụp</Link>
+          </EmptyState>
         ) : loadState === 'loading' ? (
-          <LoadingState label={`Đang tải chi tiết booking ${id}…`} />
+          <LoadingState label={`Đang tải chi tiết booking ${bookingId}…`} />
         ) : loadState === 'error' ? (
           <ErrorState
             error={loadError}
-            label={`Không tải được thông tin booking ${id}.`}
+            label={`Không tải được thông tin booking ${bookingId}.`}
             onRetry={handleRetryLoad}
           />
         ) : loadState === 'not_found' || !booking ? (
-          <EmptyState title={`Không tìm thấy booking ${id}`} headingLevel={2}>
-            Booking có thể chưa được tạo từ hội thoại hoặc mã đặt lịch không tồn tại. Vui lòng kiểm tra lại hội thoại tư vấn với studio.
+          <EmptyState title={`Không tìm thấy booking ${bookingId}`} headingLevel={2}>
+            Booking có thể chưa được tạo từ hội thoại hoặc mã đặt lịch không tồn tại. Vui lòng kiểm tra lại danh sách lịch chụp hoặc hội thoại tư vấn với studio.
           </EmptyState>
         ) : (
           <>
             <div className="booking-grid">
               {/* Cột trái: Lịch tuần + Timeline + Nhắc lịch G7 */}
               <div className="gs-stack">
-                <section className="gs-card gs-stack" aria-labelledby="week-title">
-                  <h2 id="week-title">{weekStrip.heading}</h2>
-                  <ol className="week" aria-label={weekStrip.ariaLabel}>
-                    {weekStrip.days.map((day) => (
-                      <li
-                        key={`${day.short}-${day.dayNumber}`}
-                        aria-current={day.current ? 'date' : undefined}
-                      >
-                        <span>{day.short}</span>
-                        <span>{day.dayNumber}</span>
-                      </li>
-                    ))}
-                  </ol>
-                  <p className="meta">Ngày được đánh dấu (nền nâu): {dateLabel}.</p>
-                </section>
+                {weekStrip && (
+                  <section className="gs-card gs-stack" aria-labelledby="week-title">
+                    <h2 id="week-title">{weekStrip.heading}</h2>
+                    <ol className="week" aria-label={weekStrip.ariaLabel}>
+                      {weekStrip.days.map((day) => (
+                        <li
+                          key={`${day.short}-${day.dayNumber}`}
+                          aria-current={day.current ? 'date' : undefined}
+                        >
+                          <span>{day.short}</span>
+                          <span>{day.dayNumber}</span>
+                        </li>
+                      ))}
+                    </ol>
+                    <p className="meta">Ngày được đánh dấu (nền nâu): {dateLabel}.</p>
+                  </section>
+                )}
 
                 <section className="gs-card gs-stack" aria-labelledby="timeline-title">
                   <h2 id="timeline-title">Lịch trình {dateLabel}</h2>
                   <ol className="timeline">
-                    {booking.id === 'GS-1024' && (
-                      <li className="is-unavailable">
-                        <p className="timeline__time"><del>09:00</del></p>
-                        <p>Giờ bạn yêu cầu ban đầu</p>
-                        <p>
-                          <span className="badge badge--bad">
-                            <span aria-hidden="true">✕</span> Không khả dụng
-                          </span>
-                        </p>
-                        <p className="meta">Makeup artist Mai bận 08:00–12:00.</p>
-                      </li>
-                    )}
                     {hasMakeup && (
                       <li>
                         <p className="timeline__time">{booking.makeup}</p>
@@ -590,8 +573,11 @@ export default function BookingPage() {
         )}
 
         <nav className="next-step" aria-label="Điều hướng khách hàng">
-          <p className="meta">Khách hàng: tiếp tục khám phá dịch vụ và tư vấn</p>
-          <Link className="gs-btn gs-btn--secondary" to="/">Quay lại trang dịch vụ</Link>
+          <p className="meta">Khách hàng: xem danh sách lịch chụp hoặc tiếp tục khám phá dịch vụ</p>
+          <div className="hero-actions">
+            <Link className="gs-btn gs-btn--secondary" to="/bookings">Danh sách lịch chụp của tôi</Link>
+            <Link className="gs-btn gs-btn--secondary" to="/">Quay lại trang dịch vụ</Link>
+          </div>
         </nav>
       </main>
       <SiteFooter />
