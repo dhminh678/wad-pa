@@ -4,12 +4,18 @@ import { useAuth } from '../auth/useAuth.js'
 import { EmptyState } from './AsyncStates.jsx'
 import Field from './workspace/Field.jsx'
 import { FormMessages, ResourceStatus, StatusBadge } from './workspace/Feedback.jsx'
+import { formatDate } from './workspace/format.js'
 import useApiList from './workspace/useApiList.js'
 import useSubmitForm from './workspace/useSubmitForm.js'
 import useWorkspaceRequest from './workspace/useWorkspaceRequest.js'
 import '../styles/customerFlow.css'
 
 const proposalLabels = { pending: 'Đang chờ bạn phản hồi', agreed: 'Bạn đã đồng ý', declined: 'Bạn đã từ chối', superseded: 'Đã được thay bằng đề xuất mới' }
+
+function supersededNotice({ date, shoot }) {
+  const schedule = [shoot ? `chụp ${shoot}` : '', date ? `ngày ${formatDate(date)}` : ''].filter(Boolean).join(' ')
+  return `Đề xuất ${schedule || 'trước'} đã được thay bằng đề xuất mới.`
+}
 
 function CustomerConversation({ defaultConversationId, selectedPackageName, packages, extras }) {
   const request = useWorkspaceRequest()
@@ -89,7 +95,7 @@ function CustomerConversation({ defaultConversationId, selectedPackageName, pack
         {active && <section className="chat-proposal-card" aria-labelledby="proposal-preview-title"><h3 id="proposal-preview-title">Đề xuất khung giờ từ studio</h3><p>{proposalLabels[active.status]}</p><p>{active.date} · {active.makeup ? `Make-up ${active.makeup} với ${active.makeupArtist} · ` : ''}Chụp {active.shoot} với {active.photographer} · {active.room}</p>
           <div className="chat-proposal-actions"><button type="button" className="gs-btn gs-btn--primary" disabled={replyBusy || active.status !== 'pending'} onClick={() => respond('agree')}>Đồng ý khung giờ này</button><button type="button" className="gs-btn gs-btn--secondary" disabled={replyBusy || active.status !== 'pending'} onClick={() => respond('decline')}>Từ chối, chọn giờ khác</button></div>
         </section>}
-        {(conversation?.proposals ?? []).filter(item => item.status === 'superseded').map(item => <p className="gs-help" key={item.proposalId}>Đề xuất {item.proposalId} ({item.shoot}) đã được thay bằng đề xuất mới.</p>)}
+        {(conversation?.proposals ?? []).filter(item => item.status === 'superseded').map(item => <p className="gs-help" key={item.proposalId}>{supersededNotice(item)}</p>)}
         {replyError && <p role="alert" className="chat-feedback-error">{replyError}</p>}{replyNotice && <p role="status" className="chat-feedback-ok">{replyNotice}</p>}
         <form className="composer" onSubmit={messageForm.handleSubmit} noValidate><Field id="customer-chat-message" name="text" label="Tin nhắn tư vấn" form={messageForm} maxLength={2000} /><FormMessages form={messageForm} /><button className="gs-btn gs-btn--primary" type="submit" disabled={messageForm.submitting}>{messageForm.submitting ? 'Đang gửi…' : 'Gửi'}</button></form>
       </div>
