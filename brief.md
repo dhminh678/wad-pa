@@ -450,3 +450,29 @@ Ràng buộc: giữ proposal response, lựa chọn nhân sự, canCreateBooking
 Quy trình: làm rõ contract và Changes rồi commit docs(api); viết test DOM với bundle React, HTTP và PostgreSQL thật: Premium → Chân dung → pending khóa tạo → agree → cập nhật → create 201 đúng gói/tiền; thêm headcount đổi với cùng proposalId và refresh nguồn không đổi giữ draft. Chạy đỏ do dữ liệu cũ, ghi kết quả và commit test trước khi sửa production; sửa code rồi chạy xanh, giữ nguyên assert.
 Kiểm tra: test mới, server npm test, client test:pa4/lint/build và contract liên quan trên seed/start mới cho từng file; kiểm git diff -- server/test client/tests. Ghi lệnh, kết quả đỏ/xanh và giới hạn vào AI-LOG.md; không rebase/reset/amend/force-push hoặc thay đổi chức năng ngoài ba lỗi được giao.
 ```
+
+---
+
+## Prompt 21 — Phúc — Ngày 5 PA#4: dọn `BookingPage`, kiểm thử VNPay sandbox thật, Mailpit R9 & fragment `BACKEND.md` (14/12/2026)
+
+**Công cụ:** Antigravity IDE.
+
+Yêu cầu nguyên văn:
+
+> tiếp tục lên plan cho task ngày tiếp theo của Phúc
+
+> tôi duyệt và đã bật docker
+
+> tôi không vào được trang web
+
+> *(Gửi 3 ảnh chụp kết quả thử nghiệm thực tế trên trình duyệt: trang `/thanh-toan/ket-qua` cọc 30% `GS-1003` mã `pay09bdb8f7bf0d`, trang `/staff` của `tuan` chuyển `Chụp ảnh · GS-1001` sang `Hoàn thành` kèm trạng thái khóa `Chỉnh ảnh · GS-1001`, và trang `/thanh-toan/ket-qua` thanh toán 70% `GS-1001` mã `pay09482a835772`.)*
+
+Phạm vi áp dụng theo `PhanCongPA4.md` §4 (dòng N5 của Phúc) và §8:
+
+```text
+Nhiệm vụ: Ngày 5 của Phúc — (1) dọn các chi tiết PA#3 còn sót trên BookingPage.jsx (nhân sự thật từ assignments, ẩn makeup khi gói không có makeup, số người/đơn giá, copy SMTP thật);
+(2) chạy hồi quy server npm test (111/111), contract-check 05-staff.md & 07-payments.md, đối chiếu marking.env với server/.env;
+(3) kiểm thử Mailpit R9 (chạy npm run reminders 2 lần) và thử cổng VNPay sandbox thật cho 1 giao dịch cọc 30% + 1 giao dịch 70% qua client bản build (:4173) và API (:3001);
+(4) soạn docs/pa4/fragments/phuc.md để Tuấn ghép BACKEND.md ở Ngày 6, cập nhật brief.md và AI-LOG.md.
+Không sửa server/test/*, app.js, App.jsx hay file của Minh/Tuấn.
+```

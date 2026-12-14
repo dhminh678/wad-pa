@@ -866,3 +866,25 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
 - **Changed:** brief.md dùng tựa đề có Minh, yêu cầu dạng trích dẫn và khối phạm vi theo mẫu; tựa đề audit và ba bản sửa trong AI-LOG nêu công việc, kết thúc bằng — Minh. Bỏ dòng địa chỉ/phạm vi repo ở Prompt 17; giữ nguyên yêu cầu thật của mục này. Giữ nhãn chỉ dẫn do trợ lý soạn, không biến chúng thành yêu cầu nguyên văn.
 - **Rejected:** Không đổi công cụ đã sử dụng thành Claude Code theo ví dụ; không sửa số liệu kiểm thử, nguồn gốc prompt, code, test hoặc kết luận/bằng chứng kiểm chứng lịch sử trong audit/Prompt 17.
 - **Checked:** Kiểm định dạng bốn mục, nguồn gốc prompt và phạm vi diff; git diff --check sạch, git diff -- server/test client/tests rỗng. Chỉ sửa tài liệu nên không chạy lại test/build; không nhận kết quả cũ là vừa chạy mới.
+
+### 2026-12-14 — Ngày 5: Dọn `BookingPage`, hồi quy 111/111, thử VNPay sandbox thật (30% & 70%), Mailpit R9 & fragment `BACKEND.md` — Phúc
+
+- **Tool:** Antigravity IDE; PostgreSQL 17 (`gradstudio-pg17`), Mailpit (`gradstudio-mailpit`), cổng VNPay sandbox (`https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html`).
+- **Request:** Prompt 21 trong `brief.md`.
+- **Changed:**
+  - `ed9e367` **fix(client)** `client/src/pages/BookingPage.jsx`: đọc `makeupArtist`/`photographer`/`editor` từ `booking.assignments`, ẩn mục makeup khi booking không có makeup, hiển thị `headcount` và `unitPrice` cho gói theo người, chỉ hiện dòng từ chối `09:00` ở `GS-1024`, đổi câu ghi chú nhắc lịch từ "API mock" sang SMTP thật và xử lý đủ 3 trạng thái (`Đã gửi`, `Chờ gửi`, `Gửi lỗi`).
+  - `0447638` **docs(pa4)** `docs/pa4/fragments/phuc.md`: viết fragment đầy đủ cho `BACKEND.md` §4 (bảng `payments`/`jobs`/`reminders`/`booking_selection` và cơ chế khóa), §5 (bảng quy tắc `R3` cổng, `R4`–`R6`, `R8`–`R9`, `G8`, `S4` phần Phúc), §8 (*Payments and reminders* + kết quả sandbox thật) và §9–10.
+- **Sự cố & khắc phục trong quá trình chuẩn bị môi trường:**
+  1. Trong Windows PowerShell 5.1, chạy `npm run preview -- --port 4173 --strictPort` khiến PowerShell nuốt dấu `--` nên `vite preview` hiểu `4173` là thư mục và báo lỗi thiếu `4173/dist`. Khắc phục bằng `node ./node_modules/vite/bin/vite.js preview --port 4173 --strictPort`.
+  2. Máy/phiên IDE khởi động lại giữa giờ làm dừng Docker Desktop và 2 tiến trình nền (`:3001`, `:4173`), dẫn tới người dùng chưa truy cập được trang; đã bật lại Docker, `gradstudio-pg17`, `gradstudio-mailpit`, API (`:3001`) và client preview (`:4173`) rồi kiểm tra HTTP `200` cả 3 đầu vào trước khi thử VNPay sandbox.
+- **Rejected:** `git diff -- server/test` rỗng; không sửa `server/src/app.js`, `client/src/App.jsx` hay bất kỳ file nào của Minh/Tuấn.
+- **Checked:**
+  - `client`: `npm run lint` (`oxlint`) → `Found 1 warning and 0 errors.` (`45 files`, 120ms, chỉ còn 1 warning `resultFor` có sẵn ở `tests/mock-mode-regression.mjs`); `npm run build` → `61 modules transformed`, `333ms`.
+  - `server`: `npm ci --ignore-scripts` → thành công (104 packages, 0 vulnerabilities); `npm test` trên `gradstudio_test` (tuần tự, offline) → **111/111 PASS, 0 FAIL, 0 SKIP** (`46.8s`).
+  - `marking.env` vs `server/.env`: `VNP_TMN_CODE`, `VNP_HASH_SECRET`, `VNP_URL` (`https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html`), `VNP_RETURN_URL` (`http://localhost:4173/thanh-toan/ket-qua`) đều **khớp**; `git check-ignore server/.env marking.env` bỏ qua cả hai.
+  - `contract-check` (trên seed mới trước mỗi file): `05-staff.md` → **18/18 ví dụ HTTP PASS** (`0` FAIL của file); `07-payments.md` → **19/19 ví dụ HTTP PASS** (`0` FAIL của file).
+  - Mailpit R9 (`http://127.0.0.1:8025`): chạy `npm run reminders` lần 1 → `Reminders: 1 sent, 0 failed.` (`customer2@gradstudio.test`, `GS-1001`, `23/10/2026`, `makeup 09:00–10:00`/`chụp 10:00–12:00`, `Phòng A`); lần 2 → `Reminders: 0 sent, 0 failed.` (idempotent).
+  - **VNPay sandbox thật (`http://localhost:4173` + `:3001` + `sandbox.vnpaytest.vn`, thẻ test NCB):**
+    - Cọc 30% `GS-1003` (`pay09bdb8f7bf0d`, `207.000đ`): `/thanh-toan/ket-qua` xác nhận thành công; kiểm tra trực tiếp PostgreSQL: `bookings` cập nhật `Đã đặt lịch` / `Đã cọc 30%` (`remaining_due = 483000`), `payments` ghi `Đã thanh toán` (`received_late = f`), sinh `job-1003-photo`, `job-1003-edit` và `rem-1003-24h`.
+    - Nhân viên `tuan` trên `/staff` cập nhật `job-1001-photo` sang `Hoàn thành` (và `job-1001-edit` hiển thị khóa `"Khách chưa thanh toán 70% còn lại."`).
+    - Thanh toán 70% `GS-1001` (`pay09482a835772`, `1.260.000đ`): lưu chọn `photo-1001-1`, `photo-1001-2` trong `booking_selection`, trả VNPay sandbox thành công → `/thanh-toan/ket-qua` xác nhận, PostgreSQL ghi `GS-1001` `Đã thanh toán đủ` (`remaining_due = 0`), `payments` ghi `Đã thanh toán`.
