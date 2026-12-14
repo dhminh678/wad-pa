@@ -888,3 +888,22 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
     - Cọc 30% `GS-1003` (`pay09bdb8f7bf0d`, `207.000đ`): `/thanh-toan/ket-qua` xác nhận thành công; kiểm tra trực tiếp PostgreSQL: `bookings` cập nhật `Đã đặt lịch` / `Đã cọc 30%` (`remaining_due = 483000`), `payments` ghi `Đã thanh toán` (`received_late = f`), sinh `job-1003-photo`, `job-1003-edit` và `rem-1003-24h`.
     - Nhân viên `tuan` trên `/staff` cập nhật `job-1001-photo` sang `Hoàn thành` (và `job-1001-edit` hiển thị khóa `"Khách chưa thanh toán 70% còn lại."`).
     - Thanh toán 70% `GS-1001` (`pay09482a835772`, `1.260.000đ`): lưu chọn `photo-1001-1`, `photo-1001-2` trong `booking_selection`, trả VNPay sandbox thành công → `/thanh-toan/ket-qua` xác nhận, PostgreSQL ghi `GS-1001` `Đã thanh toán đủ` (`remaining_due = 0`), `payments` ghi `Đã thanh toán`.
+
+### 2026-12-14 — Chạy thử T11 trên bản build, sửa giao diện và ghép T12 `BACKEND.md` — Tuấn
+
+- **Tool:** Claude Code (desktop), model Claude Opus 5.5; PostgreSQL 17 (Docker); trình duyệt trong app.
+- **Request:** Prompt 22 trong `brief.md`.
+- **Changed:**
+  - `e9a9786` **fix(T11)** client (file của Tuấn): trang `/bookings` "Lịch chụp của tôi" (`MyBookingsPage.jsx`, route trong `App.jsx`, quyền trong `auth/roles.js`); link menu và trang chủ trỏ `/bookings` thay vì `GS-1024`; bỏ chữ PA#3/mock ở `SiteChrome`, `LoginPage`, trang 404; `AuthContext` chỉ hết phiên khi `401` đến từ token hiện tại (đăng xuất xong một request cũ trả `401` không còn hiện "phiên hết hạn").
+  - `BACKEND.md` đủ 10 mục; CHANGELOG-NOI-BO mục 14/12; Prompt 22; mục này.
+- **Lỗi trợ lý / điểm phải sửa:**
+  1. Lần đầu chạy kiểm R1–R8 báo mọi request FAIL "account is missing": thư mục nháp thiếu `BACKEND.md` (checker đọc bảng tài khoản từ đó). Chép vào rồi chạy lại.
+  2. Bản nháp ghi sai dạng trả lời của `agree` (`{"id":…}`) và của PATCH trùng lịch (thiếu `fields`): checker báo FAIL, sửa theo câu trả lời thật trong contract.
+  3. Bản nháp §9 viết B1.1 và B3.1 theo trí nhớ, không khớp TN §2.5/§2.10; đối chiếu lại và sửa. Ghi chú tác giả commit của Minh thiếu tên `Đặng Hông Minh`; kiểm `git log` rồi bổ sung.
+- **Rejected:** không sửa `BookingPage.jsx`, `BookingPhotoGallery.jsx`, `PaymentResultPage.jsx` (Phúc) và component chat (Minh) dù thấy lỗi — ghi vào CHANGELOG-NOI-BO. Không nhập thẻ VNPay thay người dùng. `git diff -- server/test`: rỗng.
+- **Checked:**
+  - `npm ci --ignore-scripts`; `npm test` **111/111** trên `gradstudio_test`. Contract-check 7 file, seed lại trước mỗi file: 01 = 23, 02 = 1, 03 = 8, 04 = 7, 05 = 18, 06 = 21, 07 = 19 PASS, 0 FAIL.
+  - Client `npm ci`, lint (1 cảnh báo cũ `resultFor`), build OK trước và sau khi sửa.
+  - G1–G11 trên bản build: đạt (chi tiết trong CHANGELOG-NOI-BO). Khởi động lại không seed: Admin mới, cài đặt nhắc 48 giờ, GS-1024 `Hoàn thành`, GS-1003 `Đã hủy` còn nguyên. Đổi `JWT_SECRET`: về `/login` kèm thông báo.
+  - Request kiểm tay trong `BACKEND.md` §5.1 (R1–R8, S1, S3, S4): mỗi nhóm chạy trên seed + server mới bằng `contract-check --strict-values`, **0 FAIL** (R1 4, R2 3, R3 5, R4 6, R5 5, R6 9, R7 4, R8 4, S1 3, S3 1, S4 4 PASS). S2: khởi động không có `JWT_SECRET` → thông báo và exit 1; lịch sử git không có file `.env`/`marking.env`.
+- **Chưa kiểm:** thanh toán bằng thẻ NCB thật trong T11 này (kết quả trả về được ký bằng helper test; Phúc đã trả thật hôm 14/12, xem mục của Phúc). Một lần đăng nhập lại rơi về `/` thay vì trang cũ, không tái hiện được. Link bài PO ở `BACKEND.md` §9 chưa có.

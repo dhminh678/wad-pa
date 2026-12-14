@@ -100,3 +100,15 @@ Mỗi dòng: ngày · ai · đổi gì · vì sao (PhanCongPA4 §6). Đọc trư
 - **Contract-check** từng file, seed lại trước mỗi file: 01 = 23, 02 = 1, 03 = 8, 04 = 7, 05 = 18, 06 = 21, 07 = 19 PASS, **0 FAIL** (dòng kiểm kê README khi dùng `--only` không tính).
 - Test S1 thêm `PUT /selection` và `POST /payments/remaining` của Phúc (đã có `checkIds('id')`). `npm test` 109/109.
 - Nhắc Phúc: lint có cảnh báo mới `react(set-state-in-effect)` ở `PaymentResultPage.jsx:68` (không chặn build).
+
+## 14/12/2026 — Tuấn: chạy thử T11 trên bản build và ghép T12 `BACKEND.md`
+
+- **Chạy thử T11** (bản build `client/dist` ở 4173 + API 3001, seed mới): G1–G11 đều chạy được với các tài khoản demo. Khởi động lại không seed: dữ liệu còn nguyên. Đổi `JWT_SECRET`: trang Superadmin đưa về `/login` kèm thông báo, đăng nhập lại về đúng trang. Ảnh preview sau khởi động lại: chủ booking, Admin, Staff được giao mở được; người khác `403`, không token `401`.
+  - Ở bước VNPay, trang thanh toán sandbox thật đã mở (URL và chữ ký được chấp nhận), nhưng **chưa nhập thẻ**: kết quả trả về được ký bằng `server/test/helpers/vnpay.js`. Lần T11 chính thức (sau 18:00 15/12) phải trả bằng thẻ NCB thật.
+- **Đã sửa (file của Tuấn, `e9a9786`):** trang mới `/bookings` "Lịch chụp của tôi" liệt kê booking của chính khách (trước đây link cố định `GS-1024`); bỏ chữ PA#3/mock ở footer, trang đăng nhập, trang 404; đăng xuất bình thường không còn hiện thông báo "phiên hết hạn".
+- **Nhờ Minh:** thông báo đề xuất bị thay hiện mã nội bộ: "Đề xuất proposal-linh (14:00–16:00) đã được thay…" — nên hiện giờ/ngày thay vì id.
+- **Nhờ Phúc:**
+  - `PaymentResultPage` sau khi trả đủ 70% hiện "Còn lại:" trống (nên là 0đ hoặc ẩn dòng).
+  - `BookingPage.jsx` (`DEFAULT_BOOKING_ID='GS-1024'`, nhánh riêng cho `GS-1024`) và `BookingPhotoGallery.jsx` (`bookingId='GS-1024'`) vẫn mặc định GS-1024; nay đã có `/bookings` nên có thể bỏ.
+- **T12 `BACKEND.md`:** đủ 10 mục rubric, ghép từ `fragments/phuc.md`, `fragments/minh.md` và phần của Tuấn. §5 có bảng R1–R9/S1–S5 (file, tên test) và §5.1 các request kiểm tay; mỗi nhóm request R1–R8, S1, S3, S4 đã chạy bằng `tools/contract-check.mjs --strict-values` trên seed mới: **0 FAIL**. §9 liệt kê quyết định PO theo mã B1–B9, **cột link còn trống** — ai giữ link bài PO gửi Tuấn điền.
+- `client/dist/` bị `client/.gitignore` bỏ qua nên không có trong git; khi đóng zip (N7) phải build lại và chép kèm.

@@ -476,3 +476,23 @@ Nhiệm vụ: Ngày 5 của Phúc — (1) dọn các chi tiết PA#3 còn sót t
 (4) soạn docs/pa4/fragments/phuc.md để Tuấn ghép BACKEND.md ở Ngày 6, cập nhật brief.md và AI-LOG.md.
 Không sửa server/test/*, app.js, App.jsx hay file của Minh/Tuấn.
 ```
+
+---
+
+## Prompt 22 — Tuấn — Chạy thử T11 và ghép T12 `BACKEND.md` (14/12/2026)
+
+**Công cụ:** Claude Code (desktop), Claude Opus 5.5.
+
+Yêu cầu nguyên văn:
+
+> ủa code hôm nay Phúc có cần đợi tui gì không sao Phúc nhắn vậy nè "ại cần chạy T11 với ghép T12 á"
+
+> Tui mới pull về rồi á làm luôn đi
+
+Phạm vi trợ lý tự rút ra từ `PhanCongPA4.md` (T11, T12), rubric tiêu chí 3 và 10 mục `BACKEND.md`:
+
+```text
+Nhiệm vụ: (1) T11 chạy thử: npm ci + npm test + contract-check từng file; npm run build → client/dist; chạy G1–G11 bằng các tài khoản demo trên bản build (4173) + API (3001); khởi động lại không seed; đổi JWT_SECRET → bị đưa về đăng nhập. Sửa lỗi giao diện nằm trong file của Tuấn, ghi lỗi trong file người khác vào CHANGELOG-NOI-BO.
+(2) T12: ghép BACKEND.md đủ 10 mục rubric từ docs/pa4/fragments/{phuc,minh}.md và phần của Tuấn; mỗi quy tắc R1–R9, S1–S5 có file, tên test và request kiểm tay chạy được trên seed mới.
+Ràng buộc: không sửa test, contract, seed, file của Phúc/Minh; không nhập thẻ VNPay thay người dùng; không in bí mật; commit đúng tên Tuấn, không push khi chưa được đồng ý.
+```
