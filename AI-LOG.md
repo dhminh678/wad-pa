@@ -934,3 +934,12 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
 - **Rejected:** Không dùng lại số Prompt 21–23 đã có; không ghi chỉ dẫn tự soạn là yêu cầu nguyên văn, không đưa địa chỉ/phạm vi repo vào mục mới. Không sửa UI, backend, contract, schema, seed hoặc test trong tác vụ chuẩn bị tài liệu này; không nhận đã sửa lỗi hoặc đã chạy test đỏ/xanh.
 - **Checked:** Đọc AGENTS.md, phần test/brief/nhật ký/lịch sử trong rubric tại commit đích, TN §2.2, dữ liệu proposal trong docs/api/03-chat.md và nhánh superseded của CustomerChatSection.jsx. Kiểm số thứ tự, tên Minh ở tiêu đề, khối Markdown, git diff --check và phạm vi chỉ gồm brief.md, AI-LOG.md; git diff -- server/test client/tests rỗng. Không chạy test/build vì chưa sửa code.
 - **Trạng thái:** Hoàn thành prompt và nhật ký chuẩn bị; việc sửa giao diện cùng bằng chứng đỏ/xanh chờ triển khai theo Prompt 24.
+
+### 2026-12-14 — Sửa giao diện thông báo đề xuất đã được thay — Minh
+
+- **Tool:** ChatGPT Work Mode.
+- **Request:** Triển khai Prompt 24 trên nền dc3f155084e0fc87c15170844bfa2598d35ef907; thông báo dùng ngày/khung giờ của từng đề xuất cũ, giữ định danh cho key/request và hành vi phản hồi.
+- **Tài liệu trước:** Commit docs(pa4) chuẩn bị Prompt 24 có trước test/code. Không đổi endpoint/schema/response nên không sửa docs/api.
+- **Changed ở bước test:** Chỉ thêm client/tests/pa4-superseded-notice.test.mjs; hai đề xuất cũ khác ngày cùng giờ và đề xuất mới khác lịch được tạo qua API thật. Test riêng kiểm superseded trả 409, latest pending đồng ý qua UI trả 200. Fixture đọc riêng chỉ lược bỏ dữ liệu date/shoot để kiểm fallback, không áp dụng vào luồng chính hoặc thay seed/schema.
+- **Đỏ trước code:** Node 22.22.0/PostgreSQL 17.9, DB test riêng superseded_ui_test; `cd client && node --test --test-concurrency=1 tests/pa4-superseded-notice.test.mjs` → **1/3 pass, 2 fail**. Lỗi thật: notice vẫn là "Đề xuất proposal-linh (14:00–16:00)..." thay vì có ngày; fallback còn fixture-time. Test hành vi phản hồi pass. Setup proposal 200, list 200 và agree 200/409 đúng; không đỏ vì thiếu endpoint/kết nối. Chưa sửa production tại commit test này.
+- **Rejected ở bước test:** Không đổi test/helper cũ, không mock HTTP/SQL cho luồng chính, không thêm dependency/backend/API/seed hoặc sửa contract để qua test.
