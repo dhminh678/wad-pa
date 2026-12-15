@@ -1016,3 +1016,17 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   2. Lần 2 script dừng `npm start` bằng `kill` chỉ tắt `npm`, tiến trình node còn chạy nên từ file 02 server mới báo `EADDRINUSE` và các file dùng lại server cũ (DB vẫn seed lại). Đã chạy lại phần contract-check, khởi động `node src/server.js` trực tiếp cho từng file, log mỗi lần đều "listening on port 3001".
 - **Rejected:** không sửa code, test, contract hay seed. `git diff -- server/test`: rỗng.
 - **Chưa kiểm:** client chưa chạy trên Node 22 (build bằng Node 24.15 trên máy; `client/dist` là file tĩnh). Chưa thử đúng lệnh `docker` của máy chấm (không có trong tài liệu).
+
+### 2026-12-15 — Đối chiếu rubric/tool tải về, chấm lại tự đánh giá theo template — Tuấn
+
+- **Tool:** Claude Code (desktop), Claude Opus 5.5; `pdftotext`, Python `difflib`.
+- **Request:** Prompt 29 trong `brief.md`.
+- **Checked:**
+  - Rubric tải về 15/12 so với `docs/pa4/PA4-rubric-express-back-end.pdf`: khác byte nhưng chữ giống hệt từng từ.
+  - `contract-check.pdf` tải về là mã nguồn của tool in ra PDF: so theo token với `tools/contract-check.mjs` có 33 chỗ khác, tất cả do PDF hiển thị sai (`—` → `--`, `…` → `...`, mất `→` và `<file.md>`/`<name>`); không có khác biệt về code.
+  - Mọi hash commit, tên test và file dẫn trong `SELF_ASSESSMENT_REPORT.md` đều có trong repo (`git cat-file -e`, `grep` tên test).
+- **Changed:**
+  - `SELF_ASSESSMENT_REPORT.md` viết lại theo template của môn (Submitted by, Total I claim, bảng Criterion/Max/I claim/Evidence, What I did not manage, What I would do differently), bằng tiếng Anh như rubric: **89/100**. So với bản nháp 90: tiêu chí 9 hạ 9 → 8 (mục kiểm tra của Minh 13/12 cho thấy các mục cũ về `e611471` ghi thứ tự đỏ/xanh mà lịch sử không có).
+  - `brief.md`: bỏ khối "Phạm vi trợ lý tự rút ra" ở Prompt 26 vì rubric yêu cầu brief là đúng những gì đã gửi, không phải tóm tắt viết sau; thêm Prompt 29.
+- **Rejected:** không xóa các mục PA#2/PA#3 trong `AI-LOG.md` — rubric ghi rõ "add a `## PA#4` heading and log under it; keep the earlier entries above". `brief.md` đã chỉ có PA#4 (brief PA#3 nằm trong lịch sử, `4669479` trở về trước). Không sửa code, test, contract, seed; `git diff -- server/test` rỗng.
+- **Chưa kiểm:** điểm là ước lượng của nhóm; cả nhóm đọc lại trước khi đặt tên zip `23120184-23120330-24120090_89.zip`.

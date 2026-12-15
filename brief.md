@@ -573,16 +573,6 @@ Yêu cầu nguyên văn:
 
 > Phúc và Minh tui mới pull code mới nhất về kiểm tra dùm tui xong làm tiếp việc của Tuấn hôm này và check tiến độ và công việc của 3 thành viên
 
-Phạm vi trợ lý tự rút ra:
-
-```text
-Nhiệm vụ: (1) đọc diff các commit mới của Phúc/Minh, kiểm thứ tự docs(api) → test → fix và git diff -- server/test;
-(2) chạy npm ci --ignore-scripts + npm test (server), npm ci + lint + build + test:pa4 (client), contract-check chính thức từng file trên seed mới;
-(3) xem ba chỗ sửa giao diện trên bản build với API thật;
-(4) việc của Tuấn: bản nháp SELF_ASSESSMENT_REPORT.md có minh chứng, ghi hạn mới vào PhanCongPA4.md.
-Không sửa code, test, contract, seed hay file của Phúc/Minh; không nhập thẻ VNPay; commit đúng tên Tuấn, không push khi chưa được đồng ý.
-```
-
 ---
 
 ## Prompt 27 — Tuấn — Hướng dẫn và ghi lại T11 chính thức (15/12/2026)
@@ -612,3 +602,15 @@ Trợ lý chỉ soạn kịch bản G1–G11 + VNPay NCB + khởi động lại 
 Yêu cầu nguyên văn:
 
 > https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/?rdid=YSbtJgwtgVgH06lD# link po nè ghi vô cho tui và làm bản sạch trên Node 22 (máy bạn đang Node 24); build lại client/dist
+
+---
+
+## Prompt 29 — Tuấn — Chấm lại tự đánh giá theo template, dọn AI-LOG/brief (15/12/2026)
+
+**Công cụ:** Claude Code (desktop), Claude Opus 5.5. Kèm hai file `PA4-rubric-express-back-end.pdf` và `contract-check.pdf` tải từ Classroom, và template `SELF_ASSESSMENT_REPORT.md` dán vào chat.
+
+Yêu cầu nguyên văn (theo thứ tự):
+
+> trc khi làm bạn đọc lại dùm tui bảng rubik và bản contract-check đã đúng trong thư mục pa4 và tool chưa tui sợ á
+
+> dựa vào rubik bạn chấm điểm cho tui trong self assessment theo temp sau đồng thời làm sạch những phần của AI log+ ai brief nếu như như rubik iu cầu chỉ giữ phần của pa4
