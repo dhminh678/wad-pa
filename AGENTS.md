@@ -37,6 +37,7 @@
 - **Never** sửa chữ một mục `AI-LOG.md` đã nộp (PA#2–PA#4); đính chính bằng dòng mới có ngày.
 - **Never** làm yếu một gate để xanh (xóa/`.skip` test, nới assert, tắt luật lint, `eslint-disable`, bước CI không thể đỏ); buộc phải thì ghi lý do vào `HARNESS.md` hoặc message của chính commit đó.
 - **Never** gộp thay đổi `AGENTS.md`, cấu hình gate, `.github/workflows/` hay `AI-LOG.md` vào commit tính năng: mỗi thay đổi một commit, message nói đổi gì và vì sao.
+- **Never** viết mẫu bỏ qua hay loại trừ chỉ theo tên khi tên đó cũng là thư mục code (`uploads/` trong `.gitignore`, `robocopy /XD uploads` đều bỏ luôn `server/src/uploads/`): neo theo gốc (`/uploads/`, đường dẫn đầy đủ) rồi kiểm `git status` hoặc `npm ci` + `npm test` trên một bản clone mới.
 - **Never** thêm role switcher, nút demo gây hiểu nhầm hay giao dịch thật ngoài sandbox.
 
 ## Kiểm tra "xong"
