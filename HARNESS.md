@@ -53,6 +53,7 @@ The rules file is `AGENTS.md` (PA#2 copy archived at `docs/pa2/AGENTS.md`). `git
 | 2026-12-10 | `db60bc7` | Tuấn | Rules file rewritten for the Express server (stack, order docs → test → feat, NEVER list) | PA#4 rubric |
 | 2026-12-10 | `dcdd432` | Tuấn | TODO | TODO |
 | 2026-12-15 | `8d5ae66` | Tuấn | Added: PA#5 sources and "same commands in AGENTS.md, HARNESS.md §3 and CI"; never edit a handed-in AI-LOG entry; never weaken a gate to go green without a written reason; never bury a harness change in a feature commit | Team decision on reading the PA#5 rubric (criteria 2, 4, 6); AI-LOG 2026-12-15 "Dựng khung PA#5" |
+| 2026-12-15 | `9565be8` | Tuấn | Changed: prompts go to `docs/pa5/brief.md`, log under `## PA#5`, each in its own commit; root files list the PA#5 hand-in; `BACKEND.md` kept at the root | PA#4 files moved to `docs/pa4/` (`4c5a99b`); team decision |
 
 Rubric: at least two lines must trace to an incident in §5 or an AI-LOG entry. Every new change to `AGENTS.md` from now on: its own commit, with the reason in the message, and a row here the same day.
 
