@@ -1088,3 +1088,12 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   - Chạy đúng các bước của `ci.yml` trên bản `git clone` mới, trong `node:22-slim` + `postgres:17` trống riêng: server `npm test` 111/111; client lint exit 0 (1 cảnh báo cũ `resultFor`), build OK, `test:pa4` 7/7. **Chưa chạy trên GitHub** (cần push).
   - Mọi commit nêu trong `HARNESS.md` §2–§5 mở được (`git cat-file -e`).
 - **Rejected:** không tạo lần CI đỏ giả để có ảnh; không đặt formatter, server linter (phần của Phúc, Minh); không đoán lý do của các commit `AGENTS.md` PA#2 — để `TODO(Tuấn): confirm`. `git diff -- server/test` rỗng.
+
+### 2026-12-15 — CI chạy lần đầu trên GitHub; lý do các dòng timeline cũ — Tuấn
+
+- **Tool:** Claude Code (desktop), Claude Opus 5.5; `gh`.
+- **Request:** Prompt 4 trong `docs/pa5/brief.md`.
+- **Checked:** Tuấn push `0f4e692..7797bf6`; workflow `gates` chạy lần đầu, run `49537218822`: job `server` xanh (46 s), job `client` xanh (34 s). Cảnh báo: `actions/checkout@v4`, `setup-node@v4` dùng Node 20 đã cũ; cảnh báo lint `resultFor` có từ PA#3.
+- **Changed:** `HARNESS.md` §4 — năm dòng PA#2/PA#3 thay "TODO(Tuấn): confirm" bằng điều lịch sử cho thấy: `e1ca74d` và `31c856a` dẫn mục AI-LOG cùng ngày có nhắc `AGENTS.md`; `44d248b`, `5f36e04` ghi "reason not recorded"; `e5a395d` dẫn mục audit PA#3 tạo rules file.
+- **Lỗi trợ lý:** lượt trước trợ lý ghi dòng "không tắt lint rule" của `e5a395d` là do lần lint đỏ `useSlot` của Minh — đó là suy đoán, AI-LOG không nói vậy. Đã gỡ. Tiêu chí 1 vẫn có ≥ 2 dòng truy được (`180e31b` ← sự cố B, `86227f8` ← mục AI-LOG 24/11).
+- **Rejected:** không bịa lý do cho các commit Tuấn không còn nhớ. `git diff -- server/test` rỗng.

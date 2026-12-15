@@ -31,3 +31,15 @@ Yêu cầu nguyên văn:
 Yêu cầu nguyên văn:
 
 > Làm những phần của pa5 của Tuấn
+
+---
+
+## Prompt 4 — Tuấn — Lý do các commit `AGENTS.md` cũ (15/12/2026)
+
+**Công cụ:** Claude Code (desktop), Claude Opus 5.5.
+
+Yêu cầu nguyên văn (theo thứ tự):
+
+> này lâu quá rồi sao nhớ ko làm có bị gì ko
+
+> sửa lun đi
