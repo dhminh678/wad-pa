@@ -614,3 +614,5 @@ Yêu cầu nguyên văn (theo thứ tự):
 > trc khi làm bạn đọc lại dùm tui bảng rubik và bản contract-check đã đúng trong thư mục pa4 và tool chưa tui sợ á
 
 > dựa vào rubik bạn chấm điểm cho tui trong self assessment theo temp sau đồng thời làm sạch những phần của AI log+ ai brief nếu như như rubik iu cầu chỉ giữ phần của pa4
+
+> tui thấy bạn trừ điểm nặng quá ở mục test trừ 2 thôi chứ nhỉ , commit thì trừ 1 thoi tại nhưng x lần sau Minh làm vẫn đúng
