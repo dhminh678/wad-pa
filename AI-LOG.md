@@ -1062,3 +1062,14 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   - Không sửa chữ các mục AI-LOG PA#2–PA#4: rubric PA#5 so với các zip đã nộp.
   - Không đề xuất tạo lần CI đỏ giả; lần đỏ phải là lỗi thật.
 - **Chưa kiểm:** cột "dòng nào, vì sao" của 9 commit `AGENTS.md` cũ và các sự cố ứng viên chưa đối chiếu diff; để người phụ trách điền.
+
+### 2026-12-15 — Dời hồ sơ PA#4 khỏi thư mục gốc — Tuấn
+
+- **Tool:** Claude Code (desktop), Claude Opus 5.5.
+- **Request:** Prompt 2 trong `docs/pa5/brief.md`.
+- **Changed:**
+  - `4c5a99b`: `git mv` `SELF_ASSESSMENT_REPORT.md` (PA#4) → `docs/pa4/SELF_ASSESSMENT_REPORT.md`, `brief.md` → `docs/pa4/brief.md`, khung tự đánh giá PA#5 `docs/pa5/` → gốc; ghi `docs/pa3/REPOSITORY_CLEANUP_REPORT.md` §7; sửa link trong `README.md`, `docs/pa5/PhanCongPA5.md`, `docs/pa5/brief.md`.
+  - `9565be8`: `AGENTS.md` bước 5 (prompt vào `docs/pa5/brief.md`, log dưới `## PA#5`) và dòng file gốc; dòng timeline `38b3968`.
+  - Tag cục bộ `pa4-submitted` ở `39c7a80` (commit đã nén zip PA#4) để nén lại PA#4 nếu cần; chưa push tag.
+- **Rejected:** không dời `BACKEND.md`: `tools/contract-check.mjs` đọc bảng "Demo accounts" ở `BACKEND.md` tại gốc repo, dời đi thì gate contract-check hỏng. Không sửa nội dung hai file PA#4 đã dời (bản đã nộp) và không sửa các mục AI-LOG PA#4 còn ghi "Prompt N trong `brief.md`".
+- **Checked:** `git log --follow -- docs/pa4/brief.md` còn đủ 49 commit; contract-check chính thức sau khi dời: 01-auth 23 PASS, 04-bookings 7 PASS, 0 FAIL. `git diff -- server/test` rỗng.

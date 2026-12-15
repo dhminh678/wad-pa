@@ -11,3 +11,13 @@
 Yêu cầu nguyên văn (dán kèm thông báo của thầy về hạn nộp 30/12):
 
 > đọc đề bài và dọn dẹp phần PA5 soạn phần pa5 cho repo để nhóm làm cho thuận tiện bỏ rubik pa5 vào doc/pa5 oke bạn hiểu chưa
+
+---
+
+## Prompt 2 — Tuấn — Dời hồ sơ PA#4 vào `docs/pa4/` (15/12/2026)
+
+**Công cụ:** Claude Code (desktop), Claude Opus 5.5.
+
+Yêu cầu nguyên văn:
+
+> dời mấy file pa4 cũ vào doc/pa4 đi
