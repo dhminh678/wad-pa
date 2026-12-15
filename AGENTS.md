@@ -19,7 +19,7 @@
 2. **Test trước, đỏ đúng lý do:** viết test tên bắt đầu bằng mã quy tắc (`R4 …`, `S5 …`), chạy thấy đỏ, commit `test(Rx): …`. Trong cùng test phải có request *thành công* để test không pass nhờ 404.
 3. **Code sau:** `feat(Rx): …` cho đến khi xanh. Commit **trước** mỗi lần nhờ trợ lý để mỗi thay đổi của nó là một diff riêng.
 4. Sau mỗi lần trợ lý sửa code: chạy `git diff -- server/test`; mọi thay đổi test không được yêu cầu → từ chối và ghi vào `AI-LOG.md` (mục Rejected).
-5. Ghi prompt thật vào `brief.md`, ghi kết quả vào `AI-LOG.md` dưới `## PA#4` ngay sau mỗi tác vụ.
+5. Ghi prompt thật vào `docs/pa5/brief.md` (brief PA#4 đã nộp nằm ở `docs/pa4/brief.md`), ghi kết quả vào `AI-LOG.md` dưới `## PA#5` ngay sau mỗi tác vụ, commit riêng.
 
 ## Danh sách NEVER
 
@@ -52,6 +52,6 @@ Trong `server/`: `npm ci --ignore-scripts` → `npm test` (offline, tuần tự,
 
 ## Repository
 
-- Thư mục gốc chỉ giữ hồ sơ PA#4 (`README.md`, `BACKEND.md`, `SELF_ASSESSMENT_REPORT.md`, `AGENTS.md`, `brief.md`, `AI-LOG.md`), hồ sơ PA#5 (`HARNESS.md`, `checks/`, `.github/workflows/`) và `server/`, `client/`, `docs/`, `mock/`, `tools/`. Hồ sơ PA#2 nằm ở `docs/pa2/` (prototype trong `docs/pa2/prototype/`), PA#3 ở `docs/pa3/` (`FRONTEND.md`, tự đánh giá, README cũ) — chỉ để tra cứu, không sửa theo PA#4.
+- Thư mục gốc chỉ giữ `README.md`, `BACKEND.md` (contract-check đọc tài khoản demo ở đây), `AGENTS.md`, `AI-LOG.md`, hồ sơ PA#5 (`HARNESS.md`, `SELF_ASSESSMENT_REPORT.md`, `checks/`, `.github/workflows/`) và `server/`, `client/`, `docs/`, `mock/`, `tools/`. Hồ sơ PA#4 đã nộp (`brief.md`, `SELF_ASSESSMENT_REPORT.md`) ở `docs/pa4/`. Hồ sơ PA#2 nằm ở `docs/pa2/` (prototype trong `docs/pa2/prototype/`), PA#3 ở `docs/pa3/` (`FRONTEND.md`, tự đánh giá, README cũ) — chỉ để tra cứu, không sửa theo PA#4.
 - Không xóa file vì tên có PA#2/PA#3; muốn gỡ hay dời thì ghi vào `docs/pa3/REPOSITORY_CLEANUP_REPORT.md` trước và dùng `git mv`.
 - Giữ `.git/`, history, contract, mock, test và evidence. Commit theo phần việc, đúng Git identity của người làm.
