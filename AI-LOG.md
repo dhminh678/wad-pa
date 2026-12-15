@@ -1043,3 +1043,22 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   - Chạy như máy chấm trong `node:22-slim` v22.24.0: chép `.env.example` → `.env`, `JWT_SECRET` ngẫu nhiên, nối `marking.env`; `npm ci --ignore-scripts` OK, `npm test` 111/111, contract-check chính thức 7 file (seed + khởi động lại server mỗi file) 0 FAIL.
 - **Rejected:** không đưa `server/.env`, `marking.env` hay ảnh upload vào zip. Không sửa code, test, contract, seed; `git diff -- server/test` rỗng.
 - **Chưa kiểm / còn lại:** zip ở `D:\nop-bai-PA4` dừng ở `81c09e8`, chưa có mục log này; Tuấn tự nén lại lần cuối trước khi nộp.
+
+## PA#5
+
+### 2026-12-15 — Dựng khung PA#5: rubric, `HARNESS.md`, `checks/`, kế hoạch, cập nhật `AGENTS.md` — Tuấn
+
+- **Tool:** Claude Code (desktop), Claude Opus 5.5; `pdftotext`.
+- **Request:** Prompt 1 trong `docs/pa5/brief.md`.
+- **Changed:**
+  - `f7980b6`: `docs/pa5/PA5-rubric-harness-and-ai-dossier.pdf` — bản cập nhật (hạn 30/12). Hai bản trong Downloads khác nhau ở hạn nộp và câu về PA#6; chọn bản có "(1)" vì chữ là bản mới.
+  - `31beb8b`: `HARNESS.md` (7 mục theo rubric, điền sẵn những gì lịch sử đã có: 10 commit của `AGENTS.md`, các gate hiện có và commit thêm chúng, 7 sự cố ứng viên từ AI-LOG kèm commit đã kiểm tồn tại), `checks/README.md`, `docs/pa5/PhanCongPA5.md` (rubric tóm tắt, hiện trạng, phân công, mốc), `docs/pa5/SELF_ASSESSMENT_REPORT.md` (khung).
+  - `8d5ae66`: `AGENTS.md` — nguồn PA#5; ba dòng NEVER (không sửa mục AI-LOG đã nộp, không làm yếu gate khi không ghi lý do, không gộp thay đổi harness vào commit tính năng); `HARNESS.md`, `checks/`, `.github/workflows/` vào danh sách file gốc. Commit riêng, lý do trong message, dòng timeline trong `HARNESS.md` §4.
+  - `docs/pa5/brief.md`: prompt PA#5 ghi ở đây để `brief.md` gốc vẫn chỉ là brief PA#4.
+- **Checked:** mọi hash nêu trong `HARNESS.md` mở được (`git cat-file -e`); repo hiện **không có** CI, formatter, linter cho server, hook — ghi vào `PhanCongPA5.md` §2 làm việc gấp.
+- **Rejected:**
+  - Không dời `SELF_ASSESSMENT_REPORT.md`, `brief.md`, `BACKEND.md` của PA#4 sang `docs/pa4/` lúc này: PA#4 còn nộp đến 23/12 và zip PA#4 cần chúng ở gốc.
+  - Không dựng CI, formatter, linter trong lượt này: mỗi gate là phần việc (và commit) của người được giao.
+  - Không sửa chữ các mục AI-LOG PA#2–PA#4: rubric PA#5 so với các zip đã nộp.
+  - Không đề xuất tạo lần CI đỏ giả; lần đỏ phải là lỗi thật.
+- **Chưa kiểm:** cột "dòng nào, vì sao" của 9 commit `AGENTS.md` cũ và các sự cố ứng viên chưa đối chiếu diff; để người phụ trách điền.
