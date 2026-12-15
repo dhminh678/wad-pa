@@ -12,7 +12,8 @@
     "start": "node --env-file-if-exists=.env src/server.js",
     "seed": "node --env-file-if-exists=.env src/db/seed.js",
     "reminders": "node --env-file-if-exists=.env src/reminders/cli.js",
-    "test": "node --env-file-if-exists=.env --test --test-concurrency=1 \"test/**/*.test.js\""
+    "test": "node --env-file-if-exists=.env --test --test-concurrency=1 \"test/**/*.test.js\"",
+    "lint": "oxlint --deny-warnings src test"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -22,5 +23,8 @@
     "nodemailer": "^10.6.6",
     "pg": "^8.23.1",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "oxlint": "1.94.0"
   }
 }
