@@ -1,6 +1,6 @@
 # Brief — GradStudio PA#5 (Harness and AI dossier)
 
-Đúng những gì nhóm gửi cho trợ lý AI trong PA#5, theo thứ tự thời gian. Brief PA#4 vẫn là `brief.md` ở gốc (nộp kèm PA#4 trước 23/12). Mỗi mục: số thứ tự, người gửi, ngày, công cụ, lời nhắn nguyên văn.
+Đúng những gì nhóm gửi cho trợ lý AI trong PA#5, theo thứ tự thời gian. Brief PA#4 nằm ở `docs/pa4/brief.md`. Mỗi mục: số thứ tự, người gửi, ngày, công cụ, lời nhắn nguyên văn.
 
 ---
 

@@ -88,3 +88,17 @@ README, FRONTEND, client README, brief, AI log, self-assessment, AGENTS và các
 | `README.md` (PA#3) | `docs/pa3/README-goc-PA3.md` | Gốc có README mới cho PA#4; hướng dẫn chạy mock/các script hồi quy PA#3 vẫn ở bản lưu trữ. |
 
 **Giữ nguyên ở gốc:** `AGENTS.md`, `AI-LOG.md` (lịch sử PA#2/PA#3 ở trên, `## PA#4` ở dưới, đúng rubric), `brief.md`, `BACKEND.md`, `client/`, `server/`, `docs/`, `mock/`, `tools/`, `.gitignore`.
+
+## 7. PA#5 — dời hồ sơ PA#4 khỏi thư mục gốc (15/12/2026)
+
+**Lý do:** rubric PA#5 ("What you hand in") đòi ở gốc `SELF_ASSESSMENT_REPORT.md` **của PA#5**, `HARNESS.md`, `checks/`, cấu hình gate, `AI-LOG.md` cả dự án và rules file. Hồ sơ PA#4 đã nén nộp ở commit `39c7a80` (tag cục bộ `pa4-submitted`); nếu cần nén lại PA#4 thì nén từ tag đó.
+
+**Nguyên tắc:** chỉ dời bằng `git mv`, không xóa, không sửa nội dung file đã dời (đó là bản đã nộp).
+
+| Vị trí cũ | Vị trí mới | Ghi chú |
+|---|---|---|
+| `SELF_ASSESSMENT_REPORT.md` (PA#4, 91/100) | `docs/pa4/SELF_ASSESSMENT_REPORT.md` | Gốc nhận khung tự đánh giá PA#5. |
+| `brief.md` (Prompt 1–30 của PA#4) | `docs/pa4/brief.md` | Các mục AI-LOG PA#4 ghi "Prompt N trong `brief.md`" giờ trỏ tới file này; không sửa các mục cũ (rubric PA#5 so AI-LOG với zip đã nộp). Prompt PA#5 ghi ở `docs/pa5/brief.md`. |
+| `docs/pa5/SELF_ASSESSMENT_REPORT.md` (khung PA#5) | `SELF_ASSESSMENT_REPORT.md` | |
+
+**Giữ nguyên ở gốc:** `BACKEND.md` — `tools/contract-check.mjs` đọc bảng "Demo accounts" ở `BACKEND.md` **tại gốc repo**, và đây vẫn là tài liệu chạy back end của bản build cuối (PA#6). `README.md`, `AGENTS.md`, `AI-LOG.md`, `HARNESS.md`, `checks/`.

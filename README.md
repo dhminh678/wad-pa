@@ -42,10 +42,12 @@ node tools/contract-check.mjs --only 01-auth.md
 | [`docs/api/`](docs/api/) | Hợp đồng API — nguồn sự thật cho endpoint, ví dụ và mã lỗi. |
 | [`client/`](client/) | Front end React/Vite kế thừa PA#3; `client/dist/` build lại ở cuối PA#4. |
 | [`BACKEND.md`](BACKEND.md) | Hồ sơ nộp PA#4: nhóm, cách chạy, tài khoản demo, dữ liệu, quy tắc R1–R9 và S1–S5, upload, đăng nhập, thanh toán, quyết định, phần chưa làm. |
-| [`SELF_ASSESSMENT_REPORT.md`](SELF_ASSESSMENT_REPORT.md) | Tự đánh giá PA#4 theo 10 tiêu chí rubric. |
+| [`SELF_ASSESSMENT_REPORT.md`](SELF_ASSESSMENT_REPORT.md) | Tự đánh giá PA#5 (khung). Bản PA#4: [`docs/pa4/SELF_ASSESSMENT_REPORT.md`](docs/pa4/SELF_ASSESSMENT_REPORT.md). |
+| [`HARNESS.md`](HARNESS.md), [`checks/`](checks/) | Hồ sơ harness PA#5: gate, cách chạy, lịch sử rules file, sự cố, human gates; output gate và ảnh CI. |
 | [`AGENTS.md`](AGENTS.md) | Quy tắc cho trợ lý AI và thành viên (stack, thứ tự làm việc, danh sách "never"). |
-| [`brief.md`](brief.md), [`AI-LOG.md`](AI-LOG.md) | Prompt thật đã đưa trợ lý trong PA#4; nhật ký AI (PA#2, PA#3 ở trên, `## PA#4` ở dưới). |
-| [`docs/pa4/`](docs/pa4/) | Rubric, brief, thống nhất kỹ thuật, phân công và ghi chú nội bộ PA#4. |
+| [`AI-LOG.md`](AI-LOG.md) | Nhật ký AI cả dự án (PA#2, PA#3, `## PA#4`, `## PA#5`). Prompt thật: PA#4 ở [`docs/pa4/brief.md`](docs/pa4/brief.md), PA#5 ở [`docs/pa5/brief.md`](docs/pa5/brief.md). |
+| [`docs/pa4/`](docs/pa4/) | Rubric, brief, thống nhất kỹ thuật, phân công, ghi chú nội bộ và hồ sơ đã nộp của PA#4 (`brief.md`, `SELF_ASSESSMENT_REPORT.md`). |
+| [`docs/pa5/`](docs/pa5/) | Rubric, phân công và brief PA#5. |
 | [`mock/`](mock/) | Mock API PA#3, giữ để đối chiếu hành vi; **không** phải back end chấm điểm. |
 | [`tools/contract-check.mjs`](tools/contract-check.mjs) | Chạy các ví dụ trong `docs/api/` với server đang chạy. |
 | [`docs/pa3/`](docs/pa3/), [`docs/pa2/`](docs/pa2/), [`docs/pa1/`](docs/pa1/) | **Lưu trữ** các mốc trước, xem bên dưới. |

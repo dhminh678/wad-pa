@@ -1,7 +1,7 @@
 # PHÂN CÔNG & KẾ HOẠCH — PA#5: HARNESS AND AI DOSSIER (GRADSTUDIO)
 
 * **Hạn nộp:** 22:00 Thứ Tư **30/12/2026** (đề cũ ghi 23/12, đã dời). Nộp muộn dưới 2 giờ −20%, 2–24 giờ −50%, sau 24 giờ không nhận. Mục tiêu nội bộ: nộp trước 20:00 ngày 30/12.
-* **Song song:** PA#4 vẫn nộp **trước 22:00 23/12**. Đến khi nộp xong PA#4, **không dời** `SELF_ASSESSMENT_REPORT.md`, `brief.md`, `BACKEND.md` của PA#4 khỏi gốc (zip PA#4 cần chúng). Tự đánh giá PA#5 soạn ở `docs/pa5/SELF_ASSESSMENT_REPORT.md`, chuyển lên gốc sau 23/12.
+* **PA#4:** hồ sơ đã nộp ở commit `39c7a80` (tag cục bộ `pa4-submitted`). Ngày 15/12 đã dời `SELF_ASSESSMENT_REPORT.md` và `brief.md` của PA#4 sang `docs/pa4/` (xem `docs/pa3/REPOSITORY_CLEANUP_REPORT.md` §7). Nếu phải nộp lại PA#4 trước 23/12: nén từ tag `pa4-submitted`, không nén từ `main`.
 * **Rubric:** [`PA5-rubric-harness-and-ai-dossier.pdf`](PA5-rubric-harness-and-ai-dossier.pdf). PA#6 (slide, video, tự đánh giá) nộp riêng trước 05/01/2027.
 * **Thành viên:** Nguyễn Anh Tuấn `23120184` · Lê Công Phúc `23120330` · Đặng Hồng Minh `24120090`
 
@@ -55,7 +55,6 @@ Nộp: zip repo có `.git`, không `node_modules`, `.env`; commit nộp gắn ta
 | 15–17/12 | Khung PA#5 (bản này); Tuấn dựng CI |
 | 18–20/12 | Phúc formatter check, Minh server linter, vào CI |
 | ≤ 23/12 22:00 | **Nộp PA#4** (zip PA#4 nén lại lần cuối) |
-| 24/12 | Dời hồ sơ PA#4 (`SELF_ASSESSMENT_REPORT.md`, `brief.md`, `BACKEND.md` nếu cần) vào `docs/pa4/` bằng `git mv`; đưa tự đánh giá PA#5 lên gốc |
 | 24–27/12 | `HARNESS.md` §2–§6 đầy đủ, `AGENTS.md` cập nhật theo timeline |
 | 28–29/12 | Clone mới, tag `final`, `checks/gates-final.txt`, `checks/ci-runs.png`, tự đánh giá, đọc chéo |
 | 30/12 trước 20:00 | Nộp zip PA#5 |

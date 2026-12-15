@@ -1,33 +1,28 @@
-# Self-assessment — PA#4
+# Self-assessment — PA#5
+
+> **Khung — chưa chấm.** Tự đánh giá PA#4 (91/100) đã dời sang [`docs/pa4/SELF_ASSESSMENT_REPORT.md`](docs/pa4/SELF_ASSESSMENT_REPORT.md). Mỗi ô Evidence phải trỏ tới một file, một mục của `HARNESS.md`, một commit hoặc một lần chạy CI.
 
 Submitted by:
 - 23120184 — Nguyễn Anh Tuấn
 - 23120330 — Lê Công Phúc
 - 24120090 — Đặng Hồng Minh
 
-Total I claim: 91 / 100
+Total I claim: _—_ / 100
 
 | Criterion | Max | I claim | Evidence |
 |---|---|---|---|
-| 1. The contract, served | 15 | 14 | `tools/contract-check.mjs` (the official tool, commit `25883bc`) with a fresh seed and a restarted server before each file, on `node:22-slim`: 01-auth 23, 02-catalogue 1, 03-chat 8, 04-bookings 7, 05-staff 18, 06-admin 21, 07-payments 19 PASS, 0 FAIL; a full run lists every endpoint of `docs/api/README.md` with an example (26/26) — AI-LOG `## PA#4`, 2026-12-15 "Link PO, bản sạch trên Node 22". One error shape, broken JSON → 400, unknown route → 404: `server/test/APP-errors.test.js`; one message per bad field: `ADMIN bad settings give 400 with one message per field and change nothing`. Contract changes have their `## Changes` lines in `docs/api/*.md`. Not 15: we did not test a missing required field on every single POST/PUT/PATCH. |
-| 2. The rules R1–R9 | 15 | 14 | One test file per rule, names starting with the rule id: `server/test/R1-scheduling.test.js` … `R9-reminders.test.js` (R3 in `R2-conversations-bookings.test.js` and `R8-payments.test.js`). `BACKEND.md` §5.1 has the requests for R1–R8, run with the official tool `--strict-values` on a fresh seed, 0 FAIL; R9 checked with `npm run reminders` and Mailpit (first run 1 sent, second run 0). R8 paid for real in the VNPay sandbox with the NCB test card, deposit and 70% (AI-LOG 2026-12-14 Phúc; 2026-12-15 T11). Not 15: we leave a margin for requests of yours we have not tried. |
-| 3. The whole flow on the real API | 10 | 9 | G1–G11 walked by hand on `client/dist` + the real API, both payments through the VNPay sandbox page with the NCB card (AI-LOG 2026-12-15 "T11 chính thức"); restart without seeding and a new `JWT_SECRET` → `/login` with a message (AI-LOG 2026-12-14 Tuấn, dry run; `JWT_SECRET` again on 2026-12-15); the 09:00 clash with Mai and a refused HTML upload show the server's reason. Not 10: a form error such as a package that does not fit the agreed times shows the general message ("Lịch không hợp lệ.") instead of the per-field reason, and the official run kept no payment ids (we re-seeded). |
-| 4. Structure, database and seed | 5 | 5 | `server/src/` split into modules (`auth/`, `bookings/`, `conversations/`, `payments/`, `uploads/`, `http/`, `db/` …); only `server/src/config.js` reads `process.env` (test `S2 only src/config.js reads process.env and no secret has a fallback in code`); schema in `server/src/db/schema.sql`; `SEED gives the same state on an empty and on a seeded database`; database found only through `DATABASE_URL`. |
-| 5. Sign-in, JWT and roles | 10 | 10 | `server/test/AUTH-jwt.test.js`: `AUTH login answers a HS256 JWT with sub, role, jti and exp at most 24 hours ahead`, `AUTH a wrong password and an unknown e-mail get the same 401 answer`, `AUTH every protected prefix answers 401 to a missing, foreign, alg:none, expired or edited token`, `AUTH logout revokes that token on every protected endpoint, a new sign-in works`; `AUTH-roles.test.js`: `AUTH the role is never taken from the query, a header or the body`, `AUTH every Superadmin endpoint answers 403 to customers, Admins and staff, and works for superadmin`; `SEED creates the 7 demo accounts with hashed passwords only`; `BACKEND.md` §7 (token in sessionStorage, why, sign-out clears it). |
-| 6. The five security flaws S1–S5 | 15 | 14 | `server/test/S1-injection.test.js`, `S2-secrets.test.js`, `S3-cors-default.test.js` + `S3-cors.test.js`, `S5-uploads.test.js`, and the `S4 …` tests in each module's file; `BACKEND.md` §5.1 checks for S1, S3, S4 (official tool, 0 FAIL) and the S2 commands (history search for `.env`, start without `JWT_SECRET` exits with a message — AI-LOG 2026-12-13 T9). Not 15: margin for an ownership case we did not think of. |
-| 7. Tests | 10 | 8 | `npm test` 111/111 offline in 35 s on `node:22-slim` (AI-LOG 2026-12-15); at least one test per R1–R9 and S1–S5, each over real HTTP; no `.skip`/`.only`/`todo`. Red tests committed first: `3b01828 test(R4)`, `fe05257 test(R5)` (R5, R6), `a8cc56b test(R8)` (R8, R3), `4b47361 test(R9)`, `4279b6f test(G8)`, `c14e68c test(S1)`, `daa750e test(S2)`, `1134c4b test(S3)`, `a5dd288 test(S5)`, `89b9e73`/`d8ea98e test(auth)`, `1684d7f`/`fcc80af test(R2)`. Not more: the R1 and R7 tests (and two R2 files) arrived in the same commit as their code, `e611471`; every later rule test, including Minh's R2 fixes, was committed red first — see AI-LOG 2026-12-13 "Kiểm tra thứ tự commit PA#4 e611471". |
-| 8. The brief and the rules file | 5 | 5 | `brief.md` §0 — the shared prompt: `docs/api/` as the contract, R1–R9 and S1–S5 as constraints, test first (red, committed) then code, never change a test/contract/seed to pass (stop and say so), PostgreSQL 17, the allowed libraries, every `.env.example` variable, no package with an install script, done = `npm ci --ignore-scripts`, `npm test`, `npm run seed`, the `BACKEND.md` checks; then Prompts 1–28 in order. `AGENTS.md` — server stack and the NEVER list (`.env`, `cors()`, string SQL, editing a test to pass). |
-| 9. `AI-LOG.md` | 10 | 8 | `## PA#4`: one entry per task with Tool, Request, Changed (commit hashes), Rejected, Checked. Entries recording what the assistant got wrong and what caught it: 2026-12-13 T9 (S1 test passed at once → a mutation removing `checkIds` proved it), 2026-12-13 Minh (deadlock between chat and booking creation), 2026-12-14 Tuấn (our own contract checker differed from the official one), 2026-12-15 (wrong test cited as evidence; Node 22 run timing). `git diff -- server/test` noted after code changes. Not more: Minh's audit (2026-12-13) found that earlier entries for `e611471` claimed a red/green order the history does not show. |
-| 10. Commit history | 5 | 4 | Most rules follow `docs(api)` → `test(Rx)` (red) → `feat/fix(Rx)`, one commit per rule or resource, under each member's own name (e.g. `b9d61ef docs(api)` → `39e8cf8 fix(client)`; `fef83f6 test(R2)` → `28f94ef fix(R2)`). Not more: `e611471` mixes contract, tests and code for chat, clash check and bookings (Minh's later work follows the order: `1684d7f test(R2)` before its fix, `fef83f6` → `28f94ef`); `dc3f155` has a vague message ("rubik mới và contrac mới"). History was never rewritten. |
-| **Total** | **100** | **91** | |
+| 1. The rules file and how it changed | 15 | _—_ | _—_ |
+| 2. Gates that run and can fail | 25 | _—_ | _—_ |
+| 3. Self-review: what the harness caught | 25 | _—_ | _—_ |
+| 4. AI-LOG.md for the whole project | 20 | _—_ | _—_ |
+| 5. Human gates | 10 | _—_ | _—_ |
+| 6. Commit history of the harness | 5 | _—_ | _—_ |
+| **Total** | **100** | _—_ | |
 
 ## What I did not manage
 
-- **Tests first for R1 and R7.** Minh's first chat, clash-check and booking work landed as one commit (`e611471`) with its tests inside it. We noticed it on 13/12, logged it, and did not split or rewrite the history to hide it, so criteria 7 and 10 lose marks.
-- **Per-field reasons on two Admin forms.** When the server refuses a schedule check or a booking for a bad time format or a package that does not fit the agreed times, the screen shows the general message ("Dữ liệu không hợp lệ.", "Lịch không hợp lệ.") instead of the server's per-field reason. The 09:00 clash and refused steps do show their reason. We chose not to change it before hand-in.
-- **Evidence of the official walk.** We re-seeded right after the official G1–G11 run, so its payment ids are gone, and the restart-without-seed check has only the 14/12 dry run as evidence.
-- From `BACKEND.md` §10: no automatic refund through the gateway; a failed reminder e-mail is not resent; package, headcount, staff and extras cannot change after a booking is created; costumes are not checked for clashes.
+_—_
 
 ## What I would do differently
 
-Split every piece of work into its own `docs(api)` → `test` → `feat` commits from the first day, even when one person owns a large area: one big commit cost us the test-first evidence for two rules, and that cannot be fixed afterwards. Run the official contract-check from the start instead of our own rewrite of it, and keep screenshots and payment ids of every manual walk before re-seeding.
+_—_
