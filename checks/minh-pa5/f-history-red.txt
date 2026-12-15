@@ -1,0 +1,66 @@
+(node:23) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# (node:29) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# [2026-12-15T15:15:19.794Z] POST /api/conversations/conv-linh/messages error: deadlock detected
+#     at /workspace/scratch/0a9eddad0930/pa5-minh-implementation/server/node_modules/pg/lib/client.js:694:17
+#     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+#     at async getById (file:///workspace/scratch/0a9eddad0930/pa5-f-red/server/src/conversations/repo.js:5:20)
+#     at async accessible (file:///workspace/scratch/0a9eddad0930/pa5-f-red/server/src/conversations/repo.js:9:15)
+#     at async resolveForWrite (file:///workspace/scratch/0a9eddad0930/pa5-f-red/server/src/conversations/repo.js:68:17)
+#     at async file:///workspace/scratch/0a9eddad0930/pa5-f-red/server/src/conversations/service.js:31:17
+#     at async withTx (file:///workspace/scratch/0a9eddad0930/pa5-f-red/server/src/db/tx.js:9:20)
+#     at async file:///workspace/scratch/0a9eddad0930/pa5-f-red/server/src/conversations/routes.js:36:29 {
+#   length: 320,
+#   severity: 'ERROR',
+#   code: '40P01',
+#   detail: 'Process 37 waits for ShareLock on transaction 3299; blocked by process 36.\\n' +
+#     'Process 36 waits for ShareLock on transaction 3300; blocked by process 37.',
+#   hint: 'See server log for query details.',
+#   position: undefined,
+#   internalPosition: undefined,
+#   internalQuery: undefined,
+#   where: 'while locking tuple (0,5) in relation "conversations"',
+#   schema: undefined,
+#   table: undefined,
+#   column: undefined,
+#   dataType: undefined,
+#   constraint: undefined,
+#   file: 'deadlock.c',
+#   line: '1135',
+#   routine: 'DeadLockReport'
+# }
+# Subtest: R2 chat and booking creation on one agreed conversation both commit without deadlock
+not ok 1 - R2 chat and booking creation on one agreed conversation both commit without deadlock
+  ---
+  duration_ms: 1389.218225
+  type: 'test'
+  location: '/workspace/scratch/0a9eddad0930/pa5-f-red/server/test/R2-chat-booking-concurrency.test.js:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"error":{"code":"INTERNAL_ERROR","message":"Máy chủ gặp lỗi, vui lòng thử lại sau."}}
+
+    500 !== 200
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 500
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/0a9eddad0930/pa5-f-red/server/test/R2-chat-booking-concurrency.test.js:49:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1503.1949
+Exit code: 1

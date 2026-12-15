@@ -1,0 +1,914 @@
+Local verification on 2026-12-15
+Base: 16e93716e511295917d1c79870b0ce0ad033e244
+Fresh local clone + uncommitted patch, not the final tag and not a CI run.
+Node: v22.22.0
+PostgreSQL: 17.9, private test database pa5_minh_verify.
+Two npm ci --ignore-scripts installations completed separately; see install logs.
+
+$ (cd server && npm run lint)
+(node:145) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> gradstudio-server@1.0.0 lint
+> oxlint --deny-warnings src test
+
+(node:157) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Exit code: 0
+
+$ (cd server && npm test)
+(node:197) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> gradstudio-server@1.0.0 test
+> node --env-file-if-exists=.env --test --test-concurrency=1 "test/**/*.test.js"
+
+.env not found. Continuing without it.
+(node:209) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# .env not found. Continuing without it.
+# (node:215) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: ADMIN superadmin lists only Admin accounts, without any password data
+ok 1 - ADMIN superadmin lists only Admin accounts, without any password data
+  ---
+  duration_ms: 487.503555
+  type: 'test'
+  ...
+# Subtest: ADMIN superadmin creates an Admin who can sign in at once; ids are u-admin-2, u-admin-3
+ok 2 - ADMIN superadmin creates an Admin who can sign in at once; ids are u-admin-2, u-admin-3
+  ---
+  duration_ms: 27.635623
+  type: 'test'
+  ...
+# Subtest: ADMIN creating an Admin refuses a role field and bad fields, and stores nothing
+ok 3 - ADMIN creating an Admin refuses a role field and bad fields, and stores nothing
+  ---
+  duration_ms: 25.278916
+  type: 'test'
+  ...
+# Subtest: ADMIN an e-mail or a name already in use gives 409 and creates nothing
+ok 4 - ADMIN an e-mail or a name already in use gives 409 and creates nothing
+  ---
+  duration_ms: 22.909209
+  type: 'test'
+  ...
+# Subtest: ADMIN settings show weekday and weekend hours; PUT without weekend fields keeps them
+ok 5 - ADMIN settings show weekday and weekend hours; PUT without weekend fields keeps them
+  ---
+  duration_ms: 25.387666
+  type: 'test'
+  ...
+# Subtest: ADMIN bad settings give 400 with one message per field and change nothing
+ok 6 - ADMIN bad settings give 400 with one message per field and change nothing
+  ---
+  duration_ms: 32.417793
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:224) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: APP unknown route answers 404 in the error shape without X-Powered-By
+ok 7 - APP unknown route answers 404 in the error shape without X-Powered-By
+  ---
+  duration_ms: 286.304749
+  type: 'test'
+  ...
+# Subtest: APP broken JSON answers 400 and a body over 100 KB answers 413
+ok 8 - APP broken JSON answers 400 and a body over 100 KB answers 413
+  ---
+  duration_ms: 21.520243
+  type: 'test'
+  ...
+# Subtest: APP every protected prefix answers 401 without a token
+ok 9 - APP every protected prefix answers 401 without a token
+  ---
+  duration_ms: 41.940626
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:231) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: AUTH login answers a HS256 JWT with sub, role, jti and exp at most 24 hours ahead
+ok 10 - AUTH login answers a HS256 JWT with sub, role, jti and exp at most 24 hours ahead
+  ---
+  duration_ms: 492.397625
+  type: 'test'
+  ...
+# Subtest: AUTH a wrong password and an unknown e-mail get the same 401 answer
+ok 11 - AUTH a wrong password and an unknown e-mail get the same 401 answer
+  ---
+  duration_ms: 22.441557
+  type: 'test'
+  ...
+# Subtest: AUTH login fields must be strings and unknown fields such as role are refused
+ok 12 - AUTH login fields must be strings and unknown fields such as role are refused
+  ---
+  duration_ms: 20.915674
+  type: 'test'
+  ...
+# Subtest: AUTH every protected prefix answers 401 to a missing, foreign, alg:none, expired or edited token
+ok 13 - AUTH every protected prefix answers 401 to a missing, foreign, alg:none, expired or edited token
+  ---
+  duration_ms: 72.64003
+  type: 'test'
+  ...
+# Subtest: AUTH logout revokes that token on every protected endpoint, a new sign-in works
+ok 14 - AUTH logout revokes that token on every protected endpoint, a new sign-in works
+  ---
+  duration_ms: 24.909966
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:239) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: AUTH every Superadmin endpoint answers 403 to customers, Admins and staff, and works for superadmin
+ok 15 - AUTH every Superadmin endpoint answers 403 to customers, Admins and staff, and works for superadmin
+  ---
+  duration_ms: 489.08583
+  type: 'test'
+  ...
+# Subtest: AUTH the role is never taken from the query, a header or the body
+ok 16 - AUTH the role is never taken from the query, a header or the body
+  ---
+  duration_ms: 6.235987
+  type: 'test'
+  ...
+# Subtest: AUTH a 403 comes before validation: a forbidden caller learns nothing about the body
+ok 17 - AUTH a 403 comes before validation: a forbidden caller learns nothing about the body
+  ---
+  duration_ms: 4.139445
+  type: 'test'
+  ...
+# Subtest: AUTH a token stops working when its account changes role or is locked
+ok 18 - AUTH a token stops working when its account changes role or is locked
+  ---
+  duration_ms: 23.656363
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:247) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: CAT GET /api/catalogue is public and lists the six seeded packages in contract order
+ok 19 - CAT GET /api/catalogue is public and lists the six seeded packages in contract order
+  ---
+  duration_ms: 308.921251
+  type: 'test'
+  ...
+# Subtest: CAT the catalogue is read from the database, not from a list in the code
+ok 20 - CAT the catalogue is read from the database, not from a list in the code
+  ---
+  duration_ms: 8.785955
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:259) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: G8 GET /api/staff/jobs returns only caller jobs with bookingStatus, locked and lockReason
+ok 21 - G8 GET /api/staff/jobs returns only caller jobs with bookingStatus, locked and lockReason
+  ---
+  duration_ms: 468.585967
+  type: 'test'
+  ...
+# Subtest: G8 PATCH /api/staff/jobs/:id transitions in any order among 3 closed statuses and rejects bad status
+ok 22 - G8 PATCH /api/staff/jobs/:id transitions in any order among 3 closed statuses and rejects bad status
+  ---
+  duration_ms: 94.362661
+  type: 'test'
+  ...
+# Subtest: G8 job locks enforce cancelled, completed, paid 70%, pending 70%, edit before 70% and finalFileLink
+ok 23 - G8 job locks enforce cancelled, completed, paid 70%, pending 70%, edit before 70% and finalFileLink
+  ---
+  duration_ms: 106.227447
+  type: 'test'
+  ...
+# Subtest: S4 staff cannot update another staff member's job and non-staff roles get 403
+ok 24 - S4 staff cannot update another staff member's job and non-staff roles get 403
+  ---
+  duration_ms: 87.744468
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:267) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R1 Mai at 09:00 names the busy range and suggests 13:00 makeup then 14:00 shoot
+ok 25 - R1 Mai at 09:00 names the busy range and suggests 13:00 makeup then 14:00 shoot
+  ---
+  duration_ms: 359.643074
+  type: 'test'
+  ...
+# Subtest: R1 only booked and completed bookings block people and room; touching ranges are free
+ok 26 - R1 only booked and completed bookings block people and room; touching ranges are free
+  ---
+  duration_ms: 150.50413
+  type: 'test'
+  ...
+# Subtest: R1 staff conflicts include their other timed role; room is free during makeup only
+ok 27 - R1 staff conflicts include their other timed role; room is free during makeup only
+  ---
+  duration_ms: 86.400762
+  type: 'test'
+  ...
+# Subtest: R1 weekend opening differs from weekday and a booking without makeup ignores Mai
+ok 28 - R1 weekend opening differs from weekday and a booking without makeup ignores Mai
+  ---
+  duration_ms: 99.092649
+  type: 'test'
+  ...
+# Subtest: R1 suggestions honor the package duration and never invent staff or rooms
+ok 29 - R1 suggestions honor the package duration and never invent staff or rooms
+  ---
+  duration_ms: 78.779164
+  type: 'test'
+  ...
+# Subtest: R1 deposit recheck does not apply opening hours changed after the booking was agreed
+ok 30 - R1 deposit recheck does not apply opening hours changed after the booking was agreed
+  ---
+  duration_ms: 91.491642
+  type: 'test'
+  ...
+# Subtest: S1 S4 clash check validates resources and input and only allows Admin
+ok 31 - S1 S4 clash check validates resources and input and only allows Admin
+  ---
+  duration_ms: 94.216197
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:275) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R2 chat and booking creation on one agreed conversation both commit without deadlock
+ok 32 - R2 chat and booking creation on one agreed conversation both commit without deadlock
+  ---
+  duration_ms: 376.434648
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:285) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R2 create requires agreement and creates GS-1024 once with server money and no jobs/reminders/photos
+ok 33 - R2 create requires agreement and creates GS-1024 once with server money and no jobs/reminders/photos
+  ---
+  duration_ms: 349.452711
+  type: 'test'
+  ...
+# Subtest: R2 concurrent creates from one agreed proposal produce one booking and a 409
+ok 34 - R2 concurrent creates from one agreed proposal produce one booking and a 409
+  ---
+  duration_ms: 96.967138
+  type: 'test'
+  ...
+# Subtest: R2 replacing pending or agreed proposals preserves superseded history and rejects old replies
+ok 35 - R2 replacing pending or agreed proposals preserves superseded history and rejects old replies
+  ---
+  duration_ms: 112.219609
+  type: 'test'
+  ...
+# Subtest: R2 routing current prioritizes an open conversation; pinned chat and new requests respect booking links
+ok 36 - R2 routing current prioritizes an open conversation; pinned chat and new requests respect booking links
+  ---
+  duration_ms: 103.639742
+  type: 'test'
+  ...
+# Subtest: R2 current chat falls back to the latest booked conversation and parallel first chats create one open thread
+ok 37 - R2 current chat falls back to the latest booked conversation and parallel first chats create one open thread
+  ---
+  duration_ms: 88.37591
+  type: 'test'
+  ...
+# Subtest: R2 booking request refuses busy staff without writing and ignores opening hours for wishes
+ok 38 - R2 booking request refuses busy staff without writing and ignores opening hours for wishes
+  ---
+  duration_ms: 84.597278
+  type: 'test'
+  ...
+# Subtest: R2 changed request supersedes agreement but costume-only additions preserve it
+ok 39 - R2 changed request supersedes agreement but costume-only additions preserve it
+  ---
+  duration_ms: 100.385043
+  type: 'test'
+  ...
+# Subtest: R3 per-person booking computes totals from headcount, has no makeup and snapshots its unit price
+ok 40 - R3 per-person booking computes totals from headcount, has no makeup and snapshots its unit price
+  ---
+  duration_ms: 106.536616
+  type: 'test'
+  ...
+# Subtest: R3 booking refuses client money, mismatched schedule/customer/duration/staff and preserves fixed pricing
+ok 41 - R3 booking refuses client money, mismatched schedule/customer/duration/staff and preserves fixed pricing
+  ---
+  duration_ms: 97.949558
+  type: 'test'
+  ...
+# Subtest: S1 S4 lists whitelist filters/sort and enforce ownership before body validation
+ok 42 - S1 S4 lists whitelist filters/sort and enforce ownership before body validation
+  ---
+  duration_ms: 119.368445
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:294) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R2 current display order follows latest messages even after a proposal updates an older thread
+ok 43 - R2 current display order follows latest messages even after a proposal updates an older thread
+  ---
+  duration_ms: 394.678923
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:302) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R2 repeating an old wish after agreeing a different proposal invalidates that agreement
+ok 44 - R2 repeating an old wish after agreeing a different proposal invalidates that agreement
+  ---
+  duration_ms: 363.756912
+  type: 'test'
+  ...
+# Subtest: R2 selecting a package for a legacy agreement requires a fresh proposal
+ok 45 - R2 selecting a package for a legacy agreement requires a fresh proposal
+  ---
+  duration_ms: 113.410677
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:310) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R4 successful deposit on makeup booking (GS-1024) holds slot, creates 3 jobs and 13:00 reminder
+ok 46 - R4 successful deposit on makeup booking (GS-1024) holds slot, creates 3 jobs and 13:00 reminder
+  ---
+  duration_ms: 346.113071
+  type: 'test'
+  ...
+# Subtest: R4 successful deposit on non-makeup booking creates photo and edit jobs only
+ok 47 - R4 successful deposit on non-makeup booking creates photo and edit jobs only
+  ---
+  duration_ms: 90.226423
+  type: 'test'
+  ...
+# Subtest: R4 deposit confirmed after slot was taken keeps booking awaiting deposit and records deposit received
+ok 48 - R4 deposit confirmed after slot was taken keeps booking awaiting deposit and records deposit received
+  ---
+  duration_ms: 94.433745
+  type: 'test'
+  ...
+# Subtest: R4 failed deposit creates no jobs and no reminders
+ok 49 - R4 failed deposit creates no jobs and no reminders
+  ---
+  duration_ms: 82.813838
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:318) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R5 PUT /api/bookings/:id/selection validates non-empty, unique, in-booking photos and maxEditedPhotos limit
+ok 50 - R5 PUT /api/bookings/:id/selection validates non-empty, unique, in-booking photos and maxEditedPhotos limit
+  ---
+  duration_ms: 377.473422
+  type: 'test'
+  ...
+# Subtest: R5 selection is locked after full payment, cancelled, completed or before deposit
+ok 51 - R5 selection is locked after full payment, cancelled, completed or before deposit
+  ---
+  duration_ms: 104.29047
+  type: 'test'
+  ...
+# Subtest: R6 remaining payment requires completed shoot job, saved photo selection, refuses money/scenario fields and prevents parallel sessions
+ok 52 - R6 remaining payment requires completed shoot job, saved photo selection, refuses money/scenario fields and prevents parallel sessions
+  ---
+  duration_ms: 111.373628
+  type: 'test'
+  ...
+# Subtest: R6 remaining payment accepts optional selectedPhotoIds and confirmed 70% locks selection, zeroes remaining and unlocks edit job
+ok 53 - R6 remaining payment accepts optional selectedPhotoIds and confirmed 70% locks selection, zeroes remaining and unlocks edit job
+  ---
+  duration_ms: 111.947929
+  type: 'test'
+  ...
+# Subtest: S4 another customer cannot save selection or start remaining payment on someone else's booking
+ok 54 - S4 another customer cannot save selection or start remaining payment on someone else's booking
+  ---
+  duration_ms: 90.106186
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:327) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R6 verified remaining payment persists zero due and replay keeps it zero
+ok 55 - R6 verified remaining payment persists zero due and replay keeps it zero
+  ---
+  duration_ms: 352.103692
+  type: 'test'
+  ...
+# Subtest: R6 partial state updates preserve amounts and cancellation leaves conversation open
+ok 56 - R6 partial state updates preserve amounts and cancellation leaves conversation open
+  ---
+  duration_ms: 77.902761
+  type: 'test'
+  ...
+# Subtest: R6 completing booking completes only its linked conversation and can be repeated
+ok 57 - R6 completing booking completes only its linked conversation and can be repeated
+  ---
+  duration_ms: 75.33028
+  type: 'test'
+  ...
+# Subtest: R6 completion rolls back booking and conversation together when the transaction fails
+ok 58 - R6 completion rolls back booking and conversation together when the transaction fails
+  ---
+  duration_ms: 73.189475
+  type: 'test'
+  ...
+# Subtest: R8 payment list stays an array and owner view resumes the active signed session
+ok 59 - R8 payment list stays an array and owner view resumes the active signed session
+  ---
+  duration_ms: 97.266108
+  type: 'test'
+  ...
+# Subtest: R4 received deposit awaiting reschedule has a notice until the slot is resolved
+ok 60 - R4 received deposit awaiting reschedule has a notice until the slot is resolved
+  ---
+  duration_ms: 99.37746
+  type: 'test'
+  ...
+# Subtest: S4 only the booking owner gets a pending gateway URL and only Admin gets late receipts
+ok 61 - S4 only the booking owner gets a pending gateway URL and only Admin gets late receipts
+  ---
+  duration_ms: 106.46396
+  type: 'test'
+  ...
+# Subtest: R8 late successful receipt is visible to Admin and does not count as a deposit
+ok 62 - R8 late successful receipt is visible to Admin and does not count as a deposit
+  ---
+  duration_ms: 80.172537
+  type: 'test'
+  ...
+# Subtest: R8 reading a booking expires an abandoned pending session without changing money
+ok 63 - R8 reading a booking expires an abandoned pending session without changing money
+  ---
+  duration_ms: 67.044086
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:336) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R6 HTTP receive completes the paid booking and only its linked conversation; replay is refused
+ok 64 - R6 HTTP receive completes the paid booking and only its linked conversation; replay is refused
+  ---
+  duration_ms: 318.806718
+  type: 'test'
+  ...
+# Subtest: R6 HTTP receive refuses missing payment, link or booked state without changing either state
+ok 65 - R6 HTTP receive refuses missing payment, link or booked state without changing either state
+  ---
+  duration_ms: 111.554146
+  type: 'test'
+  ...
+# Subtest: S4 HTTP receive requires the booking customer and refuses missing bookings
+ok 66 - S4 HTTP receive requires the booking customer and refuses missing bookings
+  ---
+  duration_ms: 133.22643
+  type: 'test'
+  ...
+# Subtest: R6 HTTP receive validates body, path and query before completing the booking
+ok 67 - R6 HTTP receive validates body, path and query before completing the booking
+  ---
+  duration_ms: 109.498555
+  type: 'test'
+  ...
+# Subtest: R6 concurrent HTTP receipts allow one success and persist matching completed states
+ok 68 - R6 concurrent HTTP receipts allow one success and persist matching completed states
+  ---
+  duration_ms: 82.14055
+  type: 'test'
+  ...
+# [2026-12-15T15:22:35.730Z] POST /api/bookings/GS-1002/receive error: Simulated conversation write failure
+#     at /workspace/scratch/0a9eddad0930/pa5-minh-clean-verification/server/node_modules/pg/lib/client.js:694:17
+#     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+#     at async setState (file:///workspace/scratch/0a9eddad0930/pa5-minh-clean-verification/server/src/bookings/repo.js:25:5)
+#     at async file:///workspace/scratch/0a9eddad0930/pa5-minh-clean-verification/server/src/fulfilment/service.js:83:23
+#     at async withTx (file:///workspace/scratch/0a9eddad0930/pa5-minh-clean-verification/server/src/db/tx.js:9:20)
+#     at async file:///workspace/scratch/0a9eddad0930/pa5-minh-clean-verification/server/src/fulfilment/routes.js:33:14 {
+#   length: 158,
+#   severity: 'ERROR',
+#   code: 'P0001',
+#   detail: undefined,
+#   hint: undefined,
+#   position: undefined,
+#   internalPosition: undefined,
+#   internalQuery: undefined,
+#   where: 'PL/pgSQL function reject_test_completion() line 3 at RAISE',
+#   schema: undefined,
+#   table: undefined,
+#   column: undefined,
+#   dataType: undefined,
+#   constraint: undefined,
+#   file: 'pl_exec.c',
+#   line: '3911',
+#   routine: 'exec_stmt_raise'
+# }
+# Subtest: R6 HTTP receive rolls back the booking when the linked conversation update fails
+ok 69 - R6 HTTP receive rolls back the booking when the linked conversation update fails
+  ---
+  duration_ms: 87.914026
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:345) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R7 reschedule rechecks clashes and moves jobs/reminders without changing money
+ok 70 - R7 reschedule rechecks clashes and moves jobs/reminders without changing money
+  ---
+  duration_ms: 390.402171
+  type: 'test'
+  ...
+# Subtest: R7 cancellation releases people and room but preserves jobs, received money and conversation state
+ok 71 - R7 cancellation releases people and room but preserves jobs, received money and conversation state
+  ---
+  duration_ms: 99.904266
+  type: 'test'
+  ...
+# Subtest: R7 an active pending payment blocks actual changes/cancel until expiry
+ok 72 - R7 an active pending payment blocks actual changes/cancel until expiry
+  ---
+  duration_ms: 88.748609
+  type: 'test'
+  ...
+# Subtest: R7 no-op fields bypass job/pending/opening locks and do not create reminders
+ok 73 - R7 no-op fields bypass job/pending/opening locks and do not create reminders
+  ---
+  duration_ms: 76.062309
+  type: 'test'
+  ...
+# Subtest: R7 received deposit awaiting reschedule becomes booked without another payment
+ok 74 - R7 received deposit awaiting reschedule becomes booked without another payment
+  ---
+  duration_ms: 92.776159
+  type: 'test'
+  ...
+# Subtest: R7 sent reminders are preserved and a new reminder follows an actual reschedule
+ok 75 - R7 sent reminders are preserved and a new reminder follows an actual reschedule
+  ---
+  duration_ms: 82.218729
+  type: 'test'
+  ...
+# Subtest: R6 R7 final link requires full payment and completed editing; customer receipt completes the linked conversation
+ok 76 - R6 R7 final link requires full payment and completed editing; customer receipt completes the linked conversation
+  ---
+  duration_ms: 102.24015
+  type: 'test'
+  ...
+# Subtest: S1 S4 PATCH refuses status jumps, invalid fields and unauthorized callers before writing
+ok 77 - S1 S4 PATCH refuses status jumps, invalid fields and unauthorized callers before writing
+  ---
+  duration_ms: 98.40969
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:353) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R3 deposit payment computes vnp_Amount on the server and refuses money or scenario fields
+ok 78 - R3 deposit payment computes vnp_Amount on the server and refuses money or scenario fields
+  ---
+  duration_ms: 342.569173
+  type: 'test'
+  ...
+# Subtest: R8 confirm rejects missing, forged, wrong TmnCode and wrong amount signatures without changing state
+ok 79 - R8 confirm rejects missing, forged, wrong TmnCode and wrong amount signatures without changing state
+  ---
+  duration_ms: 86.859803
+  type: 'test'
+  ...
+# Subtest: R8 confirm is idempotent when the same signed callback arrives twice
+ok 80 - R8 confirm is idempotent when the same signed callback arrives twice
+  ---
+  duration_ms: 93.820125
+  type: 'test'
+  ...
+# Subtest: R8 failed or cancelled gateway result marks payment failed, leaves booking unchanged and allows retry
+ok 81 - R8 failed or cancelled gateway result marks payment failed, leaves booking unchanged and allows retry
+  ---
+  duration_ms: 84.722247
+  type: 'test'
+  ...
+# Subtest: R8 expired payment confirmed after deadline records received_late and leaves booking unchanged
+ok 82 - R8 expired payment confirmed after deadline records received_late and leaves booking unchanged
+  ---
+  duration_ms: 84.186029
+  type: 'test'
+  ...
+# Subtest: R8 parallel deposit starts on the same booking allow only one pending payment
+ok 83 - R8 parallel deposit starts on the same booking allow only one pending payment
+  ---
+  duration_ms: 80.88485
+  type: 'test'
+  ...
+# Subtest: S4 another customer cannot start or confirm payment on someone else's booking
+ok 84 - S4 another customer cannot start or confirm payment on someone else's booking
+  ---
+  duration_ms: 89.958053
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:362) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R9 runDueReminders sends due email with booking code, date, time and room and does not resend on repeat
+ok 85 - R9 runDueReminders sends due email with booking code, date, time and room and does not resend on repeat
+  ---
+  duration_ms: 301.619759
+  type: 'test'
+  ...
+# Subtest: R9 future reminder scheduled after APP_NOW is not sent yet
+ok 86 - R9 future reminder scheduled after APP_NOW is not sent yet
+  ---
+  duration_ms: 65.231493
+  type: 'test'
+  ...
+# Subtest: R9 cancelled booking reminder is never sent
+ok 87 - R9 cancelled booking reminder is never sent
+  ---
+  duration_ms: 66.594939
+  type: 'test'
+  ...
+# Subtest: R9 rebuildFor supersedes unsent reminder and sends an additional email when an earlier reminder was already sent
+ok 88 - R9 rebuildFor supersedes unsent reminder and sends an additional email when an earlier reminder was already sent
+  ---
+  duration_ms: 72.866657
+  type: 'test'
+  ...
+# Subtest: R9 SMTP failure marks reminder as Gửi lỗi without retrying and keeps it visible in account
+ok 89 - R9 SMTP failure marks reminder as Gửi lỗi without retrying and keeps it visible in account
+  ---
+  duration_ms: 68.963143
+  type: 'test'
+  ...
+# Subtest: R9 CLI npm run reminders executes one pass against SMTP and exits 0
+ok 90 - R9 CLI npm run reminders executes one pass against SMTP and exits 0
+  ---
+  duration_ms: 185.83935
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:378) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: S1 login treats SQL text as a plain value: no sign-in, no 500, users table intact
+ok 91 - S1 login treats SQL text as a plain value: no sign-in, no 500, users table intact
+  ---
+  duration_ms: 416.991417
+  type: 'test'
+  ...
+# Subtest: S1 every path id refuses quotes, spaces and SQL text with 400 before any query
+ok 92 - S1 every path id refuses quotes, spaces and SQL text with 400 before any query
+  ---
+  duration_ms: 202.717201
+  type: 'test'
+  ...
+# Subtest: S1 ?status= and ?sort= accept only listed values: SQL text gives 400, never 500 or extra rows
+ok 93 - S1 ?status= and ?sort= accept only listed values: SQL text gives 400, never 500 or extra rows
+  ---
+  duration_ms: 116.64134
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:395) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: S2 the server starts with JWT_SECRET and stops with a message without it
+ok 94 - S2 the server starts with JWT_SECRET and stops with a message without it
+  ---
+  duration_ms: 342.260071
+  type: 'test'
+  ...
+# Subtest: S2 only src/config.js reads process.env and no secret has a fallback in code
+ok 95 - S2 only src/config.js reads process.env and no secret has a fallback in code
+  ---
+  duration_ms: 3.742988
+  type: 'test'
+  ...
+# Subtest: S2 .env.example lists every variable the server reads, secrets left empty
+ok 96 - S2 .env.example lists every variable the server reads, secrets left empty
+  ---
+  duration_ms: 1.152726
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:425) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: S3 with CORS_ORIGIN empty no origin ever gets a CORS header
+ok 97 - S3 with CORS_ORIGIN empty no origin ever gets a CORS header
+  ---
+  duration_ms: 209.502911
+  type: 'test'
+  ...
+# Subtest: S3 the server refuses to start with CORS_ORIGIN="*"
+ok 98 - S3 the server refuses to start with CORS_ORIGIN="*"
+  ---
+  duration_ms: 46.036562
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:444) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: S3 a request from http://attacker.example gets no CORS header, even with a valid token
+ok 99 - S3 a request from http://attacker.example gets no CORS header, even with a valid token
+  ---
+  duration_ms: 345.352867
+  type: 'test'
+  ...
+# Subtest: S3 the configured origin is echoed exactly, never "*", with Vary: Origin
+ok 100 - S3 the configured origin is echoed exactly, never "*", with Vary: Origin
+  ---
+  duration_ms: 5.037843
+  type: 'test'
+  ...
+# Subtest: S3 a preflight is answered only for the configured origin
+ok 101 - S3 a preflight is answered only for the configured origin
+  ---
+  duration_ms: 3.077239
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:456) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: S5 assigned staff uploads a JPEG and a PNG: server-made names, served back as images
+ok 102 - S5 assigned staff uploads a JPEG and a PNG: server-made names, served back as images
+  ---
+  duration_ms: 384.38773
+  type: 'test'
+  ...
+# Subtest: S5 the type comes from the first bytes: HTML named photo.jpg is refused and nothing is stored
+ok 103 - S5 the type comes from the first bytes: HTML named photo.jpg is refused and nothing is stored
+  ---
+  duration_ms: 31.581993
+  type: 'test'
+  ...
+# Subtest: S5 one byte over MAX_UPLOAD_BYTES answers 413 and stores nothing; exactly the limit is accepted
+ok 104 - S5 one byte over MAX_UPLOAD_BYTES answers 413 and stores nothing; exactly the limit is accepted
+  ---
+  duration_ms: 147.832283
+  type: 'test'
+  ...
+# Subtest: S5 a file name like ../../index.js never becomes a path
+ok 105 - S5 a file name like ../../index.js never becomes a path
+  ---
+  duration_ms: 9.036055
+  type: 'test'
+  ...
+# Subtest: S5 only Staff with a job on an open booking may upload
+ok 106 - S5 only Staff with a job on an open booking may upload
+  ---
+  duration_ms: 29.718881
+  type: 'test'
+  ...
+# Subtest: S5 an uploaded file opens only for the owner, Admins and assigned Staff, always with a token
+ok 107 - S5 an uploaded file opens only for the owner, Admins and assigned Staff, always with a token
+  ---
+  duration_ms: 29.967807
+  type: 'test'
+  ...
+# .env not found. Continuing without it.
+# (node:468) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: SEED gives the same state on an empty and on a seeded database
+ok 108 - SEED gives the same state on an empty and on a seeded database
+  ---
+  duration_ms: 404.138183
+  type: 'test'
+  ...
+# Subtest: SEED creates the 7 demo accounts with hashed passwords only
+ok 109 - SEED creates the 7 demo accounts with hashed passwords only
+  ---
+  duration_ms: 74.391817
+  type: 'test'
+  ...
+# Subtest: SEED tells the brief story: conv-linh pending, Mai busy, GS-1024 not created yet
+ok 110 - SEED tells the brief story: conv-linh pending, Mai busy, GS-1024 not created yet
+  ---
+  duration_ms: 73.928025
+  type: 'test'
+  ...
+# Subtest: SEED customer2 bookings GS-1001, GS-1002, GS-1003 carry the late-flow states
+ok 111 - SEED customer2 bookings GS-1001, GS-1002, GS-1003 carry the late-flow states
+  ---
+  duration_ms: 74.828043
+  type: 'test'
+  ...
+1..111
+# tests 111
+# suites 0
+# pass 111
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18103.863341
+
+Exit code: 0
+
+$ (cd client && npm run lint)
+(node:476) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> client@0.0.0 lint
+> oxlint
+
+(node:488) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+tests/mock-mode-regression.mjs:827:10: warning eslint(no-unused-vars): Function 'resultFor' is declared but never used. help: Consider removing this declaration.
+
+Exit code: 0
+
+$ (cd client && npm run build)
+(node:524) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> client@0.0.0 build
+> vite build
+
+(node:536) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 62 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.54 kB │ gzip:   0.35 kB
+dist/assets/index-CXimVuVC.css   32.75 kB │ gzip:   5.97 kB
+dist/assets/index-iYRCEmym.js   375.25 kB │ gzip: 110.94 kB
+
+✓ built in 238ms
+
+Exit code: 0
+
+$ (cd client && npm run test:pa4)
+(node:573) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> client@0.0.0 test:pa4
+> node --test --test-concurrency=1 tests/pa4-*.test.mjs
+
+(node:585) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# (node:591) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R2 R3 changing a proposal package synchronizes the booking form through agreement and creation
+ok 1 - R2 R3 changing a proposal package synchronizes the booking form through agreement and creation
+  ---
+  duration_ms: 1205.970192
+  type: 'test'
+  ...
+# Subtest: R2 R3 refreshing a changed headcount synchronizes without a new proposal and keeps edits on unchanged refresh
+ok 2 - R2 R3 refreshing a changed headcount synchronizes without a new proposal and keeps edits on unchanged refresh
+  ---
+  duration_ms: 349.813146
+  type: 'test'
+  ...
+# (node:636) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R2 current chat stays on the displayed thread when another thread receives a newer message
+ok 3 - R2 current chat stays on the displayed thread when another thread receives a newer message
+  ---
+  duration_ms: 732.733749
+  type: 'test'
+  ...
+# Subtest: R2 current request stays on the displayed unbooked thread after another thread becomes newer
+ok 4 - R2 current request stays on the displayed unbooked thread after another thread becomes newer
+  ---
+  duration_ms: 236.590199
+  type: 'test'
+  ...
+# (node:679) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R2 superseded notices show each old shoot date and time instead of internal proposal IDs
+ok 5 - R2 superseded notices show each old shoot date and time instead of internal proposal IDs
+  ---
+  duration_ms: 679.204577
+  type: 'test'
+  ...
+# Subtest: R2 old proposals still refuse replies while the latest pending proposal can be agreed from the UI
+ok 6 - R2 old proposals still refuse replies while the latest pending proposal can be agreed from the UI
+  ---
+  duration_ms: 245.8369
+  type: 'test'
+  ...
+# Subtest: R2 superseded notices handle missing date or shoot in an isolated read-only response fixture
+ok 7 - R2 superseded notices handle missing date or shoot in an isolated read-only response fixture
+  ---
+  duration_ms: 151.672733
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5948.249319
+
+Exit code: 0
