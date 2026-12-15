@@ -582,3 +582,23 @@ Nhiệm vụ: (1) đọc diff các commit mới của Phúc/Minh, kiểm thứ t
 (4) việc của Tuấn: bản nháp SELF_ASSESSMENT_REPORT.md có minh chứng, ghi hạn mới vào PhanCongPA4.md.
 Không sửa code, test, contract, seed hay file của Phúc/Minh; không nhập thẻ VNPay; commit đúng tên Tuấn, không push khi chưa được đồng ý.
 ```
+
+---
+
+## Prompt 27 — Tuấn — Hướng dẫn và ghi lại T11 chính thức (15/12/2026)
+
+**Công cụ:** Claude Code (desktop), Claude Opus 5.5.
+
+Các câu hỏi nguyên văn (theo thứ tự):
+
+> T11 chính thức với thẻ NCB thật này chạy sao ?
+
+> (ảnh màn hình "Dữ liệu không hợp lệ." khi gõ giờ make-up `9:00–10:00`) ủa là sao
+
+> (ảnh màn hình "Lịch không hợp lệ." khi tạo booking với Gói Tốt nghiệp Nhóm) sao nữa z
+
+> Khỏi chụp ảnh được không nãy giờ không nói, tui kiểm thấy đúng hết á, tui kiểm thủ công bằng tay theo kịch bản bạn đề xuất á
+
+> quá trễ rồi :)))) tui chyaj npm run seed luôn rồi nhưng up ảnh được á
+
+Trợ lý chỉ soạn kịch bản G1–G11 + VNPay NCB + khởi động lại + đổi `JWT_SECRET`, giải thích hai lỗi trên màn hình và ghi nhật ký; Tuấn tự chạy và tự nhập thẻ.

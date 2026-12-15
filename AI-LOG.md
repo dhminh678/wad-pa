@@ -987,3 +987,14 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   - Contract-check chính thức, seed + start lại trước từng file: 01 = 23, 02 = 1, 03 = 8, 04 = 7, 05 = 18, 06 = 21, 07 = 19 PASS, 0 FAIL.
   - Trình duyệt (bản build 4173 + API 3001, trạng thái tạo qua API): kết quả 70% `GS-1001` hiện "Đã đặt lịch · Đã thanh toán đủ", không còn "Còn lại:" trống; linh thấy "Đề xuất chụp 14:00–16:00 ngày Thứ Bảy, 24/10/2026 đã được thay bằng đề xuất mới.".
 - **Chưa kiểm:** kết quả 70% trong lần xem này dùng kết quả ký bằng `server/test/helpers/vnpay.js`, không phải thẻ thật. Chưa chạy trên Node 22 (máy đang Node 24.15).
+
+### 2026-12-15 — T11 chính thức: chạy tay G1–G11 với VNPay sandbox (thẻ NCB) — Tuấn
+
+- **Tool:** none cho phần chạy (Tuấn tự bấm trên trình duyệt, tự nhập thẻ thử NCB). Kịch bản do Claude Code (Opus 5.5) soạn, Prompt 27 trong `brief.md`.
+- **Request:** chạy trọn luồng trên `client/dist` (cổng 4173) + API thật như người chấm, trả bằng cổng VNPay sandbox thật.
+- **Checked (Tuấn xác nhận):** G1–G11 theo kịch bản đều đạt; G7 cọc 540.000đ và G9 70% 1.260.000đ trả thật bằng thẻ NCB trên trang VNPay sandbox, quay về `/thanh-toan/ket-qua` thành công; tải ảnh lên được.
+- **Hai chỗ người chạy vấp, không phải lỗi:**
+  1. Gõ giờ make-up `9:00–10:00` → "Nhập HH:MM–HH:MM hợp lệ." dưới ô và "Dữ liệu không hợp lệ." (contract yêu cầu `HH:MM` hai chữ số; gõ `09:00–10:00` là đúng).
+  2. Tạo booking với "Gói Tốt nghiệp Nhóm" (180 phút, không make-up) cho đề xuất 13:00–14:00 / 14:00–16:00 → server từ chối "Lịch không hợp lệ."; chọn "Gói Tốt nghiệp Premium" (120 phút, có make-up, 1.800.000đ) thì tạo được.
+- **Rejected:** trợ lý đề xuất hiện lý do theo từng ô (`fields`) của server trong `SchedulePanel.jsx`/`BookingManager.jsx` (của Minh) thay cho câu chung; nhóm quyết định **không sửa** vì dòng lỗi dưới ô đã đủ rõ. Không có thay đổi code; `git diff -- server/test` rỗng.
+- **Chưa kiểm / giới hạn:** Tuấn chạy `npm run seed` ngay sau đó nên không còn mã giao dịch `pay…` và trạng thái cuối của GS-1024 trong DB để dẫn chứng; không chụp ảnh. Lần này không xác nhận bước khởi động lại không seed và đổi `JWT_SECRET`; hai bước đó có kết quả đạt ở lần chạy thử 14/12 (mục AI-LOG 14/12).
