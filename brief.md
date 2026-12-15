@@ -616,3 +616,15 @@ Yêu cầu nguyên văn (theo thứ tự):
 > dựa vào rubik bạn chấm điểm cho tui trong self assessment theo temp sau đồng thời làm sạch những phần của AI log+ ai brief nếu như như rubik iu cầu chỉ giữ phần của pa4
 
 > tui thấy bạn trừ điểm nặng quá ở mục test trừ 2 thôi chứ nhỉ , commit thì trừ 1 thoi tại nhưng x lần sau Minh làm vẫn đúng
+
+---
+
+## Prompt 30 — Tuấn — Thư mục nộp bài và zip (15/12/2026)
+
+**Công cụ:** Claude Code (desktop), Claude Opus 5.5.
+
+Yêu cầu nguyên văn (theo thứ tự):
+
+> Tạo cho tui 1 thư mục nọp bài được thì bạn saonj các file cần thiết nếu ko saonj dc thì kiu tui bỏ tay vào
+
+> Ghi log tui sẽ tự nén

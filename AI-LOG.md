@@ -1030,3 +1030,16 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   - `brief.md`: bỏ khối "Phạm vi trợ lý tự rút ra" ở Prompt 26 vì rubric yêu cầu brief là đúng những gì đã gửi, không phải tóm tắt viết sau; thêm Prompt 29.
 - **Rejected:** không xóa các mục PA#2/PA#3 trong `AI-LOG.md` — rubric ghi rõ "add a `## PA#4` heading and log under it; keep the earlier entries above". `brief.md` đã chỉ có PA#4 (brief PA#3 nằm trong lịch sử, `4669479` trở về trước). Không sửa code, test, contract, seed; `git diff -- server/test` rỗng.
 - **Chưa kiểm:** điểm là ước lượng của nhóm; cả nhóm đọc lại trước khi đặt tên zip `23120184-23120330-24120090_91.zip`.
+
+### 2026-12-15 — Tạo thư mục nộp bài và zip thử — Tuấn
+
+- **Tool:** Claude Code (desktop), Claude Opus 5.5; `robocopy`, `tar.exe`, Docker `node:22-slim`.
+- **Request:** Prompt 30 trong `brief.md`.
+- **Changed (ngoài repo):** `D:\nop-bai-PA4\` gồm `23120184-23120330-24120090_91.zip` (repo ở `81c09e8`, có `.git` và `client/dist` build lại), `marking.env` để đính kèm riêng, và bản chép để xem. Trong repo chỉ thêm Prompt 30 và mục này.
+- **Lỗi trợ lý:** lệnh chép `robocopy /XD node_modules uploads .claude` bỏ theo **tên**, nên bỏ luôn thư mục code `server/src/uploads/` chứ không chỉ ảnh ở `uploads/` gốc. Bắt được vì `git status` trong bản chép báo ` D server/src/uploads/repo.js`, ` D server/src/uploads/routes.js`; đã chép bù trước khi nén, `git status` sạch. Lần nén sau phải bỏ `uploads` bằng đường dẫn đầy đủ (`/XD D:\gradstudio-pa2-repo\uploads`).
+- **Checked:**
+  - Danh sách file trong zip: có `.git/HEAD`, `client/dist/index.html`, `server/src/uploads/routes.js`, `server/package-lock.json`, `SELF_ASSESSMENT_REPORT.md`, `server/.env.example`; không có `node_modules/`, `.env`, `marking.env`, `uploads/` gốc, `.claude/`. `marking.env` chỉ có `VNP_TMN_CODE`, `VNP_HASH_SECRET`, `VNP_URL`, `VNP_RETURN_URL` (không in giá trị).
+  - Giải nén zip ra chỗ khác: `git fsck` không lỗi (chỉ có object treo), `git status` sạch.
+  - Chạy như máy chấm trong `node:22-slim` v22.24.0: chép `.env.example` → `.env`, `JWT_SECRET` ngẫu nhiên, nối `marking.env`; `npm ci --ignore-scripts` OK, `npm test` 111/111, contract-check chính thức 7 file (seed + khởi động lại server mỗi file) 0 FAIL.
+- **Rejected:** không đưa `server/.env`, `marking.env` hay ảnh upload vào zip. Không sửa code, test, contract, seed; `git diff -- server/test` rỗng.
+- **Chưa kiểm / còn lại:** zip ở `D:\nop-bai-PA4` dừng ở `81c09e8`, chưa có mục log này; Tuấn tự nén lại lần cuối trước khi nộp.
