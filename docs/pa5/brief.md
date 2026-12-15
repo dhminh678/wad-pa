@@ -21,3 +21,13 @@ Yêu cầu nguyên văn (dán kèm thông báo của thầy về hạn nộp 30/
 Yêu cầu nguyên văn:
 
 > dời mấy file pa4 cũ vào doc/pa4 đi
+
+---
+
+## Prompt 3 — Tuấn — Phần PA#5 của Tuấn (15/12/2026)
+
+**Công cụ:** Claude Code (desktop), Claude Opus 5.5.
+
+Yêu cầu nguyên văn:
+
+> Làm những phần của pa5 của Tuấn

@@ -1073,3 +1073,18 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   - Tag cục bộ `pa4-submitted` ở `39c7a80` (commit đã nén zip PA#4) để nén lại PA#4 nếu cần; chưa push tag.
 - **Rejected:** không dời `BACKEND.md`: `tools/contract-check.mjs` đọc bảng "Demo accounts" ở `BACKEND.md` tại gốc repo, dời đi thì gate contract-check hỏng. Không sửa nội dung hai file PA#4 đã dời (bản đã nộp) và không sửa các mục AI-LOG PA#4 còn ghi "Prompt N trong `brief.md`".
 - **Checked:** `git log --follow -- docs/pa4/brief.md` còn đủ 49 commit; contract-check chính thức sau khi dời: 01-auth 23 PASS, 04-bookings 7 PASS, 0 FAIL. `git diff -- server/test` rỗng.
+
+### 2026-12-15 — CI, `HARNESS.md` §2–§4, lệnh gate và luật mới trong `AGENTS.md` — Tuấn
+
+- **Tool:** Claude Code (desktop), Claude Opus 5.5; Docker (`node:22-slim`, `postgres:17`).
+- **Request:** Prompt 3 trong `docs/pa5/brief.md` (phần của Tuấn trong `docs/pa5/PhanCongPA5.md` §3; phần chốt cuối — tag `final`, `checks/gates-final.txt`, `checks/ci-runs.png`, zip — để 28–29/12).
+- **Changed:**
+  - `ba2cc1e` `ci:` `.github/workflows/ci.yml` — job `server` (`npm ci --ignore-scripts`, `npm test`) và job `client` (`npm ci --ignore-scripts` cho server và client, `npm run lint`, `npm run build`, `npm run test:pa4`), Node 22, service `postgres:17`, mỗi push và pull request. Không có bí mật: mật khẩu DB chỉ dùng trong container của job; test tự tạo `JWT_SECRET` và giá trị VNPay thử.
+  - `4c9ff6c` `AGENTS.md`: lệnh gate của client; "thêm gate thì sửa cả `AGENTS.md`, `HARNESS.md` §3, `ci.yml`".
+  - `180e31b` `AGENTS.md`: không loại trừ đường dẫn chỉ theo tên khi tên đó cũng là thư mục code — từ sự cố B (`2935e20`, 10/12) lặp lại hôm nay với `robocopy`.
+  - `HARNESS.md` §2 (mỗi gate: lệnh, nơi chạy, commit thêm, lần đỏ), §3 (cách chạy từ bản clone mới), §4 (14 dòng timeline đọc từ `git log --follow -p -- AGENTS.md`), dòng luật của sự cố B ở §5.
+- **Lỗi trợ lý / điểm phải sửa:** lần đầu liệt kê lịch sử rules file bằng `git log -- AGENTS.md` (không `--follow`) thì thiếu `44d248b` và `5f36e04` (git rút gọn lịch sử); với `--follow` thì một số diff lại thuộc bản PA#2/PA#3 khác. Đối chiếu từng commit bằng `git show <hash> -- AGENTS.md` trước khi ghi timeline.
+- **Checked:**
+  - Chạy đúng các bước của `ci.yml` trên bản `git clone` mới, trong `node:22-slim` + `postgres:17` trống riêng: server `npm test` 111/111; client lint exit 0 (1 cảnh báo cũ `resultFor`), build OK, `test:pa4` 7/7. **Chưa chạy trên GitHub** (cần push).
+  - Mọi commit nêu trong `HARNESS.md` §2–§5 mở được (`git cat-file -e`).
+- **Rejected:** không tạo lần CI đỏ giả để có ảnh; không đặt formatter, server linter (phần của Phúc, Minh); không đoán lý do của các commit `AGENTS.md` PA#2 — để `TODO(Tuấn): confirm`. `git diff -- server/test` rỗng.
