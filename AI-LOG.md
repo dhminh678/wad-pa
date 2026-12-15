@@ -1097,3 +1097,49 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
 - **Changed:** `HARNESS.md` §4 — năm dòng PA#2/PA#3 thay "TODO(Tuấn): confirm" bằng điều lịch sử cho thấy: `e1ca74d` và `31c856a` dẫn mục AI-LOG cùng ngày có nhắc `AGENTS.md`; `44d248b`, `5f36e04` ghi "reason not recorded"; `e5a395d` dẫn mục audit PA#3 tạo rules file.
 - **Lỗi trợ lý:** lượt trước trợ lý ghi dòng "không tắt lint rule" của `e5a395d` là do lần lint đỏ `useSlot` của Minh — đó là suy đoán, AI-LOG không nói vậy. Đã gỡ. Tiêu chí 1 vẫn có ≥ 2 dòng truy được (`180e31b` ← sự cố B, `86227f8` ← mục AI-LOG 24/11).
 - **Rejected:** không bịa lý do cho các commit Tuấn không còn nhớ. `git diff -- server/test` rỗng.
+
+
+### 2026-12-15 — Khảo sát và chốt phạm vi PA#5 — Minh
+
+- **Tool:** ChatGPT Work Mode; Git, pdftotext, Oxlint.
+- **Request:** Prompt 5 trong docs/pa5/brief.md; tiếp tục phần của Minh trên HEAD mới nhất sau khi người dùng duyệt kế hoạch và yêu cầu tạo patch, không tạo commit/push.
+- **Changed:** Bổ sung các yêu cầu đã duyệt thành Prompt 5–8 trong brief PA#5, dùng nhãn Yêu cầu nguyên văn; bỏ các ghi chú duyệt bản thảo khỏi phần mới. Làm trên nền 16e93716e511295917d1c79870b0ce0ad033e244, giữ nguyên toàn bộ nội dung cũ của brief và AI-LOG.
+- **Checked:** Đọc AGENTS.md, rubric/PhanCongPA5, HARNESS, checks, workflow và lịch sử. CI đã có hai job server/client, nên chỉ thêm gate server lint vào job hiện có. Ba cảnh báo ban đầu nằm trong errorHandler.js của Tuấn và jobs/service.js của Phúc; chỉ thực hiện các đổi tên tham số cơ học đúng phạm vi đã nêu khi duyệt.
+- **Rejected:** Không dựng lại CI, làm formatter/hook hoặc phần nộp cuối của thành viên khác. Không sửa nội dung PA#2–PA#4, không bổ sung nguồn gốc/câu nói nguyên văn giả cho lời nhắn cũ, không nhận việc chuẩn bị trước đây là kết quả triển khai.
+
+### 2026-12-15 — Thêm linter server và xử lý cảnh báo — Minh
+
+- **Tool:** ChatGPT Work Mode; Oxlint 1.94.0; Node 22.22.0, PostgreSQL 17.9.
+- **Request:** Prompt 6 trong docs/pa5/brief.md.
+- **Changed:** Thêm devDependency oxlint 1.94.0 và lockfile tương ứng; server/.oxlintrc.json dùng Node globals; npm run lint = oxlint --deny-warnings src test. Đổi next → _next trong errorHandler, db/bookingId → _db/_bookingId trong lockForBooking. Giữ nguyên thân hàm, error handler đủ bốn tham số và helper jobs đủ hai tham số; không đổi hành vi hoặc chữ ký gọi từ module khác.
+- **Checked:** Kiểm npm metadata và lock entries mới không có install script; các dependency cũ giữ nguyên. Chạy linter mới trước sửa source: exit 1 với ba cảnh báo unused-vars có thật. Sau đổi tên: cùng lệnh exit 0. Bản clone mới cài npm ci --ignore-scripts thành công, lint pass và server npm test 111/111 pass; output ở checks/minh-pa5. Không dùng lỗi cố tình chèn để làm bằng chứng đỏ.
+- **Rejected:** Không tắt luật, thêm eslint-disable, thay argsIgnorePattern, bỏ thư mục khỏi gate hoặc sửa/nới test. Tên tham số bắt đầu bằng _ dùng quy ước mặc định của linter cho tham số cần giữ trong API nhưng không dùng, không phải cấu hình bỏ qua lỗi. Không đổi schema, seed, contract, client source hoặc nghiệp vụ jobs.
+
+### 2026-12-15 — Tích hợp gate server vào CI và tài liệu — Minh
+
+- **Tool:** ChatGPT Work Mode; PyYAML, Git, npm.
+- **Request:** Prompt 7 trong docs/pa5/brief.md.
+- **Changed:** ci.yml thêm npm run lint sau cài server và trước npm test; AGENTS.md và HARNESS §2–4 cùng ghi đúng lệnh. Dòng gate/timeline mới ghi là thay đổi chưa commit, không bịa hash. Hướng dẫn chạy gate dùng subshell để chạy liên tiếp từ gốc mà không kẹt ở thư mục của lệnh trước. Thêm checks/minh-pa5 để lưu bằng chứng local, không thay checks/gates-final.txt hay ci-runs.png của bước final.
+- **Checked:** Parse YAML và so với nền: giữ triggers push/pull_request, Node 22, PostgreSQL service và toàn bộ job client; server chạy install → lint → test, không có continue-on-error hoặc if bỏ qua gate. Clone trực tiếp từ nguồn chính vào thư mục mới, checkout nền rồi áp dụng patch; chạy đủ năm gate: server lint exit 0, test 111/111; client lint exit 0 (một warning resultFor cũ), build thành công, test:pa4 7/7. Cả hai npm ci --ignore-scripts thành công. Đây là bản clone của nền cộng patch, không phải commit chứa các thay đổi mới; log ở checks/minh-pa5/local-gates.txt.
+- **Lỗi trong quá trình kiểm tra:** Lần clone đầu từ checkout local cũ không có object của commit nền, nên checkout/gate chưa chạy được. Không tính lần thiết lập hỏng đó là pass; tạo lại clone từ nguồn chính rồi mới áp dụng patch và chạy toàn bộ. Một lần sửa AGENTS bằng apply_patch dùng dòng ngữ cảnh không đầy đủ bị từ chối trước khi ghi; kiểm diff xác nhận không sửa dở rồi áp dụng lại đúng dòng.
+- **Rejected:** Không thêm formatter, sửa gate client, giả run CI đỏ/xanh hay đẩy code để lấy ảnh. Không đổi test, rule hoặc exit policy để xanh. Theo chỉ định không có commit/push/tag mới, nên không nhận đã đáp ứng lịch sử tách riêng hoặc đã có run Actions cho server linter mới; không dùng run CI cũ để thay bằng chứng này.
+
+### 2026-12-15 — Kiểm chứng sự cố và hoàn thiện self-review — Minh
+
+- **Tool:** ChatGPT Work Mode; Git; node:test + HTTP/PostgreSQL thật cho kiểm lại F.
+- **Request:** Prompt 8 trong docs/pa5/brief.md.
+- **Changed:** Hoàn thiện các dòng A, D, F, H của Minh trong HARNESS §5, thêm A2 là sự cố ARIA riêng có diff sửa rõ. Bổ sung dòng trách nhiệm PA#5 của Minh ở §1 và đóng góp cá nhân ở §7; giữ nguyên phần sự cố/human gates của Tuấn, Phúc.
+- **Checked:** Mở và kiểm quan hệ tổ tiên của mọi hash dẫn thêm. A: 54872a2 có snapshot sau sửa nhưng cha chỉ là placeholder, không có diff gỡ ba lỗi; ghi giới hạn. A2: e3bad4c gỡ aria-label khỏi paragraph của booking.html, có minh chứng cũ; không nhận vừa chạy lại Nu Checker. D: e611471 đưa test R2-request-revision và code vào cùng commit; không kể có commit đỏ riêng. H: a2c37ba đã có fillProposal; f12bfb0 ghi lỗi useSlot/rules-of-hooks trong AI-LOG, không có trạng thái useSlot đã commit hay raw log đỏ cũ; không nhận là CI lỗi hoặc tự gán lý do thêm luật.
+- **Checked — F:** Dùng worktree tách biệt tại 1684d7f và 08f9f23, DB test riêng, giữ nguyên test concurrency và runtime dependency entries. Chạy kiểm lại ngày 15/12: test tại 1684d7f đỏ 0/1, HTTP 500/PostgreSQL 40P01; tại 08f9f23 xanh 1/1. Diff test giữa hai commit rỗng. Lưu output và exit code ở checks/minh-pa5/f-history-red.txt, f-history-green.txt; đây là chạy kiểm lại hôm nay, không tạo bằng chứng giả cho ngày cũ.
+- **Rejected:** Không viết lại lịch sử/nhật ký đã nộp, bịa hash, raw output, trạng thái lỗi hoặc nguyên nhân đổi luật. Không tự sửa phần TODO của thành viên khác, ghi quyết định thay cả nhóm, chấm điểm hoặc tạo tag final. Không sửa test/helper, app.js, seed hoặc contract.
+- **Giới hạn và bàn giao:** Patch hoàn thành phần linter/tích hợp local và hồ sơ của Minh trong phạm vi duyệt. Các giới hạn chứng cứ lịch sử được giữ rõ trong HARNESS; CI mới chưa chạy vì không push. Formatter, minh chứng final và các mục chung còn thuộc người được phân công. Bằng chứng local chuẩn hóa khoảng trắng cuối dòng, giữ nguyên thông báo/exit code. Kiểm git diff --check, diff test rỗng và giữ nguyên toàn bộ nhật ký nền; không tạo commit mới. Bản giao là git diff để dùng với git apply, không phải chuỗi git am.
+
+### 2026-12-15 — Chuyển bản bàn giao PA#5 sang git am — Minh
+
+- **Tool:** ChatGPT Work Mode; Git.
+- **Request:** Prompt 9 trong docs/pa5/brief.md. Chỉ đạo mới cho phép tạo commit phục vụ git am, thay cho chỉ đạo không tạo commit ở lượt bàn giao git apply trước; không push.
+- **Changed:** Chuẩn bị tám commit riêng: brief; cấu hình gate server; sửa ba tên tham số; workflow; AGENTS.md; bằng chứng local; HARNESS.md; AI-LOG.md. Tác giả/committer dùng Đặng Hồng Minh <danghongminh1603@gmail.com>, không có Co-authored-by. Không amend/rebase/reset hoặc sửa ngày/tác giả của commit đã tồn tại.
+- **Checked:** Commit chỉ thêm gate còn nguyên code nền và chạy lint exit 1 với ba cảnh báo thật; tree sau sửa chạy cùng lệnh exit 0. Source, lockfile, config và workflow giữ nguyên nội dung đã kiểm bằng clone mới ở lượt trước: server 111/111, client DOM 7/7, lint/build pass. Không nhận các số liệu cũ là một lần chạy toàn bộ mới.
+- **Ghi nhận thời điểm:** Tám commit này được tạo lúc chuẩn bị bản bàn giao hiện tại, sau khi code và kết quả local đã có trong working tree. Việc tách bàn giao không phục hồi bằng chứng commit đúng thời điểm phát triển còn thiếu và không tự bảo đảm điểm lịch sử của rubric. Bốn mục Minh ở trên mô tả lượt git apply trước; chỉ đạo và cách giao mới được ghi ở mục này, không sửa lời kể cũ thành một lịch sử khác.
+- **Rejected:** Không sửa production/test hoặc làm yếu gate chỉ để đổi định dạng patch; không tạo run CI, ảnh, tag final hay push. Các commit lịch sử gốc được giữ nguyên. HARNESS dùng biểu thức tra commit theo message cho các commit bàn giao mới, vì hash sau git am có thể khác; không điền một hash không tồn tại trên máy nhận.
+- **Bàn giao:** File mail patch được kiểm bằng git am trên nền sạch và so tree với bản đã kiểm thử; chỉ dùng git am khi bắt đầu từ nền đã nêu. Nhật ký có commit riêng, không gộp với thay đổi code/gate/rules.
