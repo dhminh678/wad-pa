@@ -2,6 +2,8 @@
 
 Áp dụng cho repository từ PA#4 (Back end in Express). Nguồn sự thật theo thứ tự: rubric `docs/pa4/PA4-rubric-express-back-end.pdf` → `docs/pa4/ThongNhatKyThuatPA4.md` (viết tắt **TN**) → `docs/api/` (contract) → `docs/pa4/PhanCongPA4.md`. Khi `docs/api/` mâu thuẫn với TN thì sửa contract trước rồi mới code. Tài liệu `docs/pa2/`, `docs/pa3/` là hồ sơ lưu trữ.
 
+**PA#5 (harness, hạn 30/12/2026):** rubric `docs/pa5/PA5-rubric-harness-and-ai-dossier.pdf`, kế hoạch `docs/pa5/PhanCongPA5.md`, hồ sơ `HARNESS.md`. Lệnh gate trong file này, trong `HARNESS.md` §3 và trong CI phải là **cùng một bộ lệnh**.
+
 ## Stack server (chốt, không tự thay)
 
 - **Node 22** (máy chấm dùng `node:22-slim`), ES modules, thư mục `server/` có `package.json` + `package-lock.json` riêng.
@@ -32,6 +34,9 @@
 - **Never** tin tên file hay `Content-Type` khai báo của upload: kiểm byte đầu + kích thước, tên lưu do server đặt, phục vụ bằng content type ảnh.
 - **Never** trả stack trace; mọi lỗi theo một error shape của `docs/api/README.md`.
 - **Never** force-push, squash, rebase làm sai thứ tự `docs(api)` → `test` → `feat`, hay viết lại lịch sử.
+- **Never** sửa chữ một mục `AI-LOG.md` đã nộp (PA#2–PA#4); đính chính bằng dòng mới có ngày.
+- **Never** làm yếu một gate để xanh (xóa/`.skip` test, nới assert, tắt luật lint, `eslint-disable`, bước CI không thể đỏ); buộc phải thì ghi lý do vào `HARNESS.md` hoặc message của chính commit đó.
+- **Never** gộp thay đổi `AGENTS.md`, cấu hình gate, `.github/workflows/` hay `AI-LOG.md` vào commit tính năng: mỗi thay đổi một commit, message nói đổi gì và vì sao.
 - **Never** thêm role switcher, nút demo gây hiểu nhầm hay giao dịch thật ngoài sandbox.
 
 ## Kiểm tra "xong"
@@ -47,6 +52,6 @@ Trong `server/`: `npm ci --ignore-scripts` → `npm test` (offline, tuần tự,
 
 ## Repository
 
-- Thư mục gốc chỉ giữ hồ sơ PA#4 (`README.md`, `BACKEND.md`, `SELF_ASSESSMENT_REPORT.md`, `AGENTS.md`, `brief.md`, `AI-LOG.md`) và `server/`, `client/`, `docs/`, `mock/`, `tools/`. Hồ sơ PA#2 nằm ở `docs/pa2/` (prototype trong `docs/pa2/prototype/`), PA#3 ở `docs/pa3/` (`FRONTEND.md`, tự đánh giá, README cũ) — chỉ để tra cứu, không sửa theo PA#4.
+- Thư mục gốc chỉ giữ hồ sơ PA#4 (`README.md`, `BACKEND.md`, `SELF_ASSESSMENT_REPORT.md`, `AGENTS.md`, `brief.md`, `AI-LOG.md`), hồ sơ PA#5 (`HARNESS.md`, `checks/`, `.github/workflows/`) và `server/`, `client/`, `docs/`, `mock/`, `tools/`. Hồ sơ PA#2 nằm ở `docs/pa2/` (prototype trong `docs/pa2/prototype/`), PA#3 ở `docs/pa3/` (`FRONTEND.md`, tự đánh giá, README cũ) — chỉ để tra cứu, không sửa theo PA#4.
 - Không xóa file vì tên có PA#2/PA#3; muốn gỡ hay dời thì ghi vào `docs/pa3/REPOSITORY_CLEANUP_REPORT.md` trước và dùng `git mv`.
 - Giữ `.git/`, history, contract, mock, test và evidence. Commit theo phần việc, đúng Git identity của người làm.
