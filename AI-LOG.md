@@ -950,3 +950,20 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
 - **Rejected ở bước code:** Không sửa/nới/bỏ assert hoặc helper test cũ, không xóa lịch sử, không fallback bằng proposalId, không dùng date/shoot của proposal đang hiệu lực. Không thêm dependency, schema, seed, contract hay sửa server để làm test xanh; không viết lại lịch sử, không thêm Co-authored-by, chưa push.
 - **Giới hạn:** Test chạy bundle React trong DOM với HTTP/PostgreSQL thật; fixture đọc thiếu dữ liệu được tách riêng. Chưa kiểm browser/responsive/keyboard thực. Không chạy lại toàn bộ server/contract vì thay đổi production chỉ là câu hiển thị client. Không đưa client/dist vào patch; khi tích hợp cần build lại client.
 - **Trạng thái triển khai:** Hoàn thành yêu cầu UI và kiểm tra được giao trên nền dc3f155. Trình tự commit: docs(pa4) `03bf568` → test(R2) đỏ `fef83f6` → commit fix(R2) chứa kết quả xanh này.
+
+### 2026-12-14 — Sửa review trước T11: `PaymentResultPage`, bỏ mặc định `GS-1024` và khớp 404 ở `07-payments.md` — Phúc
+
+- **Tool:** Antigravity IDE; Node.js `v22.17.1`, PostgreSQL 17 (`gradstudio-pg17`).
+- **Request:** Prompt 25 trong `brief.md`.
+- **Changed (theo thứ tự `docs(api)` → `fix(client)` → `docs(pa4)`):**
+  - `b9d61ef` **docs(api)** `docs/api/07-payments.md`: sửa ví dụ `404 Not Found` của `POST /api/bookings/GS-9999/deposit/payment` từ `"Không tìm thấy tài nguyên."` sang `"Không tìm thấy booking."` khớp `server/src/payments/service.js`, bổ sung dòng ghi nhận trong `## Changes`.
+  - `39e8cf8` **fix(client)**:
+    - `client/src/pages/PaymentResultPage.jsx`: chuẩn hóa `remainingAmount` và chỉ hiển thị đoạn `· Còn lại: ...` khi `remainingAmount > 0` và chưa `Đã thanh toán đủ` (ẩn dòng còn lại khi đã trả đủ 70%); đổi nút dự phòng khi thiếu `bookingId` sang `/bookings`.
+    - `client/src/pages/BookingPage.jsx`: bỏ `DEFAULT_BOOKING_ID = 'GS-1024'`, bỏ nhánh hiển thị cứng `GS-1024` trên timeline và lịch tuần giả `24/10`; khi thiếu `:id` hiển thị `EmptyState` dẫn về `/bookings`; thêm liên kết tới `/bookings` ở thanh điều hướng cuối trang.
+    - `client/src/components/BookingPhotoGallery.jsx`: bỏ prop mặc định `bookingId = 'GS-1024'`, `maxEditedPhotos = 30`, `remainingAmount = 1260000` (đổi sang `''` / `0`), kiểm tra `bookingId` trước khi gọi API.
+- **Rejected:** `git diff -- server/test` và `git diff -- server/src` đều rỗng. Không sửa `App.jsx` hay file của Minh/Tuấn.
+- **Checked:**
+  - `client`: `cd client; npm run lint` (`oxlint`) → thoát `0`, `Found 1 warning and 0 errors.` (`46 files`, `123ms`, chỉ còn 1 warning `resultFor` có sẵn ở `tests/mock-mode-regression.mjs`); `npm run build` → `62 modules transformed`, `309ms`.
+  - `node tools/contract-check.mjs --only 07-payments.md --strict-values` (công cụ chính thức, trên DB dev mới `npm run seed`): **19/19 PASS, 0 FAIL**, thoát `0` (khớp luôn ví dụ `404` mới `"Không tìm thấy booking."`).
+  - `git diff -- server/test`: rỗng; `git diff --check`: sạch.
+- **Chưa kiểm:** Chưa mở lại trình duyệt xem giao diện `/bookings/:id` và `/thanh-toan/ket-qua` sau sửa (sẽ được Tuấn kiểm trọn luồng ở lượt T11 chính thức trên `client/dist`).

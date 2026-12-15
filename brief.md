@@ -515,7 +515,6 @@ Yêu cầu nguyên văn (kèm 3 file đính kèm: `PA4-rubric-express-back-end.p
 
 > Thay và chạy tiếp
 
-
 ---
 
 ## Prompt 24 — Minh — Sửa giao diện thông báo đề xuất đã được thay (14/12/2026)
@@ -535,4 +534,31 @@ Ràng buộc: không đưa proposalId hoặc mã nội bộ vào câu hiển th�
 Định dạng: ngày Việt Nam có dd/MM/yyyy (có thể kèm thứ như helper formatDate hiện có), khung giờ giữ HH:mm–HH:mm. Không sửa helper chung chỉ để đổi cách trình bày của thông báo này. Nếu thiếu ngày hoặc giờ thì dùng phần dữ liệu có sẵn; nếu thiếu cả hai thì dùng "Đề xuất trước đã được thay bằng đề xuất mới." Không để lộ undefined, Invalid Date hoặc dùng ID làm fallback; không tự đoán lịch.
 Quy trình: ghi yêu cầu UI vào tài liệu và commit docs(pa4) trước. Vì không đổi endpoint/schema, không sửa docs/api chỉ để có commit contract. Viết test R2 DOM với bundle React và API/PostgreSQL thật, chạy đỏ đúng vì thông báo còn ID/thiếu ngày, ghi kết quả rồi commit test(R2); sau đó sửa code tối thiểu, chạy xanh và commit fix(R2). Không nới/bỏ/sửa assert đã commit, không viết lại lịch sử.
 Kiểm tra: tạo rồi thay đề xuất qua API; kiểm thông báo chứa ngày và giờ của đề xuất cũ, không chứa mã proposal-linh hoặc proposalId thực tế. Kiểm nhiều đề xuất cũ khác ngày nhưng cùng giờ để không nhầm lịch; giữ đề xuất mới pending có thể đồng ý và đề xuất superseded không thể phản hồi. Kiểm fallback thiếu dữ liệu ở fixture test riêng nếu cần, không đổi seed chung hay giả kết quả API trong luồng chính. Chạy client npm run test:pa4, npm run lint và npm run build; kiểm git diff -- server/test client/tests sau sửa. Ghi lệnh và kết quả thật vào AI-LOG.md, phân biệt DOM với browser thực; không ghi đã chạy đỏ/xanh khi chưa thực hiện.
+```
+
+---
+
+## Prompt 25 — Phúc — Sửa các điểm review trước T11 chính thức (14/12/2026)
+
+**Công cụ:** Antigravity IDE.
+
+Yêu cầu nguyên văn:
+
+> /plan sửa các lỗi được đề cập, lên plan trước cho tôi:
+> Phúc (sửa client và contract; không ảnh hưởng điểm R/S nhưng nên sửa trước T11 chính thức)
+>
+> PaymentResultPage: sau khi trả đủ 70%, dòng "Còn lại:" đang trống. Nên hiện 0đ hoặc ẩn dòng.
+> BookingPage.jsx và BookingPhotoGallery.jsx: bỏ mặc định mở GS-1024, vì giờ đã có trang /bookings liệt kê booking của khách.
+> 07-payments.md: ví dụ lỗi 404 ghi "Không tìm thấy tài nguyên." nhưng server trả "Không tìm thấy booking.". Sửa ví dụ cho khớp, thêm một dòng ## Changes, commit dạng docs(api).
+> Ghi brief.md và AI-LOG cho phần sửa này, nhớ chạy git diff -- server/test.
+
+> tôi duyệt và đã bật docker
+
+Phạm vi áp dụng theo thứ tự `AGENTS.md`:
+
+```text
+Nhiệm vụ: Sửa 3 điểm review của Tuấn (CHANGELOG-NOI-BO 14/12): (1) docs/api/07-payments.md khớp câu 404 "Không tìm thấy booking." + Changes (commit docs(api));
+(2) client/src/pages/PaymentResultPage.jsx ẩn dòng "Còn lại:" khi đã thanh toán đủ 100% (remaining <= 0) và trỏ nút dự phòng về /bookings;
+(3) client/src/pages/BookingPage.jsx & client/src/components/BookingPhotoGallery.jsx bỏ mặc định GS-1024 (và nhánh đặc thù GS-1024);
+(4) kiểm tra contract-check --strict-values 07-payments.md, lint/build client, git diff -- server/test và ghi brief.md + AI-LOG.md.
 ```
