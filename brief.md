@@ -602,3 +602,13 @@ Các câu hỏi nguyên văn (theo thứ tự):
 > quá trễ rồi :)))) tui chyaj npm run seed luôn rồi nhưng up ảnh được á
 
 Trợ lý chỉ soạn kịch bản G1–G11 + VNPay NCB + khởi động lại + đổi `JWT_SECRET`, giải thích hai lỗi trên màn hình và ghi nhật ký; Tuấn tự chạy và tự nhập thẻ.
+
+---
+
+## Prompt 28 — Tuấn — Link PO, bản sạch trên Node 22, build lại `client/dist` (15/12/2026)
+
+**Công cụ:** Claude Code (desktop), Claude Opus 5.5.
+
+Yêu cầu nguyên văn:
+
+> https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/?rdid=YSbtJgwtgVgH06lD# link po nè ghi vô cho tui và làm bản sạch trên Node 22 (máy bạn đang Node 24); build lại client/dist

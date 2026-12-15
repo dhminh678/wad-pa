@@ -129,3 +129,4 @@ Mỗi dòng: ngày · ai · đổi gì · vì sao (PhanCongPA4 §6). Đọc trư
 - `SELF_ASSESSMENT_REPORT.md`: bản nháp **90/100** kèm minh chứng từng tiêu chí — cả nhóm đọc lại. Điểm trừ chính: tiêu chí 7 (test R1/R7 vào cùng commit với code ở `e611471`) và 10 (commit đó gộp nhiều phần; `dc3f155` ghi chung chung).
 - `PhanCongPA4.md`: ghi hạn mới 23/12; **cả nhóm cần chốt** mốc đóng băng code, ngày T11 chính thức và hạn nộp nội bộ.
 - **T11 chính thức (Tuấn, 15/12):** chạy tay G1–G11 trên bản build, trả cọc và 70% bằng thẻ NCB trên VNPay sandbox — đạt. Không lưu mã giao dịch (đã seed lại). Hai lỗi hiển thị chung ("Dữ liệu/Lịch không hợp lệ.") do nhập sai định dạng/chọn sai gói; nhóm quyết định không sửa.
+- **Bản sạch Node 22 (Tuấn, 15/12):** link bài PO vào `BACKEND.md` §9; `node:22-slim` trên bản clone: `npm ci --ignore-scripts`, `npm test` 111/111, seed, start, contract-check 7 file 0 FAIL; `client/dist` build lại (chép tay vào zip).

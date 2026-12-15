@@ -998,3 +998,21 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   2. Tạo booking với "Gói Tốt nghiệp Nhóm" (180 phút, không make-up) cho đề xuất 13:00–14:00 / 14:00–16:00 → server từ chối "Lịch không hợp lệ."; chọn "Gói Tốt nghiệp Premium" (120 phút, có make-up, 1.800.000đ) thì tạo được.
 - **Rejected:** trợ lý đề xuất hiện lý do theo từng ô (`fields`) của server trong `SchedulePanel.jsx`/`BookingManager.jsx` (của Minh) thay cho câu chung; nhóm quyết định **không sửa** vì dòng lỗi dưới ô đã đủ rõ. Không có thay đổi code; `git diff -- server/test` rỗng.
 - **Chưa kiểm / giới hạn:** Tuấn chạy `npm run seed` ngay sau đó nên không còn mã giao dịch `pay…` và trạng thái cuối của GS-1024 trong DB để dẫn chứng; không chụp ảnh. Đổi `JWT_SECRET`: Tuấn xác nhận đã làm và đạt (trang về `/login` kèm thông báo). Khởi động lại: Tuấn chạy lại `npm start` nhưng **có seed lại** trước đó, nên lần này **không** chứng minh được dữ liệu còn sau khi khởi động lại không seed; bằng chứng cho bước đó chỉ có ở lần chạy thử 14/12 (mục AI-LOG 14/12).
+
+### 2026-12-15 — Link PO, bản sạch trên Node 22, build lại `client/dist` — Tuấn
+
+- **Tool:** Claude Code (desktop), Claude Opus 5.5; Docker image `node:22-slim` (giống máy chấm), PostgreSQL 17 (Docker).
+- **Request:** Prompt 28 trong `brief.md`.
+- **Changed:**
+  - `BACKEND.md` §9: 23 dòng "_link to add_" → link bài PO trong nhóm môn học (bỏ tham số theo dõi `?rdid=…` của Facebook) — commit `190dc47`.
+  - `SELF_ASSESSMENT_REPORT.md`: ghi kết quả bản sạch; Prompt 28, mục này, CHANGELOG.
+  - `client/dist` build lại từ `main` (62 modules); thư mục này bị `.gitignore` nên không vào commit, chép tay vào zip.
+- **Checked (bản sạch = `git clone` repo ở `190dc47`, `server/.env` chép từ máy, chạy trong `node:22-slim` v22.24.0, npm 10.9.9):**
+  - `npm ci --ignore-scripts` exit 0.
+  - `npm test` trên `gradstudio_test`: 111/111, 35 giây.
+  - `npm run seed` OK; contract-check chính thức `--only` từng file, seed + khởi động server mới trước mỗi file: 01 = 23, 02 = 1, 03 = 8, 04 = 7, 05 = 18, 06 = 21, 07 = 19 PASS, 0 FAIL.
+- **Lỗi trợ lý / chạy lại:**
+  1. Lần 1 gắn thư mục Windows vào container và nối DB qua `host.docker.internal`: Node đọc `node_modules` qua lớp chia sẻ thư mục rất chậm (test đầu 26–41 s, cả bộ 14 phút), nên test `S2 the server starts with JWT_SECRET…` hết 20 s chờ và đỏ (110/111); contract-check chạy thiếu `--repo` nên báo "docs/api/ not found". Không phải lỗi code: chép bản sạch vào ổ riêng của container thì 111/111 trong 35 s. **Không sửa test** để nới thời gian chờ.
+  2. Lần 2 script dừng `npm start` bằng `kill` chỉ tắt `npm`, tiến trình node còn chạy nên từ file 02 server mới báo `EADDRINUSE` và các file dùng lại server cũ (DB vẫn seed lại). Đã chạy lại phần contract-check, khởi động `node src/server.js` trực tiếp cho từng file, log mỗi lần đều "listening on port 3001".
+- **Rejected:** không sửa code, test, contract hay seed. `git diff -- server/test`: rỗng.
+- **Chưa kiểm:** client chưa chạy trên Node 22 (build bằng Node 24.15 trên máy; `client/dist` là file tĩnh). Chưa thử đúng lệnh `docker` của máy chấm (không có trong tài liệu).

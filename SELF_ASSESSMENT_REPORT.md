@@ -38,4 +38,6 @@ Khớp với mục 10 "Not done" của [`BACKEND.md`](BACKEND.md):
 - Bằng chứng "test trước" của R1, R7 (và hai file test R2) không có trong lịch sử: test và code vào cùng commit `e611471`.
 - Bước thành công của R4/R8 chỉ cổng VNPay tạo được: check trong `BACKEND.md` thể hiện bằng các lần bị từ chối, test dùng kết quả ký bằng `server/test/helpers/vnpay.js`, và đã thử thật trên sandbox.
 
-> **Còn phải làm trước khi nộp:** link bài PO trong `BACKEND.md` §9, bản sạch trên Node 22, rồi chốt lại điểm và tổng ở bảng trên (tổng = số trong tên file zip).
+> **Bản sạch trên Node 22 (15/12):** `node:22-slim` (Node 22.24.0) trên bản clone sạch — `npm ci --ignore-scripts` OK, `npm test` 111/111, seed, start, contract-check chính thức 7 file 0 FAIL (AI-LOG 15/12). Link bài PO đã có trong `BACKEND.md` §9.
+>
+> **Còn phải làm trước khi nộp:** chốt lại điểm và tổng ở bảng trên (tổng = số trong tên file zip).
