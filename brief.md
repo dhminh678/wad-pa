@@ -562,3 +562,23 @@ Nhiệm vụ: Sửa 3 điểm review của Tuấn (CHANGELOG-NOI-BO 14/12): (1) 
 (3) client/src/pages/BookingPage.jsx & client/src/components/BookingPhotoGallery.jsx bỏ mặc định GS-1024 (và nhánh đặc thù GS-1024);
 (4) kiểm tra contract-check --strict-values 07-payments.md, lint/build client, git diff -- server/test và ghi brief.md + AI-LOG.md.
 ```
+
+---
+
+## Prompt 26 — Tuấn — Kiểm phần sửa của Phúc và Minh, làm tiếp việc của Tuấn (15/12/2026)
+
+**Công cụ:** Claude Code (desktop), Claude Opus 5.5.
+
+Yêu cầu nguyên văn:
+
+> Phúc và Minh tui mới pull code mới nhất về kiểm tra dùm tui xong làm tiếp việc của Tuấn hôm này và check tiến độ và công việc của 3 thành viên
+
+Phạm vi trợ lý tự rút ra:
+
+```text
+Nhiệm vụ: (1) đọc diff các commit mới của Phúc/Minh, kiểm thứ tự docs(api) → test → fix và git diff -- server/test;
+(2) chạy npm ci --ignore-scripts + npm test (server), npm ci + lint + build + test:pa4 (client), contract-check chính thức từng file trên seed mới;
+(3) xem ba chỗ sửa giao diện trên bản build với API thật;
+(4) việc của Tuấn: bản nháp SELF_ASSESSMENT_REPORT.md có minh chứng, ghi hạn mới vào PhanCongPA4.md.
+Không sửa code, test, contract, seed hay file của Phúc/Minh; không nhập thẻ VNPay; commit đúng tên Tuấn, không push khi chưa được đồng ý.
+```

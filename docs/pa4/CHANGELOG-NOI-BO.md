@@ -120,3 +120,11 @@ Mỗi dòng: ngày · ai · đổi gì · vì sao (PhanCongPA4 §6). Đọc trư
 - Chạy bản chính thức, seed lại và khởi động server trước mỗi file: 01 = 23, 02 = 1, 03 = 8, 04 = 7, 05 = 18, 06 = 21, 07 = 19 PASS, **0 FAIL**; bảng endpoint README có ví dụ đủ **26/26**. Các check R1–R8, S1, S3, S4 trong `BACKEND.md` §5.1 (`--strict-values`): 0 FAIL.
 - **Nhờ Phúc** (không làm FAIL, chỉ là note): `07-payments.md` ghi lỗi 404 là "Không tìm thấy tài nguyên." nhưng server trả "Không tìm thấy booking.".
 - Ngày đóng băng và hạn nội bộ trong `PhanCongPA4.md` (15/12, 16/12) cần cả nhóm chốt lại theo hạn mới.
+
+## 15/12/2026 — Tuấn: kiểm phần sửa của Phúc và Minh, bản nháp tự đánh giá
+
+- **Phúc** (`b9d61ef` docs(api) → `39e8cf8` fix(client) → `6256d12` log): xong cả ba việc. Trang kết quả sau khi trả đủ 70% không còn dòng "Còn lại:" trống; `BookingPage`/`BookingPhotoGallery` hết mặc định `GS-1024` (không có mã → trỏ về `/bookings`); ví dụ 404 của `07-payments.md` khớp server, có dòng `## Changes`.
+- **Minh** (`03bf568` prompt → `fef83f6` test → `28f94ef` fix): thông báo đề xuất bị thay nay là "Đề xuất chụp 14:00–16:00 ngày Thứ Bảy, 24/10/2026 đã được thay bằng đề xuất mới." Còn nhỏ (không ảnh hưởng điểm): thẻ đề xuất đang chờ vẫn in ngày dạng `2026-10-25`.
+- Kiểm trên code mới nhất (sau pull): server `npm ci --ignore-scripts` + `npm test` **111/111**; client `npm ci`, lint (chỉ cảnh báo cũ `resultFor`), build OK, `npm run test:pa4` **7/7**; contract-check chính thức 7 file **0 FAIL**; `git diff 1fdee65..HEAD -- server/test` rỗng. Xem trên bản build: ba chỗ sửa hiển thị đúng.
+- `SELF_ASSESSMENT_REPORT.md`: bản nháp **90/100** kèm minh chứng từng tiêu chí — cả nhóm đọc lại. Điểm trừ chính: tiêu chí 7 (test R1/R7 vào cùng commit với code ở `e611471`) và 10 (commit đó gộp nhiều phần; `dc3f155` ghi chung chung).
+- `PhanCongPA4.md`: ghi hạn mới 23/12; **cả nhóm cần chốt** mốc đóng băng code, ngày T11 chính thức và hạn nộp nội bộ.

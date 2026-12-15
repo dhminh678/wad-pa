@@ -967,3 +967,23 @@ Mỗi tác vụ giao trợ lý là một mục: **Tool**, **Request**, **Changed
   - `node tools/contract-check.mjs --only 07-payments.md --strict-values` (công cụ chính thức, trên DB dev mới `npm run seed`): **19/19 PASS, 0 FAIL**, thoát `0` (khớp luôn ví dụ `404` mới `"Không tìm thấy booking."`).
   - `git diff -- server/test`: rỗng; `git diff --check`: sạch.
 - **Chưa kiểm:** Chưa mở lại trình duyệt xem giao diện `/bookings/:id` và `/thanh-toan/ket-qua` sau sửa (sẽ được Tuấn kiểm trọn luồng ở lượt T11 chính thức trên `client/dist`).
+
+### 2026-12-15 — Kiểm phần sửa của Phúc và Minh, bản nháp tự đánh giá — Tuấn
+
+- **Tool:** Claude Code (desktop), model Claude Opus 5.5; PostgreSQL 17 (Docker); trình duyệt trong app.
+- **Request:** Prompt 26 trong `brief.md`.
+- **Changed:**
+  - `SELF_ASSESSMENT_REPORT.md`: bảng 10 tiêu chí với điểm đề xuất (tổng 90) và minh chứng (file, tên test, check trong `BACKEND.md`, commit), mục "Những gì chưa làm được".
+  - `docs/pa4/PhanCongPA4.md`: hạn mới 23/12/2026, ghi chú lịch N6–N7 cũ cần chốt lại.
+  - CHANGELOG-NOI-BO 15/12, Prompt 26, mục này.
+- **Lỗi trợ lý / điểm phải sửa:**
+  1. Bản nháp bảng tự chấm ghi `AUTH-roles.test.js` chứng minh "`role` trong body → `400`"; đối chiếu tên test thật thì việc đó nằm ở `AUTH-jwt` (login) và `ADMIN-accounts-settings` (tạo Admin). Đã sửa minh chứng theo tên test.
+  2. Khi rà minh chứng tiêu chí 7, trợ lý đối chiếu commit thêm từng file test (`git log --diff-filter=A`) thay vì chấm theo trí nhớ: thấy `R1-scheduling`, `R7-booking-changes`, `R2-conversations-bookings`, `R2-request-revision` vào cùng commit với code (`e611471`, đã có trong mục kiểm tra của Minh 13/12) nên hạ điểm tiêu chí 7 và 10.
+- **Rejected:** không sửa client của Phúc/Minh dù thấy thẻ đề xuất in ngày dạng ISO (ghi CHANGELOG). Không viết lại lịch sử để tách `e611471`. `git diff -- server/test`: rỗng.
+- **Checked:**
+  - Diff `1fdee65..HEAD`: không đụng `server/`; Phúc `docs(api)` trước `fix(client)`; Minh `test` trước `fix`.
+  - Server `npm ci --ignore-scripts`, `npm test` 111/111 (≈132 s) trên `gradstudio_test`.
+  - Client `npm ci --ignore-scripts`, lint 0 lỗi (1 cảnh báo cũ), build 62 modules, `npm run test:pa4` 7/7.
+  - Contract-check chính thức, seed + start lại trước từng file: 01 = 23, 02 = 1, 03 = 8, 04 = 7, 05 = 18, 06 = 21, 07 = 19 PASS, 0 FAIL.
+  - Trình duyệt (bản build 4173 + API 3001, trạng thái tạo qua API): kết quả 70% `GS-1001` hiện "Đã đặt lịch · Đã thanh toán đủ", không còn "Còn lại:" trống; linh thấy "Đề xuất chụp 14:00–16:00 ngày Thứ Bảy, 24/10/2026 đã được thay bằng đề xuất mới.".
+- **Chưa kiểm:** kết quả 70% trong lần xem này dùng kết quả ký bằng `server/test/helpers/vnpay.js`, không phải thẻ thật. Chưa chạy trên Node 22 (máy đang Node 24.15).

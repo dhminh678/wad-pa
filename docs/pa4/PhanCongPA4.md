@@ -1,6 +1,7 @@
 # PHÂN CÔNG & KẾ HOẠCH TRIỂN KHAI — PA#4: BACK END IN EXPRESS (GRADSTUDIO)
 
-* **Hạn nộp:** 22:00 Thứ Tư 16/12/2026 (nộp muộn dưới 2 giờ −20%, 2–24 giờ −50%). **Mục tiêu nội bộ nộp trước 20:00.**
+* **Hạn nộp:** ~~22:00 Thứ Tư 16/12/2026~~ → **22:00 Thứ Tư 23/12/2026** (thầy dời hạn ngày 14/12; rubric mới chỉ đổi hạn, xem `docs/pa4/PA4-rubric-express-back-end.pdf`). Nộp muộn dưới 2 giờ −20%, 2–24 giờ −50%. **Mục tiêu nội bộ nộp trước 20:00.**
+* **Lịch N6–N7 ở §4 là lịch cũ** (đóng băng 15/12, nộp 16/12). Mốc đóng băng code, T11 chính thức và ngày nộp nội bộ mới: cả nhóm chốt rồi ghi vào đây.
 * **Hôm nay:** Thứ Năm 10/12 = **Ngày 1 trong 7 ngày**.
 * **Thành viên:** Nguyễn Anh Tuấn `23120184` · Lê Công Phúc `23120330` · Đặng Hồng Minh `24120090`
 * **Đọc kèm (bắt buộc):** `docs/pa4/ThongNhatKyThuatPA4.md` — viết tắt **[TN §x]**. File này chỉ nói *ai làm gì, khi nào, ranh giới ở đâu*; chi tiết nghiệp vụ nằm ở TN.
