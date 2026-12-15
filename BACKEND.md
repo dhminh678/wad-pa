@@ -864,29 +864,29 @@ Decisions we rely on (codes B1–B9 are the product-owner answers listed in `doc
 
 | Post | Decision | Link |
 |---|---|---|
-| B1.1 | The Superadmin lists and creates Admin accounts (no editing or deleting) and changes opening hours and the reminder lead time; the new account's role is always `admin`. | _link to add_ |
-| B1.2, B4.8 | Staff jobs have three statuses (`Chưa bắt đầu`, `Đang làm`, `Hoàn thành`) that may change in any order; jobs of a cancelled or finished booking stay visible but locked. | _link to add_ |
-| B1.3 | Cancelling sets the booking status to `Đã hủy`; people and room are freed, jobs and received money are kept. | _link to add_ |
-| B1.4 | Conversation status changes by itself (request, proposal, agreement, receipt); the Admin never sets it. | _link to add_ |
-| B1.5, B4.7 | A reschedule by the Admin does not need the customer to agree again in the chat. | _link to add_ |
-| B1.6, B6.2 | Extras (make-up, costume rental) have no price of their own; the booking price is the package price. | _link to add_ |
-| B1.10 | Costume rental is only noted on the booking; costumes are not checked for clashes. | _link to add_ |
-| B1.7 | A failed or cancelled payment changes nothing and can be tried again. | _link to add_ |
-| B1.8, B8.2 | A deposit that succeeds after the slot was taken is kept as `Đã nhận cọc, chờ đổi giờ`; the booking stays `Chờ cọc 30%` until the Admin moves it. | _link to add_ |
-| B2.2 | Cancelling a booking keeps its conversation `Đã chốt lịch`; one conversation has at most one booking. | _link to add_ |
-| B2.3 | A declined proposal keeps the conversation `Đang tư vấn`; the Admin may propose again without limit. | _link to add_ |
-| B2.5, B3.2, B4.6 | A message sent without choosing a conversation (`current`) goes to the customer's latest open one. | _link to add_ |
-| B2.1, B4.9 | The 70% can be paid only after the shoot job is `Hoàn thành` and a photo choice is saved. | _link to add_ |
-| B3.1 | Per-person packages get their headcount before the booking is created (from the customer's request or entered by the Admin), checked against the package's range. | _link to add_ |
-| B3.3, B4.5 | A new proposal replaces the previous one (kept as `superseded`); only the latest can be agreed. | _link to add_ |
-| B4.2, B5 | A started payment is valid 15 minutes, deposit and 70% alike. | _link to add_ |
-| B4.4 | Weekdays and weekends have different opening hours. | _link to add_ |
-| B4.10 | Paying the 70% locks the photo choice as last saved. | _link to add_ |
-| B4.12, B4.13 | A reminder is due when `scheduled_at <= APP_NOW`, late ones are still sent; a changed reminder lead time applies to reminders created afterwards. | _link to add_ |
-| B6.1, B7.1 | Reminder wording for GS-1024; a booking without make-up has no make-up step or job. | _link to add_ |
-| B7.2 | The 09:00 clash names Mai and her busy range 08:00–12:00. | _link to add_ |
-| B8.1, B8.3 | While a payment is pending the customer resumes it (`pendingPayment`) instead of starting another; a result received after the deadline is recorded as late. | _link to add_ |
-| B9.1, B9.2 | Staff jobs and a 70% payment in progress do not block each other; payment deadlines use the real clock, not `APP_NOW`. | _link to add_ |
+| B1.1 | The Superadmin lists and creates Admin accounts (no editing or deleting) and changes opening hours and the reminder lead time; the new account's role is always `admin`. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
+| B1.2, B4.8 | Staff jobs have three statuses (`Chưa bắt đầu`, `Đang làm`, `Hoàn thành`) that may change in any order; jobs of a cancelled or finished booking stay visible but locked. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
+| B1.3 | Cancelling sets the booking status to `Đã hủy`; people and room are freed, jobs and received money are kept. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
+| B1.4 | Conversation status changes by itself (request, proposal, agreement, receipt); the Admin never sets it. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
+| B1.5, B4.7 | A reschedule by the Admin does not need the customer to agree again in the chat. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
+| B1.6, B6.2 | Extras (make-up, costume rental) have no price of their own; the booking price is the package price. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
+| B1.10 | Costume rental is only noted on the booking; costumes are not checked for clashes. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
+| B1.7 | A failed or cancelled payment changes nothing and can be tried again. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
+| B1.8, B8.2 | A deposit that succeeds after the slot was taken is kept as `Đã nhận cọc, chờ đổi giờ`; the booking stays `Chờ cọc 30%` until the Admin moves it. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
+| B2.2 | Cancelling a booking keeps its conversation `Đã chốt lịch`; one conversation has at most one booking. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
+| B2.3 | A declined proposal keeps the conversation `Đang tư vấn`; the Admin may propose again without limit. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
+| B2.5, B3.2, B4.6 | A message sent without choosing a conversation (`current`) goes to the customer's latest open one. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
+| B2.1, B4.9 | The 70% can be paid only after the shoot job is `Hoàn thành` and a photo choice is saved. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
+| B3.1 | Per-person packages get their headcount before the booking is created (from the customer's request or entered by the Admin), checked against the package's range. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
+| B3.3, B4.5 | A new proposal replaces the previous one (kept as `superseded`); only the latest can be agreed. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
+| B4.2, B5 | A started payment is valid 15 minutes, deposit and 70% alike. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
+| B4.4 | Weekdays and weekends have different opening hours. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
+| B4.10 | Paying the 70% locks the photo choice as last saved. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
+| B4.12, B4.13 | A reminder is due when `scheduled_at <= APP_NOW`, late ones are still sent; a changed reminder lead time applies to reminders created afterwards. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
+| B6.1, B7.1 | Reminder wording for GS-1024; a booking without make-up has no make-up step or job. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
+| B7.2 | The 09:00 clash names Mai and her busy range 08:00–12:00. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
+| B8.1, B8.3 | While a payment is pending the customer resumes it (`pendingPayment`) instead of starting another; a result received after the deadline is recorded as late. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
+| B9.1, B9.2 | Staff jobs and a 70% payment in progress do not block each other; payment deadlines use the real clock, not `APP_NOW`. | [PO post](https://www.facebook.com/groups/wad.fit.hcmus/permalink/28572365245795609/) |
 
 ## 10. Not done
 
