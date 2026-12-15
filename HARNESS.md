@@ -14,48 +14,69 @@ TODO(cả nhóm): mỗi người đọc lại dòng của mình.
 
 ## 2. The gates
 
-| Gate | What it checks | Tool | Command (from the repo root) | Where it runs | Added in | Went red in |
+| Gate | What it checks | Tool | Command | Where it runs | Added in | Went red in |
 |---|---|---|---|---|---|---|
-| Server tests | R1–R9, S1–S5, auth, seed over real HTTP | `node:test` | `cd server && npm test` | local, CI | `8810b35` (scaffold, 10/12) | TODO(Tuấn): e.g. a `test(Rx)` red commit such as `3b01828` |
-| Client linter | React/JS rules | `oxlint` (`client/.oxlintrc.json`) | `cd client && npm run lint` | local, CI | `22a47a9` (23/11) | TODO: a run with an error |
-| Client build | the app compiles | Vite | `cd client && npm run build` | local, CI | `22a47a9` | TODO |
-| Client UI tests | PA#4 UI behaviour | `node:test` | `cd client && npm run test:pa4` | local, CI | TODO | TODO |
-| Contract check | `docs/api/` examples against the running API | `tools/contract-check.mjs` (official) | `node tools/contract-check.mjs --only <file>` | local | `86227f8` (ours, 24/11) → `25883bc` (official, 14/12) | TODO |
-| Formatter check | **chưa có** | TODO(Phúc): e.g. Prettier `--check` | TODO | local, CI | TODO | TODO |
-| Server linter | **chưa có** | TODO(Minh): e.g. `oxlint` in `server/` | TODO | local, CI | TODO | TODO |
-| CI workflow | runs the gates on every push | GitHub Actions `.github/workflows/ci.yml` | — | CI | TODO(Tuấn) | TODO |
-| Pre-commit hook (optional) | TODO | `.githooks/` + `core.hooksPath` (no install script) | TODO | pre-commit | TODO | TODO |
+| Server tests | R1–R9, S1–S5, sign-in, roles, seed — real HTTP against the app on PostgreSQL | `node:test` | `cd server && npm test` | local; CI job `server` | `8810b35` (scaffold, 10/12) | committed red before their code, e.g. `3b01828 test(R4)` (red) → feature commits; `1684d7f test(R2)` concurrency test red → Minh's fix (AI-LOG 2026-12-13 Minh) |
+| Client linter | React and JS rules (`rules-of-hooks`, unused vars, React Compiler rules) | `oxlint` with `client/.oxlintrc.json` | `cd client && npm run lint` | local; CI job `client` | `22a47a9` (23/11) | `rules-of-hooks` error on a helper named `useSlot`, renamed `fillProposal` (AI-LOG 2026-11-27 Minh, "Luồng Admin, Staff và tài liệu") |
+| Client build | the React app compiles for `client/dist/` | Vite | `cd client && npm run build` | local; CI job `client` | `22a47a9` (23/11) | no red run recorded yet |
+| Client UI tests | PA#4 screens on the real API (proposal notices, `current` thread, package/headcount) in jsdom | `node:test` + jsdom | `cd client && npm run test:pa4` | local; CI job `client` | `fcc80af` (13/12, Minh) | `fef83f6 test(R2)` committed red → `28f94ef fix(R2)` (AI-LOG 2026-12-14 Minh) |
+| Contract check | every example in `docs/api/` against the running API | `tools/contract-check.mjs` (official since `25883bc`) | `cd server && npm run seed && npm start`, then `node tools/contract-check.mjs --only <file>` | local only (needs a seeded, running server) | `86227f8` (ours, 24/11) → `25883bc` (official, 14/12) | `--only 06-admin.md` failed every `{{token:…}}` example with "no sign-in request example"; tool fixed in `ae2f29c` (AI-LOG 2026-12-10 Tuấn) |
+| CI | runs the server and client gates on every push and pull request | GitHub Actions, `.github/workflows/ci.yml` (Node 22, `postgres:17` service) | runs itself | GitHub | `ba2cc1e` (15/12) | TODO(Tuấn): first red run on GitHub, and the commit that turned it green |
+| Formatter check | **not set up yet** | TODO(Phúc) | TODO | local; CI | TODO | TODO |
+| Server linter | **not set up yet** | TODO(Minh) | TODO | local; CI | TODO | TODO |
 
-Rubric: a gate that cannot fail is not a gate; a gate weakened to go green (test removed/`.skip`, assertion loosened, lint rule off, `eslint-disable`, CI step that cannot fail) drops the criterion one band unless the reason is written here or in that commit's message.
+A gate that cannot fail is not a gate. Weakening one to go green (test removed or `.skip`ped, assertion loosened, lint rule off, `eslint-disable`, a CI step that cannot fail) is forbidden by `AGENTS.md` unless the reason is written here or in that commit's message. The client linter's only warning, `resultFor` unused in `client/tests/mock-mode-regression.mjs:827`, is a warning, not an error, and has been there since PA#3.
 
 ## 3. How to run them
 
-TODO(Tuấn): from a fresh copy — `git clone`, `git checkout final`, Node 22, PostgreSQL 17, `server/.env` from `.env.example` (which variables to set: `DATABASE_URL`, `JWT_SECRET`, …), `npm ci --ignore-scripts` in `server/` and `client/`, then one line per gate. Same commands as `AGENTS.md` and the CI workflow.
+From a fresh copy, with Node 22 and an empty PostgreSQL 17 database:
 
-Actions page: TODO(Tuấn) — `https://github.com/nguyenanhtuan2702/gradstudio-pa2-repo/actions`
+```sh
+git clone https://github.com/nguyenanhtuan2702/gradstudio-pa2-repo.git gradstudio && cd gradstudio
+git checkout final
+cd server && npm ci --ignore-scripts && cd ..
+cd client && npm ci --ignore-scripts && cd ..
+# Tests need only DATABASE_URL, pointing at an EMPTY test database: npm test wipes it and makes its own JWT_SECRET and VNPay test values.
+export DATABASE_URL=postgres://user:pass@localhost:5432/gradstudio_test
+```
 
-Output of every gate on the final commit in a fresh copy: [`checks/gates-final.txt`](checks/gates-final.txt). Actions screenshot: [`checks/ci-runs.png`](checks/ci-runs.png).
+Gates, one line each, from the repository root:
+
+```sh
+cd server && npm test                    # server tests
+cd client && npm run lint                # client linter
+cd client && npm run build               # client build
+cd client && npm run test:pa4            # client UI tests (start the real API from server/)
+```
+
+Contract check (needs a seeded server): copy `server/.env.example` to `server/.env`, set `DATABASE_URL` (another empty database) and a long random `JWT_SECRET`, then `cd server && npm run seed && npm start`, and in a second shell `node tools/contract-check.mjs --only 01-auth.md` (seed and restart before each file of `docs/api/`).
+
+CI runs the first four lines on every push: <https://github.com/nguyenanhtuan2702/gradstudio-pa2-repo/actions>. These are the same commands as `AGENTS.md` ("Kiểm tra xong") and `.github/workflows/ci.yml`.
+
+Output of every gate on the final commit in a fresh copy: [`checks/gates-final.txt`](checks/gates-final.txt). Actions page: [`checks/ci-runs.png`](checks/ci-runs.png).
 
 ## 4. Rules file timeline
 
-The rules file is `AGENTS.md` (PA#2 copy archived at `docs/pa2/AGENTS.md`). `git log --follow -- AGENTS.md`:
+The rules file is `AGENTS.md` at the root. From PA#2 to PA#3 it was moved to `docs/pa2/AGENTS.md` and a new one started (`0283afa`, `e5a395d`). History: `git log --follow -p -- AGENTS.md`.
 
 | Date | Commit | Author | Line added / changed / removed | Why (incident §5, AI-LOG entry, or team decision) |
 |---|---|---|---|---|
-| 2026-11-02 | `34d8ad2` | Tuấn | TODO(Tuấn) | TODO |
-| 2026-11-04 | `44d248b` | Tuấn | TODO | TODO |
-| 2026-11-04 | `5f36e04` | Tuấn | TODO | TODO |
-| 2026-11-05 | `e1ca74d` | Tuấn | TODO | TODO |
-| 2026-11-06 | `31c856a` | Tuấn | TODO | TODO |
-| 2026-11-24 | `86227f8` | Tuấn | TODO | TODO |
-| 2026-11-26 | `0283afa` | Tuấn | TODO | TODO |
-| 2026-12-01 | `e5a395d` | Tuấn | TODO | TODO |
-| 2026-12-10 | `db60bc7` | Tuấn | Rules file rewritten for the Express server (stack, order docs → test → feat, NEVER list) | PA#4 rubric |
-| 2026-12-10 | `dcdd432` | Tuấn | TODO | TODO |
+| 2026-11-02 | `34d8ad2` | Tuấn | Created for PA#2: goals, fixed technology (no CSS/JS framework, no CDN or web fonts, no build step, no JavaScript), Never list (no backend, no real payment, no fake saving) | PA#2 rubric; team decision |
+| 2026-11-04 | `44d248b` | Tuấn | Changed: the fixed-width example `width: 1200px` → `1280px`; a note on what JavaScript may be used for | TODO(Tuấn): confirm the reason (desktop breakpoint aligned with the design?) |
+| 2026-11-04 | `5f36e04` | Tuấn | Technology section split into 2.1 HTML/CSS, 2.2 JavaScript, 2.3 dependencies, 2.4 run environment | TODO(Tuấn): confirm the reason |
+| 2026-11-05 | `e1ca74d` | Tuấn | Rewritten after the final brief: three screens, story data, states per page | AI-LOG 2026-11-05 "Dựng lại ba màn hình theo brief cuối"; TODO(Tuấn): confirm |
+| 2026-11-06 | `31c856a` | Tuấn | Screen paths and who owns which page; the React allowance replaces "no framework" | TODO(Tuấn): confirm (AI-LOG 2026-11-06 "Đồng bộ tên thành viên và file HTML") |
+| 2026-11-24 | `86227f8` | Tuấn | Added "PA#3 — React/API rules": `docs/api/` → mock → React order, relative `/api/...`, `MOCK_MODE`, `contract-check` on a fresh mock | PA#3 plan; AI-LOG 2026-11-24 "Chỉnh quy trình nghiệm thu theo nguyên tắc contract-first" |
+| 2026-11-26 | `0283afa` | Tuấn | Root file removed; the PA#2 rules archived as `docs/pa2/AGENTS.md` | Repository clean-up for PA#3 (AI-LOG 2026-11-26 "Gom tài liệu PA#3 vào `docs/pa3/`") |
+| 2026-12-01 | `e5a395d` | Tuấn | New PA#3 rules file; among others "Không tắt lint rule, thêm suppression, hoặc làm yếu test để đạt PASS" | the linter red on `useSlot` (§2; AI-LOG 2026-11-27 Minh) was fixed by renaming, not by switching the rule off; TODO(Tuấn): confirm |
+| 2026-12-10 | `db60bc7` | Tuấn | Rewritten for the Express server: stack, order `docs(api)` → `test` → `feat`, NEVER list (`.env`, `cors()`, string SQL, editing tests, install scripts, client money fields, uploads, stack traces, history rewrites), "done" check | PA#4 rubric (S1–S5, criterion 8) |
+| 2026-12-10 | `dcdd432` | Tuấn | Added the root-files line; "move" files with `git mv` after writing it in `docs/pa3/REPOSITORY_CLEANUP_REPORT.md` | Root clean-up for PA#4 (`REPOSITORY_CLEANUP_REPORT.md` §6) |
 | 2026-12-15 | `8d5ae66` | Tuấn | Added: PA#5 sources and "same commands in AGENTS.md, HARNESS.md §3 and CI"; never edit a handed-in AI-LOG entry; never weaken a gate to go green without a written reason; never bury a harness change in a feature commit | Team decision on reading the PA#5 rubric (criteria 2, 4, 6); AI-LOG 2026-12-15 "Dựng khung PA#5" |
 | 2026-12-15 | `9565be8` | Tuấn | Changed: prompts go to `docs/pa5/brief.md`, log under `## PA#5`, each in its own commit; root files list the PA#5 hand-in; `BACKEND.md` kept at the root | PA#4 files moved to `docs/pa4/` (`4c5a99b`); team decision |
+| 2026-12-15 | `4c9ff6c` | Tuấn | Added the client gate commands (`lint`, `build`, `test:pa4`) and "a new gate changes this file, HARNESS.md §3 and `ci.yml` together" | CI added in `ba2cc1e` |
+| 2026-12-15 | `180e31b` | Tuấn | Added: never exclude a path by a bare name that is also a code folder; anchor it and check a fresh clone | Incident B (§5): `.gitignore` `uploads/` (fixed `2935e20`) and `robocopy /XD uploads` (AI-LOG 2026-12-15 "Tạo thư mục nộp bài") |
 
-Rubric: at least two lines must trace to an incident in §5 or an AI-LOG entry. Every new change to `AGENTS.md` from now on: its own commit, with the reason in the message, and a row here the same day.
+Every new change to `AGENTS.md`: its own commit, the reason in the message, and a row here the same day.
 
 ## 5. Self-review
 
@@ -64,7 +85,7 @@ At least three incidents from at least two milestones, at least one caught by an
 | # | Milestone | What the assistant produced | What caught it | Fix commit | Rule added (row in §4) or why none | Owner |
 |---|---|---|---|---|---|---|
 | A | PA#2 | `page3.html` with three ARIA errors (`aria-label` on generic `div`, `role="tab"` without `tabpanel`) | W3C Nu Checker | TODO | TODO | Minh |
-| B | PA#4 | `.gitignore` line `uploads/` not anchored, so `server/src/uploads/` was never committed | `npm ci --ignore-scripts` + `npm test` on a clean `git worktree` | `2935e20` | TODO (candidate rule: anchor ignore patterns, check a fresh clone) | Tuấn |
+| B | PA#4 | `.gitignore` line `uploads/` not anchored, so `server/src/uploads/` was never committed | `npm ci --ignore-scripts` + `npm test` on a clean `git worktree` | `2935e20` | `180e31b`: never exclude a path by a bare name that is also a code folder (the same mistake came back on 15/12 with `robocopy`) | Tuấn |
 | C | PA#4 | S2 test regex too broad, flagged `jwt.sign(…, { algorithm: 'HS256' })` | `npm test` red after the scaffold | TODO | none: test left as committed, code changed (AI-LOG 2026-12-10) | Tuấn |
 | D | PA#4 | `sendRequest` compared with the old request instead of the Admin's new proposal | new `R2-request-revision` tests | TODO | TODO | Minh |
 | E | PA#4 | `PaymentResultPage` stuck on "Đang xác minh" under React StrictMode; deposit still sent `scenario` | the browser (`npm run dev`), server `400` | `1323b7c` | TODO | Phúc |
