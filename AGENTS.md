@@ -42,7 +42,7 @@
 
 ## Kiểm tra "xong"
 
-Trong `server/`: `npm ci --ignore-scripts` → `npm test` (offline, tuần tự, trên DB rỗng của `DATABASE_URL`) → `npm run seed` → `npm start` → `node ../tools/contract-check.mjs --only <file>` (seed lại trước mỗi file) → các check trong `BACKEND.md`. Báo chính xác kết quả và mọi giới hạn chưa kiểm chứng.
+Trong `server/`: `npm ci --ignore-scripts` → `npm run lint` (Oxlint, `--deny-warnings`, kiểm `src/` và `test/`) → `npm test` (offline, tuần tự, trên DB rỗng của `DATABASE_URL`) → `npm run seed` → `npm start` → `node ../tools/contract-check.mjs --only <file>` (seed lại trước mỗi file) → các check trong `BACKEND.md`. Báo chính xác kết quả và mọi giới hạn chưa kiểm chứng.
 
 Trong `client/`: `npm ci --ignore-scripts` → `npm run lint` → `npm run build` → `npm run test:pa4` (cần `server/` đã `npm ci` và `DATABASE_URL` trỏ DB test rỗng). CI `.github/workflows/ci.yml` chạy đúng các lệnh server/client này mỗi lần push; thêm gate mới thì sửa cả ba chỗ: file này, `HARNESS.md` §3, `ci.yml`.
 
