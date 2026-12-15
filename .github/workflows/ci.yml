@@ -1,0 +1,90 @@
+# GradStudio gates — the same commands as AGENTS.md and HARNESS.md §3.
+# Runs on every push and pull request. No secrets: the database password below
+# only works inside this job's own PostgreSQL container, and the tests make their
+# own JWT_SECRET and VNPay test values (server/test/helpers.js).
+name: gates
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  server:
+    name: server — npm test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: gradstudio
+          POSTGRES_PASSWORD: gradstudio
+          POSTGRES_DB: gradstudio_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gradstudio -d gradstudio_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://gradstudio:gradstudio@localhost:5432/gradstudio_test
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: Install (no install scripts)
+        run: npm ci --ignore-scripts
+      - name: Tests
+        run: npm test
+
+  client:
+    name: client — lint, build, test:pa4
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: gradstudio
+          POSTGRES_PASSWORD: gradstudio
+          POSTGRES_DB: gradstudio_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gradstudio -d gradstudio_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://gradstudio:gradstudio@localhost:5432/gradstudio_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            client/package-lock.json
+            server/package-lock.json
+      - name: Install server (the UI tests start the real API)
+        working-directory: server
+        run: npm ci --ignore-scripts
+      - name: Install client (no install scripts)
+        working-directory: client
+        run: npm ci --ignore-scripts
+      - name: Lint
+        working-directory: client
+        run: npm run lint
+      - name: Build
+        working-directory: client
+        run: npm run build
+      - name: UI tests
+        working-directory: client
+        run: npm run test:pa4
