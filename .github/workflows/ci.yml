@@ -10,7 +10,7 @@ on:
 
 jobs:
   server:
-    name: server — npm test
+    name: server — lint, tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -41,6 +41,8 @@ jobs:
           cache-dependency-path: server/package-lock.json
       - name: Install (no install scripts)
         run: npm ci --ignore-scripts
+      - name: Lint
+        run: npm run lint
       - name: Tests
         run: npm test
 
