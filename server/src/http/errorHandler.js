@@ -6,7 +6,7 @@ export function notFoundHandler(req, res, next) {
 }
 
 
-export function errorHandler(error, req, res, next) {
+export function errorHandler(error, req, res, _next) {
   let httpError = error instanceof HttpError ? error : null
 
   if (!httpError) {

@@ -37,7 +37,7 @@ export async function syncSchedule(db, booking) {
   await updateJobStaff(db, booking.id, 'Chỉnh ảnh', booking.editor_id)
 }
 
-export async function lockForBooking(db, bookingId) {
+export async function lockForBooking(_db, _bookingId) {
   // Jobs remain in the table with their last status; PATCH /api/staff/jobs/:id enforces
   // lock rules against booking.status ('Đã hủy' / 'Hoàn thành') and payment state.
 }
